@@ -35,13 +35,19 @@ public class WebhookService {
             String ts=campos.get("ts"),v1=campos.get("v1");if(ts==null||!ts.matches("[0-9]{10,13}")||v1==null||!v1.matches("[a-fA-F0-9]{64}"))throw new IllegalArgumentException();
             long epoch=Long.parseLong(ts);if(ts.length()>10)epoch/=1000;
             if(Math.abs(Instant.now().getEpochSecond()-epoch)>600)throw rechazar("TIMESTAMP_FUERA_DE_VENTANA");
-            String manifest="id:"+id.toLowerCase(Locale.ROOT)+";request-id:"+requestId+";ts:"+ts+";";
             Mac mac=Mac.getInstance("HmacSHA256");mac.init(new SecretKeySpec(config.getWebhookSecret().getBytes(StandardCharsets.UTF_8),"HmacSHA256"));
-            if(!MessageDigest.isEqual(mac.doFinal(manifest.getBytes(StandardCharsets.UTF_8)),HexFormat.of().parseHex(v1)))throw rechazar("HMAC_NO_COINCIDE");
+            // El SDK oficial conserva data.id; los eventos automaticos tambien pueden
+            // firmar su forma en minusculas. Ambas variantes autentican el mismo recurso.
+            // Se calculan y comparan las dos siempre, sin aceptar payloads sin firma.
+            String sufijo=";request-id:"+requestId+";ts:"+ts+";";
+            byte[] recibida=HexFormat.of().parseHex(v1);
+            boolean original=MessageDigest.isEqual(mac.doFinal(("id:"+id+sufijo).getBytes(StandardCharsets.UTF_8)),recibida);
+            boolean normalizada=MessageDigest.isEqual(mac.doFinal(("id:"+id.toLowerCase(Locale.ROOT)+sufijo).getBytes(StandardCharsets.UTF_8)),recibida);
+            if(!(original|normalizada))throw rechazar("HMAC_NO_COINCIDE");
             String clave=HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest((id+":"+requestId+":"+ts).getBytes(StandardCharsets.UTF_8)));
             if(!buzon.existsById(clave)){var e=new WebhookBuzon();e.setId(clave);e.setOrderId(id);
                 try{buzon.saveAndFlush(e);}catch(org.springframework.dao.DataIntegrityViolationException repetida){if(!buzon.existsById(clave))throw repetida;}}
-            log.info("Webhook sandbox autenticado y recibido");
+            log.info("Webhook sandbox autenticado y recibido; manifest={}",original?"ORIGINAL":"MINUSCULAS");
         }catch(UnauthorizedException e){throw e;}catch(GeneralSecurityException|IllegalArgumentException e){throw rechazar("FIRMA_FORMATO_O_CRIPTOGRAFIA");}
     }
 }
