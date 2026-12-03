@@ -7,7 +7,27 @@
     "migracionV18TiDB": "Aplicada correctamente en munaqfit_staging; backend iniciado y health UP",
     "navegador": "Tienda y pago a 390px sin desborde; rechazo y reintento del mismo pedido; efectivo con vuelto; preparacion hasta entrega; cierre de sesion"
   },
-  "estado": "Base local implementada y probada; pendiente verificacion final del webhook y despliegue en los servicios existentes",
+  "estado": "Base compartida implementada y desplegada en los servicios existentes; webhook automatico sandbox recibido y procesado correctamente",
+  "convencionRamas": ["feature/<modulo>", "fix/<descripcion>", "chore/<mantenimiento>"],
+  "validacionDesplegada": {
+    "fecha": "2026-12-03",
+    "backend": "Render Live; configuracion de firma comprobada sin registrar su contenido",
+    "frontend": "Vercel Production Ready",
+    "pedidoSandbox": "PED-20261203-0005",
+    "ordenProveedor": "ORDTST01M8Y7ZBVV9Q7X8ECWR7J7WMZ9",
+    "evento": "order.processed",
+    "httpEntregaWebhook": 200,
+    "respuestaProveedorMs": 893,
+    "buzonProcesado": true,
+    "intentosFallidosProcesamiento": 0,
+    "pagosRegistrados": 1,
+    "eventosEntradaPreparacion": 1,
+    "movimientosSalida": 4,
+    "insumosDistintos": 4,
+    "seguimientoFinal": "ENTREGADO; cola de preparacion vacia",
+    "observacionSimulador": "El boton Simular notificacion devolvio un error generico en dos intentos. Su causa no quedo identificada. La notificacion automatica de la compra sandbox fue entregada con HTTP 200 y procesada en el buzon. No se considera aprobada la comprobacion del simulador manual.",
+    "privacidad": "La evidencia no contiene firmas secretas, tokens de acceso ni datos personales reales."
+  },
   "despliegueAcordado": {
     "estrategia": "Pruebas locales aisladas y despliegue posterior en los servicios actuales. No crear otro proyecto en Render ni Vercel.",
     "backend": "https://munaqfit-backend.onrender.com",
