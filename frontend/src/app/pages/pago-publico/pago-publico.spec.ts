@@ -1,4 +1,5 @@
 import { ChangeDetectorRef } from '@angular/core';
+import { fakeAsync, tick } from '@angular/core/testing';
 import { convertToParamMap, ActivatedRoute } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { PagoPublico } from './pago-publico';
@@ -97,4 +98,22 @@ describe('PagoPublico sandbox', () => {
     callbacks.onReady();
     expect(cdr.detectChanges).not.toHaveBeenCalled();
   });
+  it('no muestra una cola ni consulta indefinidamente pagos historicos sin preparacion', fakeAsync(() => {
+    component.ngOnDestroy();
+    const historica={...pagada,estadoPreparacion:'NO_INICIADO' as const};
+    mp.consultar.and.returnValue(of(historica));mp.sincronizar.and.returnValue(of(historica));
+    component=new PagoPublico({snapshot:{paramMap:convertToParamMap({token})}} as ActivatedRoute,mp,cdr);
+    component.ngOnInit();tick(15000);
+    expect(component.tieneSeguimiento).toBeFalse();expect(mp.sincronizar).not.toHaveBeenCalled();
+    component.ngOnDestroy();
+  }));
+  it('consulta preparacion activa y deja de consultar despues de entregar', fakeAsync(() => {
+    component.ngOnDestroy();
+    mp.consultar.and.returnValue(of({...pagada,estadoPreparacion:'EN_PREPARACION'}));
+    mp.sincronizar.and.returnValue(of({...pagada,estadoPreparacion:'ENTREGADO'}));
+    component=new PagoPublico({snapshot:{paramMap:convertToParamMap({token})}} as ActivatedRoute,mp,cdr);
+    component.ngOnInit();tick(15000);
+    expect(mp.sincronizar).toHaveBeenCalledTimes(1);expect(component.sesion?.estadoPreparacion).toBe('ENTREGADO');
+    component.ngOnDestroy();
+  }));
 });

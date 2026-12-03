@@ -3,7 +3,7 @@
   "validacionLocal": {
     "fecha": "2026-12-03",
     "pruebasSpring": 66,
-    "pruebasAngular": 50,
+    "pruebasAngular": 52,
     "migracionV18TiDB": "Aplicada correctamente en munaqfit_staging; backend iniciado y health UP",
     "navegador": "Tienda y pago a 390px sin desborde; rechazo y reintento del mismo pedido; efectivo con vuelto; preparacion hasta entrega; cierre de sesion"
   },

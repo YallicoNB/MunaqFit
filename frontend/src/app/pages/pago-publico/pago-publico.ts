@@ -35,7 +35,7 @@ export class PagoPublico implements OnInit, OnDestroy, AfterViewChecked {
     this.mp.consultar(this.token).subscribe({ next: s => { this.actualizar(s); this.cargando=false; },
       error: e => { this.error=this.mensaje(e); this.cargando=false; } });
     this.poll = timer(5000,5000).pipe(exhaustMap(() => {
-      const seguimiento=this.sesion?.estadoVenta==='PAGADO'&&this.sesion.estadoPreparacion!=='ENTREGADO';
+      const seguimiento=this.tieneSeguimiento&&this.sesion?.estadoPreparacion!=='ENTREGADO';
       if ((!this.pendiente&&!seguimiento) || this.enviando) return EMPTY;
       return this.mp.sincronizar(this.token).pipe(catchError(() => EMPTY));
     })).subscribe(s => this.actualizar(s));
@@ -48,6 +48,7 @@ export class PagoPublico implements OnInit, OnDestroy, AfterViewChecked {
     }
   }
   get pendiente(): boolean { return !!this.sesion?.intento && ['PROCESANDO','PENDIENTE'].includes(this.sesion.intento.estado); }
+  get tieneSeguimiento():boolean { return this.sesion?.estadoVenta==='PAGADO'&&!!this.sesion.estadoPreparacion&&this.sesion.estadoPreparacion!=='NO_INICIADO'; }
   get puedePagar(): boolean { return !!this.sesion && !this.sesion.expirada && this.sesion.estadoVenta === 'PENDIENTE' && !this.pendiente; }
   async seleccionar(metodo: 'YAPE' | 'TARJETA'): Promise<void> {
     if (this.enviando || this.metodo === metodo) return;
