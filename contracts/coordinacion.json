@@ -2,12 +2,12 @@
   "version": "1.0.0",
   "validacionLocal": {
     "fecha": "2026-12-03",
-    "pruebasSpring": 66,
+    "pruebasSpring": 69,
     "pruebasAngular": 52,
     "migracionV18TiDB": "Aplicada correctamente en munaqfit_staging; backend iniciado y health UP",
     "navegador": "Tienda y pago a 390px sin desborde; rechazo y reintento del mismo pedido; efectivo con vuelto; preparacion hasta entrega; cierre de sesion"
   },
-  "estado": "Base compartida implementada y desplegada en los servicios existentes; webhook automatico sandbox recibido y procesado correctamente",
+  "estado": "Base compartida implementada y desplegada en los servicios existentes; webhook automatico y simulador manual sandbox verificados",
   "convencionRamas": ["feature/<modulo>", "fix/<descripcion>", "chore/<mantenimiento>"],
   "validacionDesplegada": {
     "fecha": "2026-12-03",
@@ -25,7 +25,23 @@
     "movimientosSalida": 4,
     "insumosDistintos": 4,
     "seguimientoFinal": "ENTREGADO; cola de preparacion vacia",
-    "observacionSimulador": "El boton Simular notificacion devolvio un error generico en dos intentos. Su causa no quedo identificada. La notificacion automatica de la compra sandbox fue entregada con HTTP 200 y procesada en el buzon. No se considera aprobada la comprobacion del simulador manual.",
+    "observacionSimulador": "Resuelto y verificado el 2026-12-03 a las 11:29 (Lima). Tras regenerar manualmente la firma de prueba y actualizar MP_SANDBOX_WEBHOOK_SECRET en Render, Mercado Pago mostro Simulacion de webhook enviada con exito. El servidor registro autenticado y recibido; manifest=ORIGINAL. La comprobacion posterior en TiDB conserva un pago, una entrada a preparacion y cuatro salidas de stock para el pedido entregado. No se deshabilito la autenticacion ni se activo dinero real.",
+    "regresionWebhook": {
+      "commitDesplegado": "738f94d4c9e4f1e005a02fe38f7bc4a7497a3a14",
+      "pedidoSandbox": "PED-20261203-0006",
+      "ordenProveedor": "ORDTST01M8YB2CCJE65E27917J57VTA4",
+      "httpEntregaAutomatica": 200,
+      "buzonProcesado": true,
+      "pagosRegistrados": 1,
+      "eventosEntradaPreparacion": 1,
+      "movimientosSalida": 4,
+      "seguimientoFinal": "ENTREGADO; cola de preparacion vacia",
+      "simuladorManualAprobado": true,
+      "despliegueFirmaRenovada": "dep-dc8pet6i0phs739phbm0",
+      "buzonProcesadoTrasSimulacion": true,
+      "pagosTrasSimulacion": 1,
+      "estadoTrasSimulacion": "PAGADO / ENTREGADO"
+    },
     "privacidad": "La evidencia no contiene firmas secretas, tokens de acceso ni datos personales reales."
   },
   "despliegueAcordado": {
@@ -74,5 +90,5 @@
     "Los cambios se prueban en una base aislada antes de desplegar en los servicios actuales"
   ],
   "fueraDelAlcanceDeEstaBase": ["Descuentos y promociones", "Beneficios de cumpleanos", "Cierre de caja", "Comprobantes tributarios", "Politicas legales definitivas", "Conversion automatica de fechas historicas ambiguas"],
-  "entregablesMarkdown": "Los documentos individuales de los integrantes 2, 3 y 4 se prepararan despues, por indicacion del usuario."
+  "entregablesMarkdown": "Documento unico del equipo: reparto de tareas4.md. Incluye lo resuelto por el integrante 1, el mapa de los 27 pendientes y los entregables delimitados de Angular, Spring Boot y base de datos. Los endpoints futuros del documento son especificaciones de trabajo, no implementaciones existentes."
 }
