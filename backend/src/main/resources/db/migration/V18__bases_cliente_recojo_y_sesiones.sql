@@ -31,8 +31,10 @@ ALTER TABLE venta
     ADD COLUMN contacto_email VARCHAR(100) NULL,
     ADD COLUMN estado_preparacion VARCHAR(20) NOT NULL DEFAULT 'NO_INICIADO',
     ADD COLUMN preparacion_minutos INT NOT NULL DEFAULT 10,
-    ADD COLUMN listo_estimado_en DATETIME NULL,
-    ADD CONSTRAINT fk_venta_cliente_cuenta FOREIGN KEY (cliente_cuenta_id) REFERENCES cliente_cuenta(id);
+    ADD COLUMN listo_estimado_en DATETIME NULL;
+-- TiDB valida las claves foraneas antes de crear columnas del mismo ALTER.
+ALTER TABLE venta ADD CONSTRAINT fk_venta_cliente_cuenta
+    FOREIGN KEY (cliente_cuenta_id) REFERENCES cliente_cuenta(id);
 CREATE TABLE preparacion_evento (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     venta_id BIGINT NOT NULL,

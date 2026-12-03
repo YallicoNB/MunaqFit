@@ -1,5 +1,12 @@
 {
   "version": "1.0.0",
+  "validacionLocal": {
+    "fecha": "2026-12-03",
+    "pruebasSpring": 65,
+    "pruebasAngular": 50,
+    "migracionV18TiDB": "Aplicada correctamente en munaqfit_staging; backend iniciado y health UP",
+    "navegador": "Tienda y pago a 390px sin desborde; rechazo y reintento del mismo pedido; efectivo con vuelto; preparacion hasta entrega; cierre de sesion"
+  },
   "estado": "Base local implementada y probada; pendiente verificacion final del webhook y despliegue en los servicios existentes",
   "despliegueAcordado": {
     "estrategia": "Pruebas locales aisladas y despliegue posterior en los servicios actuales. No crear otro proyecto en Render ni Vercel.",
