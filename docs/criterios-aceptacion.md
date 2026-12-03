@@ -36,7 +36,7 @@ prueba.
 | REQ-036 | Sanitización | `Sanitizacion` | — | unitaria |
 | REQ-037 | Swagger | springdoc | — | `/v3/api-docs` |
 | REQ-038 | SSE | `AlertaSseController` | `AlertaSseService` | conexión |
-| REQ-039 | Izipay | `IzipayController/Service` | modal tarjeta | mock local |
+| REQ-039 | Mercado Pago sandbox | `MercadoPagoController/CheckoutService/Gateway` | enlace y QR público, Yape y tarjeta | integración MySQL, SDK simulado y prueba manual contra sandbox |
 
 ## Criterio de "terminado"
 

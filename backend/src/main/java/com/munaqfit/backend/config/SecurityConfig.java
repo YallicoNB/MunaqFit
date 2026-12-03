@@ -64,6 +64,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/login").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
+                        // Solo el enlace aleatorio de pago; no expone caja ni datos de usuarios.
+                        .requestMatchers("/api/public/pagos/**").permitAll()
                         // Sonda de disponibilidad que usa el cron para que Render
                         // no duerma la instancia. Sin token a proposito.
                         .requestMatchers("/api/health").permitAll()

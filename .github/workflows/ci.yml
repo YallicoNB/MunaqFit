@@ -15,7 +15,7 @@ jobs:
         image: mysql:8.0
         env:
           MYSQL_ROOT_PASSWORD: root123
-          MYSQL_DATABASE: munaqfit
+          MYSQL_DATABASE: munaqfit_mp_sandbox_test
         ports:
           - 3306:3306
         options: >-
@@ -33,7 +33,8 @@ jobs:
       - name: Compilar, testear y cobertura
         working-directory: backend
         env:
-          SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/munaqfit?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+          SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/munaqfit_mp_sandbox_test?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+          MP_TEST_DATABASE_URL: jdbc:mysql://127.0.0.1:3306/munaqfit_mp_sandbox_test?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
           SPRING_DATASOURCE_USERNAME: root
           SPRING_DATASOURCE_PASSWORD: root123
           APP_JWT_SECRET: ci-test-secret-key-12345678901234567890

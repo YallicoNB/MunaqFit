@@ -123,8 +123,14 @@ Contrato uniforme (definido en `GlobalExceptionHandler`):
 | Método | Ruta | Descripción |
 |:--|:--|:--|
 | GET | `/api/alertas/stock?token=JWT` | SSE de alertas de stock |
-| POST | `/api/get-izipay-token` | Token de sesión Izipay |
-| GET | `/api/izipay/configuracion` | ¿Izipay configurado? |
+| GET | `/api/mercadopago/configuracion` | Disponibilidad de sandbox; requiere sesión |
+| POST | `/api/mercadopago/sesiones` | Crear pedido y enlace idempotente; requiere sesión |
+| GET | `/api/mercadopago/sesiones/{id}` | Consultar y conciliar cobro; dueño o admin |
+| POST | `/api/mercadopago/sesiones/{id}/renovar` | Rotar enlace vencido del mismo pedido; dueño o admin |
+| POST | `/api/mercadopago/sesiones/{id}/cancelar` | Cancelar pedido sin pago incierto y devolver stock; dueño o admin |
+| GET | `/api/public/pagos/{token}` | Resumen público con enlace aleatorio de 64 caracteres hexadecimales |
+| POST | `/api/public/pagos/{token}/pagar` | Enviar token SDK de Yape/tarjeta ficticia; sin login |
+| POST | `/api/public/pagos/{token}/sincronizar` | Conciliar el mismo intento; sin login |
 | GET | `/api/health` | Health-check público |
 
 ## 5. Códigos de estado por operación
@@ -153,10 +159,18 @@ curl "http://localhost:8080/api/admin/inventario?pagina=0&tamano=10&orden=stockA
   -H "Authorization: Bearer $TOKEN"
 ```
 
-Venta con tarjeta (modo mock local):
+Crear enlace de pago sandbox (sustituir el ID por una bebida activa):
 
 ```bash
-curl -X POST http://localhost:8080/api/get-izipay-token \
+curl -X POST http://localhost:8080/api/mercadopago/sesiones \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{"monto":18.88,"pedido":"PED-20261106-0001","descripcion":"Prueba"}'
+  -d '{"solicitudId":"c9ac3c75-c706-4c6c-a1f1-1cb74c5e183b","tipoVenta":"LOCAL","mesa":1,"detalles":[{"bebidaId":1,"cantidad":1}]}'
 ```
+
+Conservar `solicitudId` al repetir la misma creación; un cuerpo distinto con esa clave
+devuelve 409. La respuesta contiene `urlPago`, `sesionId`, total calculado por el
+servidor y el último intento. Enviar `intentoId` UUID con el pago; el servidor conserva
+la misma clave al conciliar una respuesta perdida. Para tarjeta, `paymentTypeId` viene
+del segundo argumento del callback del Brick y `cuotas` de `formData.installments`.
+Nunca enviar PAN, CVV ni OTP al backend. El endpoint manual `/empleado/ventas/pago`
+rechaza Yape, tarjeta y cualquier venta con sesión Mercado Pago.

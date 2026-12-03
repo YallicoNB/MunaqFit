@@ -41,6 +41,7 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
   const esPublico =
     esLogin ||
     esRefresh ||
+    req.url.includes('/api/public/pagos/') ||
     req.url.includes('/api/auth/forgot-password') ||
     req.url.includes('/api/auth/reset-password');
 

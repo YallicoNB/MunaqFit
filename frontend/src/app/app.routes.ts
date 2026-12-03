@@ -18,6 +18,7 @@ import { OrdenesAdmin } from './pages/admin/ordenes/ordenes';
 import { Proveedores } from './pages/admin/proveedores/proveedores';
 
 export const routes: Routes = [
+  { path: 'pagar/:token', loadComponent: () => import('./pages/pago-publico/pago-publico').then(m => m.PagoPublico) },
   { path: '', component: Login, canActivate: [guestGuard] },
   { path: 'home', component: Home, canActivate: [authGuard] },
   { path: 'cuenta', component: Cuenta, canActivate: [authGuard] },

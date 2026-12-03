@@ -56,4 +56,4 @@ Opciones sin costo adicional:
 2. `GET /actuator/health` → ¿la BD responde?
 3. Logs de Render filtrados por `ERROR` y por el `traceId` de la petición.
 4. `http.server.requests` para ver si el error es 4xx (cliente) o 5xx (servidor).
-5. Confirmar que `IZIPAY_MOCK` y `SWAGGER_ENABLED` tienen el valor del entorno.
+5. Confirmar `SWAGGER_ENABLED` y la presencia de credenciales `MP_SANDBOX_*` del entorno Prueba, sin imprimir sus valores.

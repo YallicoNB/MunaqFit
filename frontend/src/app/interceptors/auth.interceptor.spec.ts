@@ -40,6 +40,25 @@ describe('AuthInterceptor', () => {
     req.flush({});
   });
 
+  it('no envia la sesion de caja al enlace publico de pagos', () => {
+    localStorage.setItem('token', 'access-caja');
+    http.get('/api/public/pagos/' + 'a'.repeat(64)).subscribe();
+    const req = httpMock.expectOne('/api/public/pagos/' + 'a'.repeat(64));
+    expect(req.request.headers.has('Authorization')).toBeFalse();
+    req.flush({});
+  });
+
+  it('un error publico de pago no renueva tokens ni redirige al login', () => {
+    localStorage.setItem('token', 'access-caja');
+    localStorage.setItem('refreshToken', 'refresh-caja');
+    const navegar = spyOn(router, 'navigate');
+    http.get('/api/public/pagos/' + 'a'.repeat(64)).subscribe({ error: () => undefined });
+    httpMock.expectOne('/api/public/pagos/' + 'a'.repeat(64)).flush({}, { status: 401, statusText: 'Unauthorized' });
+    httpMock.expectNone(r => r.url.includes('/api/auth/refresh'));
+    expect(navegar).not.toHaveBeenCalled();
+    expect(localStorage.getItem('token')).toBe('access-caja');
+  });
+
   it('ante un 401 renueva el token y reintenta la petición', () => {
     localStorage.setItem('token', 'access-viejo');
     localStorage.setItem('refreshToken', 'refresh-viejo');

@@ -16,7 +16,7 @@ C4Context
     System(backend, "MunaqFit API", "Spring Boot 3.5 / Java 17: reglas de negocio y seguridad")
     SystemDb(db, "Base de datos", "MySQL 8 en local / TiDB Cloud en producción")
 
-    System_Ext(izipay, "Izipay", "Pasarela de pagos con tarjeta (sandbox/producción)")
+    System_Ext(mercadopago, "Mercado Pago Sandbox", "Pagos ficticios con Yape y tarjeta")
     System_Ext(render, "Render", "Hosting del backend (Docker)")
     System_Ext(vercel, "Vercel", "Hosting del frontend (Angular estático)")
 
@@ -24,7 +24,7 @@ C4Context
     Rel(empleado, frontend, "Usa", "HTTPS")
     Rel(frontend, backend, "Consume API REST + SSE", "HTTPS/JSON")
     Rel(backend, db, "Lee y escribe", "JPA/JDBC")
-    Rel(backend, izipay, "Solicita token de pago", "HTTPS")
+    Rel(backend, mercadopago, "Crea y consulta orders de prueba", "HTTPS")
     Rel(render, backend, "Ejecuta el contenedor")
     Rel(vercel, frontend, "Sirve el build estático")
 ```
@@ -43,14 +43,14 @@ C4Container
         ContainerDb(bd, "Base de datos", "MySQL 8 / TiDB", "Usuarios, bebidas, insumos, ventas, pagos, kardex, recetas")
     }
 
-    System_Ext(izipay, "Izipay", "Checkout embebido / token de sesión")
+    System_Ext(mercadopago, "Mercado Pago Sandbox", "SDK de tokenizacion y Orders API de prueba")
     System_Ext(render, "Render", "Docker")
     System_Ext(vercel, "Vercel", "CDN estático")
 
     Rel(usuario, spa, "Interactúa", "HTTPS")
     Rel(spa, api, "REST + EventSource (SSE)", "HTTPS/JSON")
     Rel(api, bd, "JPA + Flyway", "JDBC")
-    Rel(api, izipay, "POST /token", "HTTPS")
+    Rel(api, mercadopago, "POST/GET /v1/orders", "HTTPS")
     Rel(render, api, "Despliega")
     Rel(vercel, spa, "Despliega")
 ```
@@ -63,8 +63,8 @@ C4Component
 
     Container_Boundary(api, "Backend Spring Boot") {
         Component(security, "Seguridad", "Spring Security", "JwtAuthenticationFilter, RateLimitFilter, SecurityConfig")
-        Component(controllers, "Controllers", "Spring MVC", "Auth, Admin*, Empleado*, Producto, Izipay, SSE")
-        Component(services, "Services", "Spring Service", "Auth, Venta, Pago, Inventario, Producto, Reporte, Fidelidad, Izipay, SSE")
+        Component(controllers, "Controllers", "Spring MVC", "Auth, Admin*, Empleado*, Producto, Mercado Pago Sandbox, SSE")
+        Component(services, "Services", "Spring Service", "Auth, Venta, Pago, Inventario, Producto, Reporte, Fidelidad, Mercado Pago Sandbox, SSE")
         Component(repos, "Repositories", "Spring Data JPA", "Usuario, Bebida, Producto, Venta, Pago, Kardex, Receta...")
         Component(dtos, "DTOs", "Java records/classes", "PageResponse, LoginResponse, InventarioProductoDTO, VentaResumenDTO...")
         Component(exception, "Exception Handler", "RestControllerAdvice", "Contrato {timestamp,status,message}")
@@ -106,6 +106,6 @@ refactorizar sin cambiar la API.
 - **Ordenamiento:** `?orden=campo,asc|desc` con lista blanca por endpoint.
 - **Seguridad:** access token de 15 min + refresh de 7 días rotado con `jti`.
 - **Tiempo real:** SSE para alertas de stock, con keep-alive y reconexión.
-- **Pagos:** Izipay server-side; en local `IZIPAY_MOCK=true` simula la aprobación.
+- **Pagos:** Mercado Pago Sandbox mediante Orders API. El servidor verifica el resultado del proveedor; no inventa aprobaciones.
 - **Migraciones:** Flyway (`V1`–`V13`) es la fuente del esquema y del catálogo
   de bebidas/recetas.

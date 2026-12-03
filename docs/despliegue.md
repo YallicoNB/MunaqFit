@@ -29,11 +29,38 @@ Render.
 | `SWAGGER_ENABLED` | `true` local, `false` en producción |
 | `SPRING_JPA_SHOW_SQL` | `false` en producción |
 | `LOG_LEVEL` | `INFO` en producción |
-| `IZIPAY_MOCK` | `true` en la demo pública (pago simulado); `false` al cargar credenciales sandbox |
-| `IZIPAY_*` | credenciales sandbox/producción, solo si `IZIPAY_MOCK=false` |
+| `MP_SANDBOX_PUBLIC_KEY` | Public Key del entorno Prueba de Mercado Pago |
+| `MP_SANDBOX_ACCESS_TOKEN` | Access Token de Prueba; secreto exclusivo del backend |
+| `MP_FRONTEND_URL` | Origen del frontend que se incluye en el enlace/QR; local: `http://localhost:4200` |
+| `MP_SESSION_MINUTES` | Vigencia de enlaces de pago (120 minutos por defecto) |
 | `PORT` | lo inyecta Render |
 
 ## 3. Despliegue actual (Render + Vercel + TiDB)
+
+### Mercado Pago sandbox (cambios locales)
+
+La integración nueva utiliza Checkout API vía Orders API, con Yape y tarjetas ficticias.
+El backend carga opcionalmente `.env` desde la raíz del repositorio o desde `backend/`.
+Usar exclusivamente las credenciales del entorno **Prueba** de la aplicación Mercado Pago;
+su prefijo puede ser `APP_USR`. El Access Token no debe copiarse al frontend ni a Git.
+La Public Key se entrega al SDK del navegador al consultar el enlace de pago.
+
+Flyway aplica `V17__mercado_pago_sandbox.sql`, que añade sesiones e intentos de pago sin
+borrar las ventas existentes. La base de pruebas local es `munaqfit_mp_sandbox_test`.
+Al crear el pedido se descuentan insumos; cancelar desde caja devuelve las cantidades
+originales una sola vez. Un enlace vencido se puede renovar o cancelar desde caja;
+vencer no cancela automáticamente el pedido ni devuelve stock.
+
+Los resultados se recuperan mediante consultas de caja y de la página de pago cada
+cinco segundos. No hay webhook ni tarea en segundo plano: si ambas pantallas se cierran,
+la conciliación continúa cuando se vuelve a consultar el cobro. Los intentos inciertos
+conservan temporalmente el token de pago y su solicitud para repetir con la misma clave;
+se eliminan del intento al confirmar o rechazar. No se guardan PAN, CVV ni OTP.
+
+Antes de probar desde un celular, desplegar frontend y backend de prueba con HTTPS y una
+base separada. Configurar `MP_FRONTEND_URL` con la URL de ese frontend, su URL de API al
+backend de prueba, y CORS con ese origen. Un enlace con `localhost` apunta al dispositivo
+que lo abre. Subir código no configura estas variables en Render/Vercel automáticamente.
 
 ### Base de datos (TiDB Cloud)
 
@@ -54,7 +81,7 @@ Render.
 - Health check: <https://munaqfit-backend.onrender.com/api/health>.
 - Variables configuradas en el Blueprint: URL/usuario/contraseña de TiDB,
   `APP_CORS_ALLOWED_ORIGINS=https://munaq-fit-rho.vercel.app`,
-  `SPRING_PROFILES_ACTIVE=prod`, `IZIPAY_MOCK=true`, JWT generado y límites de
+  `SPRING_PROFILES_ACTIVE=prod`, JWT generado y límites de
   login.
 - `render.yaml` es la fuente de verdad: los cambios en `main` se sincronizan
   automáticamente con el Blueprint.
@@ -111,8 +138,9 @@ cd frontend && npm ci && npm run build && npm run test:ci
 - `spring.jpa.hibernate.ddl-auto=validate`: Flyway es la única fuente de
   esquema.
 - `SWAGGER_ENABLED=false` para no exponer la documentación en la demo pública.
-- `IZIPAY_MOCK=true`: el flujo de tarjeta se simula. Al recibir credenciales
-  sandbox, cambiar a `false` y agregar las variables `IZIPAY_*` en Render.
+- Para habilitar los nuevos pagos de prueba, configurar `MP_SANDBOX_PUBLIC_KEY`,
+  `MP_SANDBOX_ACCESS_TOKEN` y `MP_FRONTEND_URL` en el backend del entorno de pruebas.
+  No existe un interruptor de cobros reales en esta integración.
 - Render Free duerme tras inactividad; la primera petición puede tardar ~50 s.
   `/api/health` permite mantenerlo despierto con un cron de ping.
 - No ejecutar `database/seed.sql` sobre la base de producción.

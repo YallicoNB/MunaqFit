@@ -28,6 +28,9 @@ public class AdminVentaController {
     @Autowired
     private VentaRepository ventaRepository;
 
+    @Autowired
+    private com.munaqfit.backend.repository.SesionPagoRepository sesionesPago;
+
     // REQ-015: Ver todas las ventas; REQ-014: filtros fecha/empleado/estado (tarea 2.6)
     @Operation(summary = "Lista ventas paginadas filtrando por fecha, empleado y estado")
     @GetMapping
@@ -56,6 +59,10 @@ public class AdminVentaController {
     @PutMapping("/{id}/estado")
     public ResponseEntity<?> actualizarEstadoVenta(@PathVariable Long id,
                                                    @RequestParam Venta.EstadoVenta nuevoEstado) {
+        if (sesionesPago.existsByVentaId(id)) {
+            throw new com.munaqfit.backend.exception.CustomExceptions.BadRequestException(
+                    "Los pedidos de Mercado Pago se actualizan mediante la verificacion de su pago.");
+        }
         Venta venta = ventaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Venta no encontrada"));
 

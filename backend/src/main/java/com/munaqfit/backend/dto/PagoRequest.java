@@ -25,7 +25,7 @@ public class PagoRequest {
     @DecimalMin(value = "0.01", message = "El monto pagado debe ser mayor a cero")
     private BigDecimal montoPagado;
 
-    /** EFECTIVO, YAPE, PLIN, TRANSFERENCIA, QR o TARJETA (Izipay). Si viene null se asume EFECTIVO. */
+    /** Tipo contable del pago. YAPE y TARJETA se registran internamente tras verificar Mercado Pago Sandbox. */
     @Pattern(regexp = "EFECTIVO|YAPE|PLIN|TRANSFERENCIA|QR|TARJETA",
             message = "El tipo de pago no es valido")
     private String tipoPago;

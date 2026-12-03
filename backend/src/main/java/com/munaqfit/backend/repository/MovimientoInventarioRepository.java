@@ -18,6 +18,9 @@ public interface MovimientoInventarioRepository extends JpaRepository<Movimiento
 
     List<MovimientoInventario> findByTipoMovimiento(TipoMovimiento tipo);
 
+    List<MovimientoInventario> findByTipoReferenciaAndReferenciaIdAndTipoMovimiento(
+            MovimientoInventario.TipoReferencia referencia, Long referenciaId, TipoMovimiento tipo);
+
     List<MovimientoInventario> findByFechaMovimientoBetween(LocalDateTime inicio, LocalDateTime fin);
 
     @Query("SELECT new com.munaqfit.backend.dto.KardexFilaDTO(" +
