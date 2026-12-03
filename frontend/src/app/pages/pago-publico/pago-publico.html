@@ -15,7 +15,7 @@
         <h2>Pago de prueba aprobado</h2><p>Tu pedido quedó registrado como pagado. Puedes mostrar esta pantalla en caja.</p>
         <p *ngIf="s.intento?.proveedorId">Operación: {{ s.intento?.proveedorId }}</p>
       </section>
-      <section *ngIf="s.estadoVenta==='PAGADO'&&s.estadoPreparacion" class="aviso" role="status" aria-live="polite">
+      <section *ngIf="tieneSeguimiento" class="aviso" role="status" aria-live="polite">
         <h2>{{ s.estadoPreparacion==='LISTO'?'Tu pedido está listo':s.estadoPreparacion==='ENTREGADO'?'Pedido entregado':s.estadoPreparacion==='EN_PREPARACION'?'Estamos preparando tu pedido':'Pago confirmado, pedido en cola' }}</h2>
         <p *ngIf="s.tipoVenta==='RECOJO'&&s.estadoPreparacion==='LISTO'">Acércate a recogerlo y muestra el número {{ s.numeroPedido }}.</p>
         <p *ngIf="s.estadoPreparacion!=='ENTREGADO'&&s.estadoPreparacion!=='LISTO'">Tiempo aproximado: {{ s.preparacionMinutos }} minutos desde el pago. Hora estimada {{ s.listoEstimadoEn | fechaLima:'HH:mm' }} (Lima). Puede variar según la atención.</p>
