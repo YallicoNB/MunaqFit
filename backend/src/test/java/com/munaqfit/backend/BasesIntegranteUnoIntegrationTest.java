@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @EnabledIfEnvironmentVariable(named="MP_TEST_DATABASE_URL",matches=".*munaqfit_mp_sandbox_test.*")
 @SpringBootTest(properties={"spring.config.import=", "spring.datasource.url=${MP_TEST_DATABASE_URL}",
-        "spring.jpa.show-sql=false", "app.checkout.mantenimiento=false", "app.mercadopago.public-key=APP_USR-test", "app.mercadopago.access-token=APP_USR-test"})
+        "spring.jpa.show-sql=false", "app.checkout.mantenimiento=false", "app.mercadopago.webhook-secret=", "app.mercadopago.public-key=APP_USR-test", "app.mercadopago.access-token=APP_USR-test"})
 @AutoConfigureMockMvc @Transactional
 class BasesIntegranteUnoIntegrationTest {
     @Autowired MockMvc mvc;@Autowired ObjectMapper json;@Autowired JdbcTemplate db;@Autowired JwtTokenProvider jwt;
@@ -56,6 +56,12 @@ class BasesIntegranteUnoIntegrationTest {
         mvc.perform(get("/api/public/pagos/"+token(s))).andExpect(status().isOk()).andExpect(jsonPath("$.contactoCelular").doesNotExist());
         mvc.perform(get("/api/admin/ventas").header("Authorization",admin)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.contenido[?(@.id=="+s.path("ventaId").asLong()+")]").isNotEmpty());
+    }
+    @Test void webhookSinFirmaConfiguradaDevuelve503SinRegistrarEventos()throws Exception{
+        long antes=buzon.count();
+        mvc.perform(post("/api/mercadopago/webhook")).andExpect(status().isServiceUnavailable())
+            .andExpect(jsonPath("$.status").value(503));
+        assertThat(buzon.count()).isEqualTo(antes);
     }
     @Test void rechazaContactoInvalidoYCantidadesSinStock()throws Exception{
         var p=pedido();p.put("celular","123");mvc.perform(post("/api/public/tienda/pedidos").contentType("application/json").content(p.toString())).andExpect(status().isBadRequest());

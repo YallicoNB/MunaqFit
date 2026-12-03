@@ -2,7 +2,7 @@
   "version": "1.0.0",
   "validacionLocal": {
     "fecha": "2026-12-03",
-    "pruebasSpring": 65,
+    "pruebasSpring": 66,
     "pruebasAngular": 50,
     "migracionV18TiDB": "Aplicada correctamente en munaqfit_staging; backend iniciado y health UP",
     "navegador": "Tienda y pago a 390px sin desborde; rechazo y reintento del mismo pedido; efectivo con vuelto; preparacion hasta entrega; cierre de sesion"

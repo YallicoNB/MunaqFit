@@ -6,6 +6,7 @@ import { MercadoPagoService } from '../../service/mercadopago.service';
 import { Token } from '../../service/auth/token';
 import { ToastService } from '../../shared/toast/toast.service';
 import { Bebida } from '../../models/producto';
+import { TiendaService } from '../../service/tienda.service';
 
 describe('Recuperación de caja',()=>{
   let ventas:jasmine.SpyObj<VentaService>;
@@ -13,6 +14,7 @@ describe('Recuperación de caja',()=>{
   let token:jasmine.SpyObj<Token>;
   let toast:jasmine.SpyObj<ToastService>;
   let c:Ventas;
+  let tienda:jasmine.SpyObj<TiendaService>;
   const bebida:Bebida={id:1,nombre:'Prueba',descripcion:'',precio:16,categoria:'',imagenUrl:'',tiempoPreparacion:10,activo:true};
   beforeEach(()=>{
     sessionStorage.clear();
@@ -21,14 +23,16 @@ describe('Recuperación de caja',()=>{
     token=jasmine.createSpyObj('Token',['getDni']); token.getDni.and.returnValue('87654321');
     toast=jasmine.createSpyObj('ToastService',['info','warning','error']);
     ventas.menu.and.returnValue(of([]));
+    tienda=jasmine.createSpyObj('TiendaService',['configuracion']);
+    tienda.configuracion.and.returnValue(of({preparacionMinutos:10,igvTasa:0.18,zonaHoraria:'America/Lima',sandbox:true}));
     mp.configuracion.and.returnValue(of({configurado:false,sandbox:true,publicKey:''}));
     ventas.efectivo.and.returnValue(throwError(()=>new HttpErrorResponse({status:0})));
-    c=new Ventas(ventas,mp,token,toast);c.agregar(bebida);c.montoRecibido=20;
+    c=new Ventas(ventas,mp,token,toast,tienda);c.agregar(bebida);c.montoRecibido=20;
   });
   afterEach(()=>{c.ngOnDestroy();sessionStorage.clear();});
   it('recupera el mismo cobro después de perder conexión y recargar',()=>{
     c.confirmarPago();const solicitud=ventas.efectivo.calls.mostRecent().args;
-    const recargada=new Ventas(ventas,mp,token,toast);recargada.ngOnInit();
+    const recargada=new Ventas(ventas,mp,token,toast,tienda);recargada.ngOnInit();
     expect(JSON.stringify(ventas.efectivo.calls.mostRecent().args)).toBe(JSON.stringify(solicitud));
     recargada.ngOnDestroy();
   });

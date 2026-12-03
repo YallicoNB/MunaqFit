@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Card } from '../../components/card/card';
 import { VentaService } from '../../service/venta.service';
 import { MercadoPagoService, PedidoSandbox, SesionSandbox } from '../../service/mercadopago.service';
+import { TiendaService } from '../../service/tienda.service';
 import { Token } from '../../service/auth/token';
 import { Subscription, timer, exhaustMap, catchError, EMPTY } from 'rxjs';
 import { ToastService } from '../../shared/toast/toast.service';
@@ -80,6 +81,7 @@ export class Ventas implements OnInit, OnDestroy {
   readonly mesas = [1, 2, 3, 4, 5, 6];
   mesa: number | null = null;
   tipoVenta: TipoVenta = 'LOCAL';
+  preparacionMinutos: number | null = null;
   notas = '';
 
   // ---- Cobro (modal) ----
@@ -103,12 +105,14 @@ export class Ventas implements OnInit, OnDestroy {
     private ventaService: VentaService,
     private mercadoPago: MercadoPagoService,
     private token: Token,
-    private toast: ToastService
+    private toast: ToastService,
+    private tienda: TiendaService
   ) {}
 
   ngOnInit(): void {
     this.restaurarEfectivo();
     this.cargarMenu();
+    this.tienda.configuracion().subscribe({next:c=>this.preparacionMinutos=c.preparacionMinutos,error:()=>this.preparacionMinutos=null});
     this.mercadoPago.configuracion().subscribe({
       next: (config) => {
         this.mercadoPagoConfigurado = config.configurado && config.sandbox;
