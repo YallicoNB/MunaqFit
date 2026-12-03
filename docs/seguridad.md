@@ -25,7 +25,8 @@ Punto **3.6** de la rúbrica.
 | `/api/empleado/menu/**`, `/api/empleado/ventas/**`, `/api/empleado/ordenes/**` | ✅ | ✅ |
 | Detalle de orden `/api/empleado/ordenes/{id}/detalle` | ✅ cualquiera | ✅ solo la propia |
 | `/api/alertas/stock` | ✅ | ✅ (JWT por query) |
-| `/api/get-izipay-token` | ✅ | ✅ (cobrar es acción de caja) |
+| `/api/mercadopago/sesiones/**` | ✅ cualquiera | ✅ solo sus cobros |
+| `/api/public/pagos/{token}/**` | público con enlace aleatorio | público con enlace aleatorio |
 | `/api/health`, `/api/auth/**`, Swagger | público | público |
 
 ## 3. Guards / middlewares

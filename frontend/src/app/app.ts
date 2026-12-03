@@ -22,7 +22,7 @@ export class App {
   ) {}
 
   get mostrarNavegacion(): boolean {
-    return this.router.url !== '' && this.router.url !== '/';
+    return this.router.url !== '' && this.router.url !== '/' && !this.router.url.startsWith('/pagar/');
   }
 
   cambiarEstadoCuenta(abierto: boolean): void {

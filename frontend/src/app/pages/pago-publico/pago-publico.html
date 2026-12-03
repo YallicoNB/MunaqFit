@@ -1,0 +1,54 @@
+<div class="checkout-page">
+  <header><span class="marca">MunaqFit</span><span class="sandbox">SANDBOX · SOLO PRUEBAS</span></header>
+  <main class="checkout-card">
+    <h1>Tu pedido, listo para pagar</h1>
+    <p class="intro">Esta es una demostración. Usa únicamente los datos ficticios indicados; no se mueve dinero real.</p>
+    <p *ngIf="cargando" role="status">Cargando pedido…</p>
+    <div *ngIf="error" class="aviso error" role="alert">{{ error }}</div>
+    <ng-container *ngIf="sesion as s">
+      <section aria-label="Resumen del pedido" class="resumen">
+        <p class="pedido">{{ s.numeroPedido }}</p>
+        <ul><li *ngFor="let item of s.items"><span>{{ item.cantidad }} × {{ item.nombre }}</span><span>S/ {{ item.subtotal | number:'1.2-2' }}</span></li></ul>
+        <div class="total"><span>Total con IGV</span><strong>S/ {{ s.total | number:'1.2-2' }}</strong></div>
+      </section>
+      <section *ngIf="s.estadoVenta === 'PAGADO'" class="aviso exito" role="status">
+        <h2>Pago de prueba aprobado</h2><p>Tu pedido quedó registrado como pagado. Puedes mostrar esta pantalla en caja.</p>
+        <p *ngIf="s.intento?.proveedorId">Operación: {{ s.intento?.proveedorId }}</p>
+      </section>
+      <p *ngIf="s.estadoVenta === 'CANCELADO'" class="aviso" role="status">Este pedido está cancelado.</p>
+      <section *ngIf="pendiente" class="aviso" role="status" aria-live="polite">
+        <h2>Comprobando el pago de prueba</h2><p>{{ s.intento?.mensaje }}</p>
+        <button type="button" (click)="comprobar()" [disabled]="enviando">Consultar estado</button>
+      </section>
+      <p *ngIf="s.expirada && s.estadoVenta === 'PENDIENTE' && !pendiente" class="aviso">El enlace venció. Solicita a caja que lo renueve para el mismo pedido.</p>
+      <ng-container *ngIf="puedePagar">
+        <p *ngIf="s.intento?.estado === 'RECHAZADO'" class="aviso error" role="alert">{{ s.intento?.mensaje }}</p>
+        <h2>Elige cómo probar el pago</h2>
+        <div class="metodos" role="group" aria-label="Medio de pago">
+          <button type="button" [class.activo]="metodo==='YAPE'" [attr.aria-pressed]="metodo==='YAPE'" (click)="seleccionar('YAPE')" [disabled]="enviando">Yape de prueba</button>
+          <button type="button" [class.activo]="metodo==='TARJETA'" [attr.aria-pressed]="metodo==='TARJETA'" (click)="seleccionar('TARJETA')" [disabled]="enviando">Tarjeta de prueba</button>
+        </div>
+        <form *ngIf="metodo==='YAPE'" #form="ngForm" (ngSubmit)="pagarYape()">
+          <label for="telefono-yape">Celular ficticio</label>
+          <select id="telefono-yape" name="celular" [(ngModel)]="celular" [disabled]="enviando">
+            <option value="111111111">111111111 — Aprobado</option>
+            <option value="111111113">111111113 — Saldo insuficiente</option>
+            <option value="111111114">111111114 — Rechazado</option>
+          </select>
+          <label for="otp-yape">Código de prueba</label>
+          <input id="otp-yape" name="otp" [(ngModel)]="otp" required pattern="123456" inputmode="numeric" maxlength="6" [disabled]="enviando" />
+          <small>Usa 123456. No abras tu Yape real ni introduzcas un código real.</small>
+          <label for="correo-prueba">Correo de prueba</label>
+          <input id="correo-prueba" name="email" [(ngModel)]="email" type="email" required [disabled]="enviando" />
+          <button class="pagar" type="submit" [disabled]="form.invalid || enviando">{{ enviando ? 'Procesando…' : 'Simular pago con Yape' }}</button>
+        </form>
+        <section *ngIf="metodo==='TARJETA'">
+          <div class="datos-prueba"><strong>Datos ficticios para el formulario</strong><p>Mastercard: 5031 7557 3453 0604<br>Vencimiento: 11/30 · CVV: 123<br>Titular: APRO · DNI: 12345678<br>Correo: test_payer@example.com</p><p>Para simular rechazo por saldo, usa FUND como titular.</p></div>
+          <p *ngIf="tarjetaCargando" role="status">Preparando formulario seguro de prueba…</p>
+          <div id="mp-card-payment"></div>
+        </section>
+      </ng-container>
+    </ng-container>
+  </main>
+  <footer>Demostración académica · Mercado Pago Sandbox</footer>
+</div>

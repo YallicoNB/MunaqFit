@@ -4,6 +4,10 @@
     <span *ngIf="cargando" class="badge text-bg-secondary">Cargando menu...</span>
     <span class="badge text-bg-light border">{{ cantidadTotal() }} bebida(s) en el pedido</span>
   </header>
+  <div *ngIf="sesionPago" class="alert alert-info d-flex justify-content-between align-items-center gap-2 mt-3">
+    <span>Mercado Pago Sandbox · {{ sesionPago.numeroPedido }} · {{ sesionPago.estadoVenta }}</span>
+    <button type="button" class="btn btn-primary" (click)="abrirCobro()">Ver cobro de prueba</button>
+  </div>
 
   <!-- ESTADO ESTÁNDAR: Error -->
   <div class="alert alert-danger d-flex align-items-center mb-4 mt-3 shadow-sm" role="alert" *ngIf="errorCarga">
@@ -329,14 +333,38 @@
           <small class="text-muted">Vuelto: S/ {{ vueltoPrevisto() | number: '1.2-2' }}</small>
         </div>
 
-        <div *ngIf="tipoPago === 'TARJETA'" class="alert alert-info py-2 small mb-3">
-          Se abrirá el formulario de Izipay. En local se usa el modo simulación aprobado para la demostración.
+        <div *ngIf="tipoPago !== 'EFECTIVO'" class="alert alert-info py-2 small mb-3">
+          Mercado Pago Sandbox: se generará un enlace y QR para que el cliente pruebe Yape o tarjeta desde su celular. No se mueve dinero real.
         </div>
 
         <button type="button" class="btn btn-success w-100" (click)="confirmarPago()">
           Confirmar cobro
         </button>
       </ng-container>
+
+      <section *ngIf="estadoCobro === 'enlace' && sesionPago as s" aria-live="polite">
+        <span class="badge text-bg-warning mb-3">SANDBOX · SOLO PRUEBAS</span>
+        <h6>Pedido {{ s.numeroPedido }}</h6>
+        <p class="fs-4 fw-bold">S/ {{ s.total | number:'1.2-2' }}</p>
+        <ng-container *ngIf="s.estadoVenta === 'PENDIENTE'">
+          <p>El cliente puede escanear este QR o abrir el enlace. No necesita iniciar sesión.</p>
+          <img *ngIf="qrPago && !s.expirada" [src]="qrPago" width="260" height="260" class="d-block mx-auto img-fluid" alt="QR para abrir la página de pago de prueba del pedido" />
+          <a *ngIf="!s.expirada" [href]="s.urlPago" target="_blank" rel="noopener noreferrer" class="d-block my-3" style="overflow-wrap:anywhere">{{ s.urlPago }}</a>
+          <button *ngIf="!s.expirada" type="button" class="btn btn-outline-primary w-100" (click)="copiarEnlace()">Copiar enlace</button>
+          <p class="mt-3" role="status">{{ s.intento?.mensaje || 'Esperando el pago de prueba del cliente…' }}</p>
+          <p *ngIf="s.expirada" class="alert alert-warning">El enlace venció. Puedes renovarlo para el mismo pedido.</p>
+          <button *ngIf="s.expirada" type="button" class="btn btn-primary" (click)="renovarEnlace()">Renovar enlace</button>
+          <button type="button" class="btn btn-outline-danger mt-3" (click)="cancelarEnlace()" [disabled]="s.intento?.estado === 'PROCESANDO' || s.intento?.estado === 'PENDIENTE'">Cancelar pedido de prueba</button>
+          <p class="small text-muted">Si cierras esta ventana o recargas, el cobro se conserva. No crees otro pedido para reintentar.</p>
+        </ng-container>
+        <div *ngIf="s.estadoVenta === 'PAGADO'" class="alert alert-success" role="status">
+          <strong>Pago de prueba confirmado por Mercado Pago</strong>
+          <p class="mb-0">Operación {{ s.intento?.proveedorId }}</p>
+        </div>
+        <p *ngIf="s.estadoVenta === 'CANCELADO'" class="alert alert-secondary">Pedido de prueba cancelado. Sus ingredientes se devolvieron al inventario.</p>
+        <p *ngIf="mensajeEnlace" role="status">{{ mensajeEnlace }}</p>
+        <button *ngIf="s.estadoVenta !== 'PENDIENTE'" type="button" class="btn btn-primary w-100" (click)="nuevoPedido()">Nuevo pedido</button>
+      </section>
 
       <div *ngIf="estadoCobro === 'procesando'" class="text-center py-4" role="status" aria-live="polite">
         <div class="spinner-border text-primary" role="status">

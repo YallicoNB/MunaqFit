@@ -1,10 +1,12 @@
-import { Component, computed, OnInit, signal } from '@angular/core';
+import { Component, computed, OnInit, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Card } from '../../components/card/card';
 import { VentaService } from '../../service/venta.service';
-import { IzipayService } from '../../service/izipay.service';
+import { MercadoPagoService, PedidoSandbox, SesionSandbox } from '../../service/mercadopago.service';
+import { Token } from '../../service/auth/token';
+import { Subscription, timer, exhaustMap, catchError, EMPTY } from 'rxjs';
 import { ToastService } from '../../shared/toast/toast.service';
 import { Bebida } from '../../models/producto';
 import { PagoRequest, PagoRespuesta, Venta, VentaRequest } from '../../models/venta';
@@ -16,7 +18,7 @@ interface CarritoItem {
 
 type TipoVenta = 'LOCAL' | 'DELIVERY';
 type TipoPago = 'EFECTIVO' | 'YAPE' | 'PLIN' | 'TRANSFERENCIA' | 'QR' | 'TARJETA';
-type EstadoCobro = 'espera' | 'procesando' | 'exito' | 'error';
+type EstadoCobro = 'espera' | 'procesando' | 'exito' | 'error' | 'enlace';
 
 export interface ClienteFidelizado {
   id?: number;
@@ -32,7 +34,7 @@ export interface ClienteFidelizado {
   templateUrl: './ventas.html',
   styleUrl: './ventas.css',
 })
-export class Ventas implements OnInit {
+export class Ventas implements OnInit, OnDestroy {
   private readonly TASA_IGV = 0.18;
 
   cargando = true;
@@ -88,20 +90,29 @@ export class Ventas implements OnInit {
   mensajeError = '';
   ventaCobrada: Venta | null = null;
   pagoCobrado: PagoRespuesta | null = null;
-  readonly metodosDePago: TipoPago[] = ['EFECTIVO', 'YAPE', 'PLIN', 'QR', 'TRANSFERENCIA', 'TARJETA'];
-  izipayConfigurado = false;
+  readonly metodosDePago: TipoPago[] = ['EFECTIVO', 'YAPE', 'TARJETA'];
+  mercadoPagoConfigurado = false;
+  sesionPago: SesionSandbox | null = null;
+  qrPago = '';
+  mensajeEnlace = '';
+  private solicitudPago: PedidoSandbox | null = null;
+  private seguimientoPago?: Subscription;
 
   constructor(
     private ventaService: VentaService,
-    private izipayService: IzipayService,
+    private mercadoPago: MercadoPagoService,
+    private token: Token,
     private toast: ToastService
   ) {}
 
   ngOnInit(): void {
     this.cargarMenu();
-    this.izipayService.configurado().subscribe({
-      next: (configurado) => (this.izipayConfigurado = configurado),
-      error: () => (this.izipayConfigurado = false),
+    this.mercadoPago.configuracion().subscribe({
+      next: (config) => {
+        this.mercadoPagoConfigurado = config.configurado && config.sandbox;
+        this.restaurarCobro();
+      },
+      error: () => (this.mercadoPagoConfigurado = false),
     });
   }
 
@@ -171,6 +182,7 @@ export class Ventas implements OnInit {
   // ===================== Carrito =====================
 
   agregar(bebida: Bebida): void {
+    if (this.sesionPago) { this.abrirCobro(); return; }
     this._items.update((items) => {
       const existente = items.find((i) => i.bebida.id === bebida.id);
       if (existente) {
@@ -236,7 +248,7 @@ export class Ventas implements OnInit {
 
   get metodosVisibles(): TipoPago[] {
     return this.metodosDePago.filter(
-      (metodo) => metodo !== 'TARJETA' || this.izipayConfigurado
+      (metodo) => metodo === 'EFECTIVO' || this.mercadoPagoConfigurado
     );
   }
 
@@ -248,6 +260,7 @@ export class Ventas implements OnInit {
   }
 
   abrirCobro(): void {
+    if (this.sesionPago) { this.cobroAbierto = true; this.estadoCobro = 'enlace'; return; }
     if (!this.carrito().length) {
       this.toast.warning('Agrega al menos una bebida al pedido');
       return;
@@ -272,6 +285,8 @@ export class Ventas implements OnInit {
   }
 
   confirmarPago(): void {
+    if (this.estadoCobro === 'procesando') return;
+    if (this.tipoPago !== 'EFECTIVO') { this.crearEnlace(); return; }
     if (!this.carrito().length) return;
     this.estadoCobro = 'procesando';
     this.mensajeError = '';
@@ -289,37 +304,72 @@ export class Ventas implements OnInit {
       clienteDni: this.clienteInfo?.dni || (this.dniCliente.trim() ? this.dniCliente.trim() : undefined),
     };
 
+    if (this.ventaCobrada) { this.cobrarVenta(this.ventaCobrada); return; }
     this.ventaService.registrar(request).subscribe({
       next: (venta) => {
         this.ventaCobrada = venta;
         this.toast.success(`Pedido ${venta.numeroPedido} registrado`, 'Pedido');
-        if (this.tipoPago === 'TARJETA') {
-          this.cobrarConTarjeta(venta);
-        } else {
-          this.cobrarVenta(venta);
-        }
+        this.cobrarVenta(venta);
       },
       error: (error) => this.fallarCobro(error),
     });
   }
 
-  private cobrarConTarjeta(venta: Venta): void {
-    this.izipayService.tokenDeSesion(this.redondear(venta.total), venta.numeroPedido).subscribe({
-      next: (token) => {
-        this.izipayService
-          .abrirFormulario(token)
-          .then((resultado) => {
-            if (resultado?.Code === '00') {
-              this.cobrarVenta(venta, resultado.Transactionid);
-            } else {
-              const motivo = resultado?.Message || 'Pago no aprobado por Izipay';
-              this.fallarCobro(new Error(motivo));
-            }
-          })
-          .catch((error) => this.fallarCobro(error as Error));
-      },
-      error: (error) => this.fallarCobro(error),
+  private get almacenamientoCobro(): string { return `mf-checkout-${this.token.getDni()}`; }
+
+  crearEnlace(): void {
+    if (this.sesionPago) { this.estadoCobro='enlace'; return; }
+    if (!this.solicitudPago) {
+      if (!this.carrito().length) return;
+      this.solicitudPago={solicitudId:crypto.randomUUID(),mesa:this.mesa ?? undefined,tipoVenta:this.tipoVenta,
+        notas:this.notas.trim() || undefined,detalles:this.carrito().map(i=>({bebidaId:i.bebida.id,cantidad:i.cantidad}))};
+      // Se guarda ANTES del HTTP: si se pierde la respuesta se reutiliza la misma solicitud.
+      sessionStorage.setItem(this.almacenamientoCobro,JSON.stringify({pedido:this.solicitudPago}));
+    }
+    this.estadoCobro='procesando'; this.cobroAbierto=true; this.mensajeError='';
+    this.mercadoPago.crear(this.solicitudPago).subscribe({
+      next:s=>this.recibirSesion(s),error:e=>this.fallarCobro(e),
     });
+  }
+  private recibirSesion(s: SesionSandbox): void {
+    this.sesionPago=s; this.estadoCobro='enlace'; this.cobroAbierto=true;
+    sessionStorage.setItem(this.almacenamientoCobro,JSON.stringify({pedido:this.solicitudPago,sesionId:s.sesionId}));
+    this._items.set([]);
+    void import('qrcode').then(qr=>qr.toDataURL(s.urlPago,{width:260,margin:2})).then(url=>this.qrPago=url)
+      .catch(()=>this.mensajeEnlace='El QR no se pudo generar; utiliza el enlace.');
+    this.seguimientoPago?.unsubscribe();
+    if (s.estadoVenta==='PENDIENTE') this.seguimientoPago=timer(4000,5000).pipe(
+      exhaustMap(()=>this.mercadoPago.caja(s.sesionId).pipe(catchError(()=>EMPTY)))
+    ).subscribe(actualizada=>{
+      this.sesionPago=actualizada;
+      if (actualizada.estadoVenta!=='PENDIENTE') {
+        this.seguimientoPago?.unsubscribe(); sessionStorage.removeItem(this.almacenamientoCobro);
+        if (actualizada.estadoVenta==='PAGADO') this.toast.success('Mercado Pago confirmo el pago de prueba.','Pago confirmado');
+      }
+    });
+  }
+  private restaurarCobro(): void {
+    try {
+      const guardado=JSON.parse(sessionStorage.getItem(this.almacenamientoCobro) ?? 'null');
+      if (!guardado) return;
+      this.solicitudPago=guardado.pedido ?? null;
+      if (guardado.sesionId) this.mercadoPago.caja(guardado.sesionId).subscribe({next:s=>this.recibirSesion(s),
+        error:()=>{this.mensajeEnlace='No se pudo recuperar el cobro. Recarga para reintentar.';}});
+      else if (this.solicitudPago && this.mercadoPagoConfigurado) this.crearEnlace();
+    } catch { sessionStorage.removeItem(this.almacenamientoCobro); }
+  }
+  async copiarEnlace(): Promise<void> {
+    if (!this.sesionPago) return;
+    try { await navigator.clipboard.writeText(this.sesionPago.urlPago); this.mensajeEnlace='Enlace copiado'; }
+    catch { this.mensajeEnlace='Selecciona y copia el enlace que aparece debajo del QR.'; }
+  }
+  renovarEnlace(): void {
+    if (!this.sesionPago) return;
+    this.mercadoPago.renovar(this.sesionPago.sesionId).subscribe({next:s=>this.recibirSesion(s),error:e=>this.mensajeEnlace=this.mensajeDe(e)});
+  }
+  cancelarEnlace(): void {
+    if (!this.sesionPago || !confirm('Cancelar este pedido de prueba y devolver sus ingredientes al inventario?')) return;
+    this.mercadoPago.cancelar(this.sesionPago.sesionId).subscribe({next:s=>this.recibirSesion(s),error:e=>this.mensajeEnlace=this.mensajeDe(e)});
   }
 
   private cobrarVenta(venta: Venta, numeroOperacion?: string): void {
@@ -360,6 +410,9 @@ export class Ventas implements OnInit {
   }
 
   nuevoPedido(): void {
+    if (this.sesionPago?.estadoVenta === 'PENDIENTE') return;
+    this.seguimientoPago?.unsubscribe(); sessionStorage.removeItem(this.almacenamientoCobro);
+    this.sesionPago=null; this.solicitudPago=null; this.qrPago=''; this.mensajeEnlace='';
     this.ventaCobrada = null;
     this.pagoCobrado = null;
     this.estadoCobro = 'espera';
@@ -393,4 +446,5 @@ export class Ventas implements OnInit {
   private redondear(monto: number): number {
     return Math.round(monto * 100) / 100;
   }
+  ngOnDestroy(): void { this.seguimientoPago?.unsubscribe(); }
 }

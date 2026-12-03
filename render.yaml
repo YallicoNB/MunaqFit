@@ -36,8 +36,10 @@ services:
         value: "false"
       - key: LOG_LEVEL
         value: INFO
-      # Demo publica sin credenciales sandbox: el flujo de tarjeta se simula.
-      # Cuando lleguen las credenciales reales, cambiar a "false" y agregar
-      # las variables IZIPAY_* desde el dashboard de Render.
-      - key: IZIPAY_MOCK
-        value: "true"
+      # Solo credenciales del entorno Prueba. No activar cobros reales.
+      - key: MP_SANDBOX_PUBLIC_KEY
+        sync: false
+      - key: MP_SANDBOX_ACCESS_TOKEN
+        sync: false
+      - key: MP_FRONTEND_URL
+        sync: false

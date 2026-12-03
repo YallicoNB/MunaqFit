@@ -36,6 +36,9 @@ public class EmpleadoVentaController {
     @Autowired
     private UsuarioRepository usuarioRepository;
 
+    @Autowired
+    private com.munaqfit.backend.repository.SesionPagoRepository sesionesPago;
+
     // Tomar un nuevo pedido
     @Operation(summary = "Registra una venta con sus detalles")
     @PostMapping("/registrar")
@@ -69,6 +72,11 @@ public class EmpleadoVentaController {
     @Operation(summary = "Registra el pago de una venta")
     @PostMapping("/pago")
     public ResponseEntity<?> procesarPago(@Valid @RequestBody PagoRequest request) {
+        if ("YAPE".equalsIgnoreCase(request.getTipoPago()) || "TARJETA".equalsIgnoreCase(request.getTipoPago())
+                || (request.getVentaId() != null && sesionesPago.existsByVentaId(request.getVentaId()))) {
+            throw new com.munaqfit.backend.exception.CustomExceptions.BadRequestException(
+                    "Este pago debe ser verificado por Mercado Pago Sandbox, no confirmado manualmente.");
+        }
         try {
             PagoResponseDTO resultado = pagoService.registrarPago(request);
             return ResponseEntity.ok(resultado);
