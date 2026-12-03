@@ -78,7 +78,7 @@ public class VentaService {
             throw new IllegalArgumentException("La venta debe tener al menos un producto");
         }
         // El usuario lo resuelve el controller a partir del token JWT
-        if (venta.getUsuario() == null || venta.getUsuario().getId() == null) {
+        if (venta.getOrigen()!=Venta.Origen.WEB && (venta.getUsuario() == null || venta.getUsuario().getId() == null)) {
             throw new IllegalArgumentException("No se pudo determinar el empleado que registra la venta");
         }
 
@@ -99,6 +99,7 @@ public class VentaService {
                     .orElseThrow(() -> new IllegalArgumentException(
                             "Bebida no encontrada con id " + detalle.getBebida().getId()));
             detalle.setBebida(bebida);
+            if(!Boolean.TRUE.equals(bebida.getActivo())) throw new IllegalArgumentException("La bebida ya no esta disponible.");
 
             BigDecimal precioUnitario = bebida.getPrecio();
 
@@ -120,6 +121,8 @@ public class VentaService {
         venta.setIgv(igv);
         venta.setTotal(total);
         venta.setEstado(Venta.EstadoVenta.PENDIENTE);
+        venta.setEstadoPreparacion(Venta.EstadoPreparacion.NO_INICIADO);
+        venta.setListoEstimadoEn(null);
         venta.setFechaHora(LocalDateTime.now());
         if (venta.getNumeroPedido() == null || venta.getNumeroPedido().isBlank()) {
             venta.setNumeroPedido(generarNumeroPedido());
@@ -138,7 +141,7 @@ public class VentaService {
 
         Venta confirmada = ventaRepository.save(guardada);
         log.info("Venta {} registrada por {} por S/ {}", confirmada.getNumeroPedido(),
-                confirmada.getUsuario().getDni(), confirmada.getTotal());
+                confirmada.getUsuario()==null?"WEB":confirmada.getUsuario().getId(), confirmada.getTotal());
         return confirmada;
     }
 

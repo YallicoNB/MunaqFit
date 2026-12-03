@@ -66,6 +66,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**").permitAll()
                         // Solo el enlace aleatorio de pago; no expone caja ni datos de usuarios.
                         .requestMatchers("/api/public/pagos/**").permitAll()
+                        .requestMatchers("/api/public/tienda/**", "/api/mercadopago/webhook").permitAll()
+                        .requestMatchers("/api/cliente/**").hasRole("CLIENTE")
+                        .requestMatchers("/api/admin/**", "/api/productos/**").hasRole("ADMIN")
+                        .requestMatchers("/api/empleado/**", "/api/mercadopago/**").hasAnyRole("ADMIN","EMPLEADO")
                         // Sonda de disponibilidad que usa el cron para que Render
                         // no duerma la instancia. Sin token a proposito.
                         .requestMatchers("/api/health").permitAll()
@@ -82,7 +86,7 @@ public class SecurityConfig {
                         .requestMatchers("/v3/api-docs/**").permitAll()
                         .requestMatchers("/swagger-ui/**").permitAll()
                         .requestMatchers("/swagger-ui.html").permitAll()
-                        .anyRequest().authenticated()
+                        .anyRequest().hasAnyRole("ADMIN","EMPLEADO")
                 )
                 // Sin token o con token vencido la peticion no esta
                 // autenticada: eso es 401, no 403. Sin esto Spring responde

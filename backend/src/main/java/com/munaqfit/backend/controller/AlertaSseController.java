@@ -27,6 +27,8 @@ public class AlertaSseController {
 
     private final AlertaSseService alertaSseService;
     private final JwtTokenProvider jwtTokenProvider;
+    @org.springframework.beans.factory.annotation.Autowired private com.munaqfit.backend.service.SesionAuthService sesiones;
+    @org.springframework.beans.factory.annotation.Autowired private com.munaqfit.backend.security.CustomUserDetailsService usuarios;
 
     public AlertaSseController(AlertaSseService alertaSseService, JwtTokenProvider jwtTokenProvider) {
         this.alertaSseService = alertaSseService;
@@ -39,9 +41,12 @@ public class AlertaSseController {
                     + "en el parametro ?token= porque EventSource no envia headers.")
     @GetMapping(value = "/stock", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter suscribir(@RequestParam("token") String token) {
-        if (token == null || token.isBlank() || !jwtTokenProvider.validateToken(token)) {
+        if (token == null || token.isBlank() || !jwtTokenProvider.validateToken(token) || jwtTokenProvider.esRefreshToken(token)
+                || !java.util.Set.of("ADMIN","EMPLEADO").contains(jwtTokenProvider.getRolFromToken(token)) || !sesiones.activa(token)) {
             throw new UnauthorizedException("Token invalido o expirado: vuelve a iniciar sesion para recibir alertas");
         }
-        return alertaSseService.suscribir();
+        usuarios.loadUserByUsername(jwtTokenProvider.getDniFromToken(token));
+        return alertaSseService.suscribir(()->jwtTokenProvider.validateToken(token)&&sesiones.activa(token)
+                &&usuarios.loadUserByUsername(jwtTokenProvider.getDniFromToken(token)).isEnabled());
     }
 }

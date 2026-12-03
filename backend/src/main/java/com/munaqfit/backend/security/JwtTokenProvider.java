@@ -42,7 +42,18 @@ public class JwtTokenProvider {
         return generar(dni, rol, jwtConfig.getRefreshExpirationMs(), TIPO_REFRESH);
     }
 
+    public String generateToken(String sujeto, String rol, String sesionId) {
+        return generar(sujeto, rol, jwtConfig.getExpirationMs(), TIPO_ACCESS, sesionId);
+    }
+    public String generateRefreshToken(String sujeto, String rol, String sesionId) {
+        return generar(sujeto, rol, jwtConfig.getRefreshExpirationMs(), TIPO_REFRESH, sesionId);
+    }
+    public String getSesionId(String token) { return parseClaims(token).get("sid",String.class); }
+
     private String generar(String dni, String rol, long duracionMs, String tipo) {
+        return generar(dni,rol,duracionMs,tipo,null);
+    }
+    private String generar(String dni, String rol, long duracionMs, String tipo, String sesionId) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + duracionMs);
 
@@ -50,6 +61,7 @@ public class JwtTokenProvider {
                 .subject(dni)
                 .claim("rol", rol)
                 .claim("tipo", tipo)
+                .claim("sid", sesionId)
                 .id(java.util.UUID.randomUUID().toString())
                 .issuedAt(now)
                 .expiration(expiry)

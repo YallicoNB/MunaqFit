@@ -1,7 +1,7 @@
 <div class="checkout-page">
   <header><span class="marca">MunaqFit</span><span class="sandbox">SANDBOX · SOLO PRUEBAS</span></header>
   <main class="checkout-card">
-    <h1>Tu pedido, listo para pagar</h1>
+    <h1>{{ sesion?.estadoVenta==='PAGADO'?'Seguimiento de tu pedido':'Tu pedido, listo para pagar' }}</h1>
     <p class="intro">Esta es una demostración. Usa únicamente los datos ficticios indicados; no se mueve dinero real.</p>
     <p *ngIf="cargando" role="status">Cargando pedido…</p>
     <div *ngIf="error" class="aviso error" role="alert">{{ error }}</div>
@@ -14,6 +14,12 @@
       <section *ngIf="s.estadoVenta === 'PAGADO'" class="aviso exito" role="status">
         <h2>Pago de prueba aprobado</h2><p>Tu pedido quedó registrado como pagado. Puedes mostrar esta pantalla en caja.</p>
         <p *ngIf="s.intento?.proveedorId">Operación: {{ s.intento?.proveedorId }}</p>
+      </section>
+      <section *ngIf="s.estadoVenta==='PAGADO'&&s.estadoPreparacion" class="aviso" role="status" aria-live="polite">
+        <h2>{{ s.estadoPreparacion==='LISTO'?'Tu pedido está listo':s.estadoPreparacion==='ENTREGADO'?'Pedido entregado':s.estadoPreparacion==='EN_PREPARACION'?'Estamos preparando tu pedido':'Pago confirmado, pedido en cola' }}</h2>
+        <p *ngIf="s.tipoVenta==='RECOJO'&&s.estadoPreparacion==='LISTO'">Acércate a recogerlo y muestra el número {{ s.numeroPedido }}.</p>
+        <p *ngIf="s.estadoPreparacion!=='ENTREGADO'&&s.estadoPreparacion!=='LISTO'">Tiempo aproximado: {{ s.preparacionMinutos }} minutos desde el pago. Hora estimada {{ s.listoEstimadoEn | fechaLima:'HH:mm' }} (Lima). Puede variar según la atención.</p>
+        <p>Esta pantalla actualiza el seguimiento automáticamente. Puedes volver a abrir el mismo enlace.</p>
       </section>
       <p *ngIf="s.estadoVenta === 'CANCELADO'" class="aviso" role="status">Este pedido está cancelado.</p>
       <section *ngIf="pendiente" class="aviso" role="status" aria-live="polite">
@@ -50,5 +56,5 @@
       </ng-container>
     </ng-container>
   </main>
-  <footer>Demostración académica · Mercado Pago Sandbox</footer>
+  <footer><a routerLink="/tienda">Volver al catálogo</a><p>Demostración académica · Mercado Pago Sandbox</p></footer>
 </div>

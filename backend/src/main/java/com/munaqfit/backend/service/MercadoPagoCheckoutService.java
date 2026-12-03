@@ -17,6 +17,10 @@ public class MercadoPagoCheckoutService {
             return tx.crear(datos,dni);
         }
     }
+    public CheckoutDTO.Sesion crearWeb(com.munaqfit.backend.dto.TiendaDTO.Pedido datos,String sujeto) {
+        try{return tx.crearWeb(datos,sujeto);}
+        catch(DataIntegrityViolationException ex){return tx.crearWeb(datos,sujeto);}
+    }
     public CheckoutDTO.Sesion pagar(String token, CheckoutDTO.Pagar datos) {
         CheckoutDTO.Sesion actual=tx.consultar(token);
         if("PAGADO".equals(actual.estadoVenta())) return actual;
@@ -36,6 +40,7 @@ public class MercadoPagoCheckoutService {
         if(op!=null) sincronizar(op);
         return tx.consultarCaja(id,dni);
     }
+    public void reconciliar(Long id){var op=tx.intento(id);if(op!=null)sincronizar(op);}
     private void sincronizar(CheckoutDTO.Operacion op) {
         if (Set.of("APROBADO","RECHAZADO","ERROR").contains(op.estado())) return;
         try { tx.aplicar(op,gateway.ejecutar(op),null); }

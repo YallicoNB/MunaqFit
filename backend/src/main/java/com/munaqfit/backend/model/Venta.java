@@ -32,8 +32,20 @@ public class Venta {
     private Long version = 0L;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "usuario_id", nullable = false)
+    @JoinColumn(name = "usuario_id")
     private Usuario usuario;
+
+    @Enumerated(EnumType.STRING) @Column(nullable=false,length=10)
+    private Origen origen=Origen.CAJA;
+    @JsonIgnore @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="cliente_cuenta_id")
+    private ClienteCuenta clienteCuenta;
+    @JsonIgnore @Column(length=100) private String contactoNombre;
+    @JsonIgnore @Column(length=9) private String contactoCelular;
+    @JsonIgnore @Column(length=100) private String contactoEmail;
+    @Enumerated(EnumType.STRING) @Column(nullable=false,length=20)
+    private EstadoPreparacion estadoPreparacion=EstadoPreparacion.NO_INICIADO;
+    @Column(nullable=false) private int preparacionMinutos=10;
+    private LocalDateTime listoEstimadoEn;
 
     @Column(name = "fecha_hora", nullable = false)
     private LocalDateTime fechaHora = LocalDateTime.now();
@@ -81,10 +93,12 @@ public class Venta {
     private Pago pago;
 
     public enum TipoVenta {
-        LOCAL, DELIVERY
+        LOCAL, DELIVERY, RECOJO
     }
 
     public enum EstadoVenta {
         PENDIENTE, PAGADO, CANCELADO
     }
+    public enum Origen { CAJA, WEB }
+    public enum EstadoPreparacion { NO_INICIADO, POR_PREPARAR, EN_PREPARACION, LISTO, ENTREGADO }
 }

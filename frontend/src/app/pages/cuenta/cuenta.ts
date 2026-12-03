@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Token } from '../../service/auth/token';
+import { AuthService } from '../../service/auth/auth.service';
 
 @Component({
   selector: 'app-cuenta',
@@ -15,7 +16,7 @@ export class Cuenta implements OnInit {
   rol = '';
   rolLegible = '';
 
-  constructor(private token: Token, private router: Router) {}
+  constructor(private token: Token, private router: Router,private auth:AuthService) {}
 
   ngOnInit(): void {
     this.dni = this.token.getDni() ?? 'No disponible';
@@ -26,7 +27,7 @@ export class Cuenta implements OnInit {
   }
 
   cerrarSesion(): void {
-    this.token.cerrarSesion();
-    this.router.navigate(['/']);
+    this.auth.cerrarSesion().subscribe({next:()=>{this.token.cerrarSesion();void this.router.navigate(['/']);},
+      error:()=>window.alert('No se pudo cerrar la sesión en el servidor. Reintenta cuando tengas conexión.')});
   }
 }

@@ -1,0 +1,43 @@
+{
+  "version": "1.0.0",
+  "estado": "Base local implementada; despliegue staging y configuracion del webhook externo pendientes de verificar",
+  "reglasAcordadas": {
+    "pagos": "Solo Mercado Pago sandbox",
+    "contactoInvitado": ["nombre", "celular"],
+    "correoInvitado": "opcional",
+    "tiempoPreparacion": "configurable entre 1 y 180 minutos; se toma una instantanea al crear el pedido",
+    "zonaHoraria": "America/Lima"
+  },
+  "basesDelIntegrante1": {
+    "backend": ["SesionAuthService", "CheckoutTransacciones", "EfectivoTransacciones", "PreparacionService", "CheckoutMantenimiento", "WebhookService", "ClienteCuentaService", "TiendaService"],
+    "frontend": ["/tienda", "/tienda/cuenta", "/pagar/:token", "/preparacion", "TiendaService", "FechaLimaPipe"],
+    "migracionCongelada": "V18__bases_cliente_recojo_y_sesiones.sql",
+    "contrato": "bases.openapi.json"
+  },
+  "limites": {
+    "integrante2Angular": "Puede desarrollar pantallas con el contrato y fixtures sin ejecutar Spring. Respetar los DTO existentes, no recalcular precios ni aceptar pagos desde el navegador.",
+    "integrante3Spring": "Puede ampliar servicios y validaciones de sus modulos sin modificar el protocolo de sesiones, idempotencia o confirmacion de pagos. Las nuevas respuestas deben conservar los campos del contrato.",
+    "integrante4BaseDatos": "Puede preparar consultas, indices, datos y migraciones en una base propia. No editar V1 a V18 ni aplicar scripts directamente en produccion.",
+    "integrador": "Revisar cambios de contratos y asignar versiones consecutivas a las nuevas migraciones antes del primer despliegue compartido. Cada integrante usa su propia base; no compartir un esquema de desarrollo."
+  },
+  "puntosDeExtension": {
+    "beneficios": "cliente_cuenta.id identifica al cliente registrado; fecha_nacimiento es opcional. Los descuentos y condiciones de cumpleanos quedan para el modulo de beneficios.",
+    "caja": "solicitud_caja impide duplicar cobros. Conectar futuras reglas de caja dentro de la misma transaccion de EfectivoTransacciones, sin crear una segunda venta.",
+    "preparacion": "preparacion_evento conserva transiciones; no confundir estado de venta con estado de preparacion.",
+    "stock": "VentaService reserva stock y CheckoutTransacciones lo devuelve al cancelar; no descontar otra vez al confirmar el pago.",
+    "comprobantes": "Leer el pago confirmado y el detalle historico de la venta; nunca volver a cobrar al generar un documento."
+  },
+  "criteriosBase": [
+    "Un invitado compra sin registrarse y sin correo",
+    "Repetir una solicitud conserva venta, pago y stock",
+    "Pedidos impagos no entran a preparacion",
+    "Cambios de preparacion exigen el estado previo esperado",
+    "Un cliente consulta solo sus pedidos y no accede a funciones del personal",
+    "Refresh rotado no se reutiliza y logout revoca la sesion",
+    "Webhook solo acepta firma valida y consulta al proveedor antes de confirmar",
+    "Una reserva web vencida sin pago ni intento incierto devuelve stock una sola vez",
+    "Staging rechaza la base y el frontend de produccion"
+  ],
+  "fueraDelAlcanceDeEstaBase": ["Descuentos y promociones", "Beneficios de cumpleanos", "Cierre de caja", "Comprobantes tributarios", "Politicas legales definitivas", "Conversion automatica de fechas historicas ambiguas"],
+  "entregablesMarkdown": "Los documentos individuales de los integrantes 2, 3 y 4 se prepararan despues, por indicacion del usuario."
+}

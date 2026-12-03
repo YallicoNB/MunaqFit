@@ -50,7 +50,7 @@
         <tbody>
           <tr *ngFor="let v of ventas">
             <td>#{{ v.id }}</td>
-            <td>{{ v.fechaHora | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ v.fechaHora | fechaLima:'dd/MM/yyyy HH:mm' }}</td>
             <td>{{ v.empleado || 'N/A' }}</td>
             <td>S/ {{ v.total | number:'1.2-2' }}</td>
             <td>

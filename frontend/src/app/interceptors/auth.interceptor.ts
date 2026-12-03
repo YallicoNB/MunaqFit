@@ -39,6 +39,10 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
   const esLogin = req.url.includes('/api/auth/login');
   const esRefresh = req.url.includes('/api/auth/refresh');
   const esPublico =
+    req.url.includes('/api/cliente/') ||
+    req.url.includes('/api/auth/cliente/') ||
+    req.url.includes('/api/public/tienda/') ||
+    req.url.includes('/api/auth/logout') ||
     esLogin ||
     esRefresh ||
     req.url.includes('/api/public/pagos/') ||

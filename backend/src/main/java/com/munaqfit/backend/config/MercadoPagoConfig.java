@@ -12,6 +12,7 @@ public class MercadoPagoConfig {
     @Value("${app.mercadopago.access-token:}") private String accessToken;
     @Value("${app.mercadopago.frontend-url:http://localhost:4200}") private String frontendUrl;
     @Value("${app.mercadopago.session-minutes:120}") private int sessionMinutes;
+    @Value("${app.mercadopago.webhook-secret:}") private String webhookSecret;
 
     public boolean configurado() {
         return publicKey != null && !publicKey.isBlank() && accessToken != null && !accessToken.isBlank();

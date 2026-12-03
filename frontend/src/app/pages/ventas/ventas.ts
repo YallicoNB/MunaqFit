@@ -16,7 +16,7 @@ interface CarritoItem {
   cantidad: number;
 }
 
-type TipoVenta = 'LOCAL' | 'DELIVERY';
+type TipoVenta = 'LOCAL' | 'RECOJO';
 type TipoPago = 'EFECTIVO' | 'YAPE' | 'PLIN' | 'TRANSFERENCIA' | 'QR' | 'TARJETA';
 type EstadoCobro = 'espera' | 'procesando' | 'exito' | 'error' | 'enlace';
 
@@ -97,6 +97,7 @@ export class Ventas implements OnInit, OnDestroy {
   mensajeEnlace = '';
   private solicitudPago: PedidoSandbox | null = null;
   private seguimientoPago?: Subscription;
+  private solicitudEfectivo:{pedido:PedidoSandbox;montoRecibido:number}|null=null;
 
   constructor(
     private ventaService: VentaService,
@@ -106,6 +107,7 @@ export class Ventas implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.restaurarEfectivo();
     this.cargarMenu();
     this.mercadoPago.configuracion().subscribe({
       next: (config) => {
@@ -182,7 +184,7 @@ export class Ventas implements OnInit, OnDestroy {
   // ===================== Carrito =====================
 
   agregar(bebida: Bebida): void {
-    if (this.sesionPago) { this.abrirCobro(); return; }
+    if(this.pedidoBloqueado())return;
     this._items.update((items) => {
       const existente = items.find((i) => i.bebida.id === bebida.id);
       if (existente) {
@@ -195,12 +197,14 @@ export class Ventas implements OnInit, OnDestroy {
   }
 
   aumentar(id: number): void {
+    if(this.pedidoBloqueado())return;
     this._items.update((items) =>
       items.map((i) => (i.bebida.id === id ? { ...i, cantidad: i.cantidad + 1 } : i))
     );
   }
 
   disminuir(id: number): void {
+    if(this.pedidoBloqueado())return;
     this._items.update((items) =>
       items
         .map((i) => (i.bebida.id === id ? { ...i, cantidad: i.cantidad - 1 } : i))
@@ -209,10 +213,12 @@ export class Ventas implements OnInit, OnDestroy {
   }
 
   quitarLinea(id: number): void {
+    if(this.pedidoBloqueado())return;
     this._items.update((items) => items.filter((i) => i.bebida.id !== id));
   }
 
   vaciar(): void {
+    if(this.pedidoBloqueado())return;
     if (!this.carrito().length) return;
     this._items.set([]);
     this.limpiarCliente();
@@ -220,13 +226,15 @@ export class Ventas implements OnInit, OnDestroy {
   }
 
   cambiarTipoVenta(tipo: TipoVenta): void {
+    if(this.pedidoBloqueado())return;
     this.tipoVenta = tipo;
-    if (tipo === 'DELIVERY') {
+    if (tipo === 'RECOJO') {
       this.mesa = null;
     }
   }
 
   seleccionarMesa(mesa: number): void {
+    if(this.pedidoBloqueado())return;
     this.mesa = this.mesa === mesa ? null : mesa;
   }
 
@@ -253,6 +261,7 @@ export class Ventas implements OnInit, OnDestroy {
   }
 
   elegirMetodo(metodo: TipoPago): void {
+    if(this.solicitudEfectivo)return;
     this.tipoPago = metodo;
     if (metodo !== 'EFECTIVO') {
       this.montoRecibido = this.redondear(this.total());
@@ -260,6 +269,8 @@ export class Ventas implements OnInit, OnDestroy {
   }
 
   abrirCobro(): void {
+    if(this.estadoCobro==='procesando'){this.cobroAbierto=true;return;}
+    if(this.solicitudEfectivo){this.cobroAbierto=true;this.estadoCobro='error';this.mensajeError='Hay un cobro de efectivo por recuperar. Reintenta para consultar el mismo resultado.';return;}
     if (this.sesionPago) { this.cobroAbierto = true; this.estadoCobro = 'enlace'; return; }
     if (!this.carrito().length) {
       this.toast.warning('Agrega al menos una bebida al pedido');
@@ -286,38 +297,34 @@ export class Ventas implements OnInit, OnDestroy {
 
   confirmarPago(): void {
     if (this.estadoCobro === 'procesando') return;
+    if(this.solicitudEfectivo){this.confirmarEfectivo();return;}
     if (this.tipoPago !== 'EFECTIVO') { this.crearEnlace(); return; }
-    if (!this.carrito().length) return;
-    this.estadoCobro = 'procesando';
-    this.mensajeError = '';
+    this.confirmarEfectivo();
+  }
 
-    const request: VentaRequest & { clienteDni?: string } = {
-      venta: {
-        mesa: this.mesa != null && !Number.isNaN(this.mesa) ? this.mesa : undefined,
-        tipoVenta: this.tipoVenta,
-        notas: this.notas.trim() || undefined,
-      },
-      detalles: this.carrito().map((item) => ({
-        bebida: { id: item.bebida.id },
-        cantidad: item.cantidad,
-      })),
-      clienteDni: this.clienteInfo?.dni || (this.dniCliente.trim() ? this.dniCliente.trim() : undefined),
-    };
-
-    if (this.ventaCobrada) { this.cobrarVenta(this.ventaCobrada); return; }
-    this.ventaService.registrar(request).subscribe({
-      next: (venta) => {
-        this.ventaCobrada = venta;
-        this.toast.success(`Pedido ${venta.numeroPedido} registrado`, 'Pedido');
-        this.cobrarVenta(venta);
-      },
-      error: (error) => this.fallarCobro(error),
+  private confirmarEfectivo():void {
+    if(!this.solicitudEfectivo){
+      if(!this.carrito().length)return;
+      this.solicitudEfectivo={pedido:{solicitudId:crypto.randomUUID(),mesa:this.mesa??undefined,tipoVenta:this.tipoVenta,
+        notas:this.notas.trim()||undefined,detalles:this.carrito().map(i=>({bebidaId:i.bebida.id,cantidad:i.cantidad}))},montoRecibido:this.montoRecibido??0};
+      sessionStorage.setItem(`mf-efectivo-${this.token.getDni()}`,JSON.stringify(this.solicitudEfectivo));
+    }
+    this.estadoCobro='procesando';this.cobroAbierto=true;
+    this.ventaService.efectivo(this.solicitudEfectivo.pedido,this.solicitudEfectivo.montoRecibido).subscribe({
+      next:r=>{this.pagoCobrado=r;this.estadoCobro='exito';this.vaciarSilenciosamente();sessionStorage.removeItem(`mf-efectivo-${this.token.getDni()}`);this.solicitudEfectivo=null;},
+      error:e=>{if(e instanceof HttpErrorResponse&&e.status===400){sessionStorage.removeItem(`mf-efectivo-${this.token.getDni()}`);this.solicitudEfectivo=null;}this.fallarCobro(e);},
     });
+  }
+  private restaurarEfectivo():void {
+    try{this.solicitudEfectivo=JSON.parse(sessionStorage.getItem(`mf-efectivo-${this.token.getDni()}`)??'null');
+      if(this.solicitudEfectivo)this.confirmarEfectivo();
+    }catch{sessionStorage.removeItem(`mf-efectivo-${this.token.getDni()}`);}
   }
 
   private get almacenamientoCobro(): string { return `mf-checkout-${this.token.getDni()}`; }
 
   crearEnlace(): void {
+    if(this.solicitudEfectivo){this.abrirCobro();return;}
     if (this.sesionPago) { this.estadoCobro='enlace'; return; }
     if (!this.solicitudPago) {
       if (!this.carrito().length) return;
@@ -372,33 +379,6 @@ export class Ventas implements OnInit, OnDestroy {
     this.mercadoPago.cancelar(this.sesionPago.sesionId).subscribe({next:s=>this.recibirSesion(s),error:e=>this.mensajeEnlace=this.mensajeDe(e)});
   }
 
-  private cobrarVenta(venta: Venta, numeroOperacion?: string): void {
-    const montoPagado =
-      this.tipoPago === 'EFECTIVO'
-        ? this.montoRecibido ?? 0
-        : this.redondear(venta.total);
-
-    const pago: PagoRequest = {
-      ventaId: venta.id,
-      montoPagado,
-      tipoPago: this.tipoPago,
-      numeroOperacion,
-    };
-
-    this.ventaService.registrarPago(pago).subscribe({
-      next: (resultado) => {
-        this.pagoCobrado = resultado;
-        this.estadoCobro = 'exito';
-        this.vaciarSilenciosamente();
-        this.toast.success(`Pago cobrado: S/ ${resultado.montoTotal.toFixed(2)}`, 'Cobrado');
-        if (resultado.vuelto > 0) {
-          this.toast.info(`Vuelto para el cliente: S/ ${resultado.vuelto.toFixed(2)}`, 'Vuelto');
-        }
-      },
-      error: (error) => this.fallarCobro(error),
-    });
-  }
-
   private fallarCobro(error: Error | HttpErrorResponse): void {
     this.estadoCobro = 'error';
     this.mensajeError = this.mensajeDe(error);
@@ -410,6 +390,8 @@ export class Ventas implements OnInit, OnDestroy {
   }
 
   nuevoPedido(): void {
+    if(this.solicitudEfectivo)return;
+    if(this.solicitudPago&&!this.sesionPago)return;
     if (this.sesionPago?.estadoVenta === 'PENDIENTE') return;
     this.seguimientoPago?.unsubscribe(); sessionStorage.removeItem(this.almacenamientoCobro);
     this.sesionPago=null; this.solicitudPago=null; this.qrPago=''; this.mensajeEnlace='';
@@ -421,6 +403,11 @@ export class Ventas implements OnInit, OnDestroy {
     this.mesa = null;
     this.limpiarCliente();
     this.cobroAbierto = false;
+  }
+
+  private pedidoBloqueado():boolean {
+    if(this.solicitudEfectivo||this.sesionPago||this.solicitudPago){this.abrirCobro();return true;}
+    return false;
   }
 
   private vaciarSilenciosamente(): void {

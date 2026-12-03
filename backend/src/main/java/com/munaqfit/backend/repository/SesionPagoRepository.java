@@ -7,6 +7,8 @@ import org.springframework.data.repository.query.Param;
 import java.util.Optional;
 
 public interface SesionPagoRepository extends JpaRepository<SesionPago, Long> {
+    java.util.List<SesionPago> findTop20ByExpiraEnBeforeAndVentaEstadoAndVentaOrigenOrderByIdAsc(java.time.LocalDateTime ahora,com.munaqfit.backend.model.Venta.EstadoVenta estado,com.munaqfit.backend.model.Venta.Origen origen);
+    Optional<SesionPago> findByVentaId(Long ventaId);
     Optional<SesionPago> findBySolicitudId(String solicitudId);
     Optional<SesionPago> findByToken(String token);
     boolean existsByVentaId(Long ventaId);

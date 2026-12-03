@@ -66,7 +66,9 @@ export class AuthService {
     return this.http.post<RespuestaLogin>(`${this.apiUrl}/refresh`, { refreshToken });
   }
 
-  cerrarSesion(): void {
-    this.token.cerrarSesion();
+  cerrarSesion(): Observable<unknown> {
+    return this.http.post(`${this.apiUrl}/logout`,{refreshToken:this.token.getRefreshToken()},{
+      headers:{Authorization:`Bearer ${this.token.getToken()??''}`},
+    });
   }
 }

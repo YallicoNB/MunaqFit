@@ -33,3 +33,4 @@ Thumbs.db
 .env
 *.env
 application-local.properties
+frontend/public/configuracion.js

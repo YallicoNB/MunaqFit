@@ -1,0 +1,12 @@
+{
+  "uso": "Datos ficticios para mocks del frontend. IDs ilustrativos: reemplazarlos por IDs del catalogo local al probar contra la API. No importar en produccion.",
+  "configuracion": {"preparacionMinutos": 10, "igvTasa": 0.18, "zonaHoraria": "America/Lima", "sandbox": true},
+  "catalogo": [
+    {"id": 1, "nombre": "Atomic", "descripcion": "Bebida de prueba", "precio": 16.00, "imagenUrl": "", "categoria": "Bebidas", "disponible": true, "cantidadDisponible": 5},
+    {"id": 2, "nombre": "Agotada de prueba", "descripcion": "Mostrar en gris", "precio": 19.00, "imagenUrl": "", "categoria": "Bebidas", "disponible": false, "cantidadDisponible": 0}
+  ],
+  "crearInvitado": {"solicitudId": "314f8b04-d12b-4c71-bafb-31bfb797717b", "nombre": "Cliente de prueba", "celular": "999888777", "detalles": [{"bebidaId": 1, "cantidad": 1}]},
+  "preparacion": [{"ventaId": 1, "numeroPedido": "PED-DEMO-0001", "tipoVenta": "RECOJO", "mesa": null, "estadoPreparacion": "POR_PREPARAR", "preparacionMinutos": 10, "listoEstimadoEn": "2026-12-03T13:10:00", "contactoNombre": "Cliente de prueba", "notas": null, "items": [{"nombre": "Atomic", "cantidad": 1, "subtotal": 16.00}]}],
+  "avanzarPreparacion": {"estadoAnterior": "POR_PREPARAR", "estado": "EN_PREPARACION"},
+  "recojoHistorico": {"tipoVentaNuevo": "RECOJO", "tipoVentaAntiguo": "DELIVERY", "regla": "Conservar DELIVERY solo al leer registros anteriores; no enviarlo en pedidos nuevos."}
+}

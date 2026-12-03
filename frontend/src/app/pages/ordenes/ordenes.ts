@@ -2,10 +2,11 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule, DecimalPipe, DatePipe } from '@angular/common';
 import { VentaService } from '../../service/venta.service';
 import { DetalleVentaRespuesta, Venta } from '../../models/venta';
+import { FechaLimaPipe } from '../../shared/fecha-lima.pipe';
 
 @Component({
   selector: 'app-ordenes',
-  imports: [CommonModule, DecimalPipe, DatePipe],
+  imports: [CommonModule, DecimalPipe, FechaLimaPipe],
   templateUrl: './ordenes.html',
   styleUrl: './ordenes.css',
 })

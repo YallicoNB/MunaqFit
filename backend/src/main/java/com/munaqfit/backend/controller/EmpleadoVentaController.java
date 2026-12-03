@@ -52,6 +52,7 @@ public class EmpleadoVentaController {
                 request.setVenta(new Venta());
             }
             request.getVenta().setUsuario(empleado);
+            request.getVenta().setOrigen(Venta.Origen.CAJA);
 
             Venta nuevaVenta = ventaService.procesarVenta(request.getVenta(), request.getDetalles());
             return ResponseEntity.ok(nuevaVenta);

@@ -12,6 +12,11 @@ import java.util.List;
 import org.springframework.data.domain.Pageable;
 
 public interface VentaRepository extends JpaRepository<Venta, Long> {
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select v from Venta v where v.id=:id")
+    java.util.Optional<Venta> bloquear(@Param("id") Long id);
+    List<Venta> findTop100ByEstadoAndEstadoPreparacionInOrderByFechaHoraAsc(EstadoVenta estado,java.util.Collection<Venta.EstadoPreparacion> estados);
+    List<Venta> findTop50ByClienteCuentaIdOrderByFechaHoraDesc(Long clienteId);
 
     List<Venta> findByUsuarioId(Long usuarioId);
 
@@ -42,12 +47,12 @@ public interface VentaRepository extends JpaRepository<Venta, Long> {
      * El JOIN con usuario permite filtrar por empleado y evita el N+1 al
      * mapear el resumen que consume el frontend.
      */
-    @Query(value = "SELECT v FROM Venta v JOIN v.usuario u WHERE " +
+    @Query(value = "SELECT v FROM Venta v LEFT JOIN v.usuario u WHERE " +
            "(:inicio IS NULL OR v.fechaHora >= :inicio) " +
            "AND (:fin IS NULL OR v.fechaHora < :fin) " +
            "AND (:empleadoId IS NULL OR u.id = :empleadoId) " +
            "AND (:estado IS NULL OR v.estado = :estado)",
-           countQuery = "SELECT COUNT(v) FROM Venta v JOIN v.usuario u WHERE " +
+           countQuery = "SELECT COUNT(v) FROM Venta v LEFT JOIN v.usuario u WHERE " +
            "(:inicio IS NULL OR v.fechaHora >= :inicio) " +
            "AND (:fin IS NULL OR v.fechaHora < :fin) " +
            "AND (:empleadoId IS NULL OR u.id = :empleadoId) " +

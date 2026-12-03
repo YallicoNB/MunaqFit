@@ -20,7 +20,7 @@
       <ng-container *ngFor="let orden of ordenes">
         <tr>
           <td>{{ orden.numeroPedido }}</td>
-          <td>{{ orden.fechaHora | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ orden.fechaHora | fechaLima: 'dd/MM/yyyy HH:mm' }}</td>
           <td>{{ orden.usuario?.nombreCompleto }}</td>
           <td>{{ orden.mesa ?? '-' }}</td>
           <td>S/ {{ orden.total | number: '1.2-2' }}</td>

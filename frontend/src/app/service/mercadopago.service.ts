@@ -22,11 +22,16 @@ export interface SesionSandbox {
   sandbox: boolean;
   items: { nombre: string; cantidad: number; subtotal: number }[];
   intento: IntentoSandbox | null;
+  tipoVenta?: 'LOCAL'|'RECOJO'|'DELIVERY';
+  origen?: 'CAJA'|'WEB';
+  estadoPreparacion?: 'NO_INICIADO'|'POR_PREPARAR'|'EN_PREPARACION'|'LISTO'|'ENTREGADO';
+  preparacionMinutos?: number;
+  listoEstimadoEn?: string|null;
 }
 export interface PedidoSandbox {
   solicitudId: string;
   mesa?: number;
-  tipoVenta: 'LOCAL' | 'DELIVERY';
+  tipoVenta: 'LOCAL' | 'RECOJO';
   notas?: string;
   detalles: { bebidaId: number; cantidad: number }[];
 }

@@ -1,0 +1,1454 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MunaqFit - bases compartidas del integrante 1",
+    "description": "API REST de MunaqFit: autenticacion con JWT, catalogo de bebidas, punto de venta, ordenes, inventario, usuarios, proveedores, reportes y kardex.",
+    "contact": {
+      "name": "Equipo MunaqFit"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Desarrollo local; no contiene credenciales"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Admin - Proveedores",
+      "description": "CRUD de proveedores (REQ-026)"
+    },
+    {
+      "name": "Reportes - Kardex",
+      "description": "Movimientos de inventario y exportacion CSV"
+    },
+    {
+      "name": "Alertas",
+      "description": "Notificaciones SSE de stock en tiempo real"
+    },
+    {
+      "name": "Mercado Pago Sandbox",
+      "description": "Solo pagos ficticios. El enlace publico es una capacidad aleatoria temporal."
+    },
+    {
+      "name": "Admin - Inventario",
+      "description": "Stock, reabastecimiento y alertas"
+    },
+    {
+      "name": "Admin - Ventas",
+      "description": "Bandeja de ordenes con filtros (REQ-014/REQ-015)"
+    },
+    {
+      "name": "Admin - Usuarios",
+      "description": "Gestion de empleados y roles"
+    },
+    {
+      "name": "Productos (insumos)",
+      "description": "CRUD de insumos; solo ADMIN"
+    },
+    {
+      "name": "Autenticacion",
+      "description": "Login, refresh token y recuperacion de contrasena"
+    }
+  ],
+  "paths": {
+    "/api/public/pagos/{token}": {
+      "get": {
+        "tags": [
+          "Mercado Pago Sandbox"
+        ],
+        "operationId": "ver",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/com.munaqfit.backend.dto.CheckoutDTO.Sesion"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-roles": null
+      }
+    },
+    "/api/mercadopago/sesiones/{id}/renovar": {
+      "post": {
+        "tags": [
+          "Mercado Pago Sandbox"
+        ],
+        "operationId": "renovar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/com.munaqfit.backend.dto.CheckoutDTO.Sesion"
+                }
+              }
+            }
+          }
+        },
+        "x-roles": [
+          "ADMIN",
+          "EMPLEADO"
+        ]
+      }
+    },
+    "/api/public/tienda/pedidos": {
+      "post": {
+        "tags": [
+          "tienda-controller"
+        ],
+        "operationId": "crear",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/com.munaqfit.backend.dto.TiendaDTO.Pedido"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/com.munaqfit.backend.dto.CheckoutDTO.Sesion"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-roles": null
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "Autenticacion"
+        ],
+        "operationId": "logout",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-roles": null
+      }
+    },
+    "/api/public/pagos/{token}/sincronizar": {
+      "post": {
+        "tags": [
+          "Mercado Pago Sandbox"
+        ],
+        "operationId": "sincronizar",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/com.munaqfit.backend.dto.CheckoutDTO.Sesion"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-roles": null
+      }
+    },
+    "/api/empleado/preparacion": {
+      "get": {
+        "tags": [
+          "preparacion-controller"
+        ],
+        "operationId": "cola",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/com.munaqfit.backend.dto.PreparacionDTO.Pedido"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-roles": [
+          "ADMIN",
+          "EMPLEADO"
+        ]
+      }
+    },
+    "/api/public/tienda/configuracion": {
+      "get": {
+        "tags": [
+          "tienda-controller"
+        ],
+        "operationId": "configuracion",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/com.munaqfit.backend.dto.TiendaDTO.Configuracion"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-roles": null
+      }
+    },
+    "/api/auth/cliente/registro": {
+      "post": {
+        "tags": [
+          "cliente-cuenta-controller"
+        ],
+        "operationId": "registrar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/com.munaqfit.backend.dto.ClienteDTO.Registro"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/com.munaqfit.backend.dto.ClienteDTO.Sesion"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-roles": null
+      }
+    },
+    "/api/public/pagos/{token}/pagar": {
+      "post": {
+        "tags": [
+          "Mercado Pago Sandbox"
+        ],
+        "operationId": "pagar",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/com.munaqfit.backend.dto.CheckoutDTO.Pagar"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/com.munaqfit.backend.dto.CheckoutDTO.Sesion"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-roles": null
+      }
+    },
+    "/api/mercadopago/webhook": {
+      "post": {
+        "tags": [
+          "webhook-controller"
+        ],
+        "operationId": "recibir",
+        "parameters": [
+          {
+            "name": "data.id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-signature",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-request-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-roles": null
+      }
+    },
+    "/api/mercadopago/sesiones/{id}": {
+      "get": {
+        "tags": [
+          "Mercado Pago Sandbox"
+        ],
+        "operationId": "caja",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/com.munaqfit.backend.dto.CheckoutDTO.Sesion"
+                }
+              }
+            }
+          }
+        },
+        "x-roles": [
+          "ADMIN",
+          "EMPLEADO"
+        ]
+      }
+    },
+    "/api/empleado/preparacion/{id}": {
+      "put": {
+        "tags": [
+          "preparacion-controller"
+        ],
+        "operationId": "avanzar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/com.munaqfit.backend.dto.PreparacionDTO.Cambio"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/com.munaqfit.backend.dto.PreparacionDTO.Pedido"
+                }
+              }
+            }
+          }
+        },
+        "x-roles": [
+          "ADMIN",
+          "EMPLEADO"
+        ]
+      }
+    },
+    "/api/mercadopago/sesiones/{id}/cancelar": {
+      "post": {
+        "tags": [
+          "Mercado Pago Sandbox"
+        ],
+        "operationId": "cancelar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/com.munaqfit.backend.dto.CheckoutDTO.Sesion"
+                }
+              }
+            }
+          }
+        },
+        "x-roles": [
+          "ADMIN",
+          "EMPLEADO"
+        ]
+      }
+    },
+    "/api/auth/cliente/login": {
+      "post": {
+        "tags": [
+          "cliente-cuenta-controller"
+        ],
+        "operationId": "login_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/com.munaqfit.backend.dto.ClienteDTO.Login"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/com.munaqfit.backend.dto.ClienteDTO.Sesion"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-roles": null
+      }
+    },
+    "/api/public/tienda/catalogo": {
+      "get": {
+        "tags": [
+          "tienda-controller"
+        ],
+        "operationId": "catalogo",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/com.munaqfit.backend.dto.TiendaDTO.BebidaPublica"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-roles": null
+      }
+    },
+    "/api/cliente/pedidos": {
+      "get": {
+        "tags": [
+          "tienda-controller"
+        ],
+        "operationId": "pedidos",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/com.munaqfit.backend.dto.CheckoutDTO.Sesion"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-roles": "CLIENTE"
+      },
+      "post": {
+        "tags": [
+          "tienda-controller"
+        ],
+        "operationId": "crearCliente",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/com.munaqfit.backend.dto.TiendaDTO.Pedido"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/com.munaqfit.backend.dto.CheckoutDTO.Sesion"
+                }
+              }
+            }
+          }
+        },
+        "x-roles": "CLIENTE"
+      }
+    },
+    "/api/cliente/perfil": {
+      "get": {
+        "tags": [
+          "cliente-cuenta-controller"
+        ],
+        "operationId": "perfil",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/com.munaqfit.backend.dto.ClienteDTO.Perfil"
+                }
+              }
+            }
+          }
+        },
+        "x-roles": "CLIENTE"
+      }
+    },
+    "/api/empleado/ventas/efectivo": {
+      "post": {
+        "tags": [
+          "efectivo-controller"
+        ],
+        "operationId": "cobrar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/com.munaqfit.backend.dto.EfectivoDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/com.munaqfit.backend.dto.PagoResponseDTO"
+                }
+              }
+            }
+          }
+        },
+        "x-roles": [
+          "ADMIN",
+          "EMPLEADO"
+        ]
+      }
+    },
+    "/api/mercadopago/configuracion": {
+      "get": {
+        "tags": [
+          "Mercado Pago Sandbox"
+        ],
+        "operationId": "configuracion_1",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        },
+        "x-roles": [
+          "ADMIN",
+          "EMPLEADO"
+        ]
+      }
+    },
+    "/api/mercadopago/sesiones": {
+      "post": {
+        "tags": [
+          "Mercado Pago Sandbox"
+        ],
+        "operationId": "crear_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/com.munaqfit.backend.dto.CheckoutDTO.Crear"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/com.munaqfit.backend.dto.CheckoutDTO.Sesion"
+                }
+              }
+            }
+          }
+        },
+        "x-roles": [
+          "ADMIN",
+          "EMPLEADO"
+        ]
+      }
+    },
+    "/api/auth/cliente/refresh": {
+      "post": {
+        "tags": [
+          "cliente-cuenta-controller"
+        ],
+        "operationId": "refresh_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/com.munaqfit.backend.dto.ClienteDTO.Sesion"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-roles": null
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "tags": [
+          "Autenticacion"
+        ],
+        "summary": "Renueva el access token con un refresh token",
+        "operationId": "refresh",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Token renovado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/com.munaqfit.backend.dto.LoginResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Refresh token invalido o expirado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/com.munaqfit.backend.dto.LoginResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-roles": null
+      }
+    },
+    "/api/admin/configuracion/preparacion": {
+      "put": {
+        "tags": [
+          "tienda-controller"
+        ],
+        "operationId": "tiempo",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/com.munaqfit.backend.dto.TiendaDTO.Tiempo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/com.munaqfit.backend.dto.TiendaDTO.Configuracion"
+                }
+              }
+            }
+          }
+        },
+        "x-roles": "ADMIN"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "com.munaqfit.backend.dto.TiendaDTO.BebidaPublica": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "precio": {
+            "type": "number"
+          },
+          "imagenUrl": {
+            "type": "string"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "disponible": {
+            "type": "boolean"
+          },
+          "cantidadDisponible": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "com.munaqfit.backend.dto.CheckoutDTO.Sesion": {
+        "type": "object",
+        "properties": {
+          "sesionId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ventaId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "numeroPedido": {
+            "type": "string"
+          },
+          "estadoVenta": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "expiraEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expirada": {
+            "type": "boolean"
+          },
+          "urlPago": {
+            "type": "string"
+          },
+          "publicKey": {
+            "type": "string"
+          },
+          "sandbox": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/com.munaqfit.backend.dto.CheckoutDTO.Item"
+            }
+          },
+          "intento": {
+            "$ref": "#/components/schemas/com.munaqfit.backend.dto.CheckoutDTO.Intento"
+          },
+          "tipoVenta": {
+            "type": "string"
+          },
+          "origen": {
+            "type": "string"
+          },
+          "estadoPreparacion": {
+            "type": "string"
+          },
+          "preparacionMinutos": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "listoEstimadoEn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "com.munaqfit.backend.dto.CheckoutDTO.Crear": {
+        "type": "object",
+        "properties": {
+          "solicitudId": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "[a-fA-F0-9-]{36}"
+          },
+          "mesa": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 100,
+            "minimum": 1
+          },
+          "tipoVenta": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "LOCAL|RECOJO"
+          },
+          "notas": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/com.munaqfit.backend.dto.CheckoutDTO.Linea"
+            },
+            "maxItems": 100,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "detalles",
+          "solicitudId",
+          "tipoVenta"
+        ]
+      },
+      "com.munaqfit.backend.dto.CheckoutDTO.Pagar": {
+        "type": "object",
+        "properties": {
+          "intentoId": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "[a-fA-F0-9-]{36}"
+          },
+          "metodo": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "YAPE|TARJETA"
+          },
+          "token": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "celular": {
+            "type": "string",
+            "pattern": "11111111[1-8]"
+          },
+          "paymentMethodId": {
+            "type": "string",
+            "pattern": "visa|master|amex|diners"
+          },
+          "paymentTypeId": {
+            "type": "string",
+            "pattern": "credit_card|debit_card"
+          },
+          "documentoTipo": {
+            "type": "string",
+            "pattern": "DNI|CE"
+          },
+          "documentoNumero": {
+            "type": "string",
+            "pattern": "[0-9]{8,12}"
+          },
+          "cuotas": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 24,
+            "minimum": 1
+          }
+        },
+        "required": [
+          "email",
+          "intentoId",
+          "metodo",
+          "token"
+        ]
+      },
+      "com.munaqfit.backend.dto.EfectivoDTO": {
+        "type": "object",
+        "properties": {
+          "pedido": {
+            "$ref": "#/components/schemas/com.munaqfit.backend.dto.CheckoutDTO.Crear"
+          },
+          "montoRecibido": {
+            "type": "number",
+            "maximum": 100000.0,
+            "minimum": 0.0
+          }
+        },
+        "required": [
+          "montoRecibido",
+          "pedido"
+        ]
+      },
+      "com.munaqfit.backend.dto.ClienteDTO.Login": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 72,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "com.munaqfit.backend.dto.TiendaDTO.Tiempo": {
+        "type": "object",
+        "properties": {
+          "minutos": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 180,
+            "minimum": 1
+          }
+        }
+      },
+      "com.munaqfit.backend.dto.CheckoutDTO.Item": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string"
+          },
+          "cantidad": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "subtotal": {
+            "type": "number"
+          }
+        }
+      },
+      "com.munaqfit.backend.dto.ClienteDTO.Sesion": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "rol": {
+            "type": "string"
+          },
+          "cliente": {
+            "$ref": "#/components/schemas/com.munaqfit.backend.dto.ClienteDTO.Perfil"
+          }
+        }
+      },
+      "com.munaqfit.backend.dto.TiendaDTO.Pedido": {
+        "type": "object",
+        "properties": {
+          "solicitudId": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "[a-fA-F0-9-]{36}"
+          },
+          "nombre": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "celular": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "9[0-9]{8}"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "notas": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "detalles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/com.munaqfit.backend.dto.CheckoutDTO.Linea"
+            },
+            "maxItems": 30,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "celular",
+          "detalles",
+          "nombre",
+          "solicitudId"
+        ]
+      },
+      "com.munaqfit.backend.dto.ClienteDTO.Registro": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "celular": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "9[0-9]{8}"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 72,
+            "minLength": 8
+          },
+          "fechaNacimiento": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "celular",
+          "email",
+          "nombre",
+          "password"
+        ]
+      },
+      "com.munaqfit.backend.dto.PreparacionDTO.Cambio": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "EN_PREPARACION|LISTO|ENTREGADO"
+          },
+          "estadoAnterior": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "POR_PREPARAR|EN_PREPARACION|LISTO"
+          }
+        },
+        "required": [
+          "estado",
+          "estadoAnterior"
+        ]
+      },
+      "com.munaqfit.backend.dto.CheckoutDTO.Linea": {
+        "type": "object",
+        "properties": {
+          "bebidaId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "cantidad": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 100,
+            "minimum": 1
+          }
+        },
+        "required": [
+          "bebidaId",
+          "cantidad"
+        ]
+      },
+      "com.munaqfit.backend.dto.PreparacionDTO.Pedido": {
+        "type": "object",
+        "properties": {
+          "ventaId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "numeroPedido": {
+            "type": "string"
+          },
+          "tipoVenta": {
+            "type": "string"
+          },
+          "mesa": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "estadoPreparacion": {
+            "type": "string"
+          },
+          "preparacionMinutos": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "listoEstimadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "contactoNombre": {
+            "type": "string"
+          },
+          "notas": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/com.munaqfit.backend.dto.CheckoutDTO.Item"
+            }
+          }
+        }
+      },
+      "com.munaqfit.backend.dto.LoginResponse": {
+        "type": "object",
+        "description": "Tokens y datos del usuario autenticado.",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string"
+          },
+          "idUsuario": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "dni": {
+            "type": "string"
+          },
+          "nombreCompleto": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "rol": {
+            "type": "string"
+          },
+          "expiraEn": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "com.munaqfit.backend.dto.CheckoutDTO.Intento": {
+        "type": "object",
+        "properties": {
+          "intentoId": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string"
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "proveedorId": {
+            "type": "string"
+          }
+        }
+      },
+      "com.munaqfit.backend.dto.ClienteDTO.Perfil": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "celular": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fechaNacimiento": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "com.munaqfit.backend.dto.TiendaDTO.Configuracion": {
+        "type": "object",
+        "properties": {
+          "preparacionMinutos": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "igvTasa": {
+            "type": "number"
+          },
+          "zonaHoraria": {
+            "type": "string"
+          },
+          "sandbox": {
+            "type": "boolean"
+          }
+        }
+      },
+      "com.munaqfit.backend.dto.PagoResponseDTO": {
+        "type": "object",
+        "description": "Resultado del pago: monto, vuelto y estados.",
+        "properties": {
+          "pagoId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ventaId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "numeroPedido": {
+            "type": "string"
+          },
+          "montoTotal": {
+            "type": "number"
+          },
+          "montoPagado": {
+            "type": "number"
+          },
+          "vuelto": {
+            "type": "number"
+          },
+          "tipoPago": {
+            "type": "string"
+          },
+          "numeroOperacion": {
+            "type": "string"
+          },
+          "banco": {
+            "type": "string"
+          },
+          "estadoPago": {
+            "type": "string"
+          },
+          "estadoVenta": {
+            "type": "string"
+          },
+          "fechaPago": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "description": "Pega aqui el token JWT. Se obtiene en POST /api/auth/login.",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "x-reglas": {
+    "estimado": "Instante del pago + minutos guardados en el pedido; no constituye garantia de tiempo",
+    "pagos": "Solo sandbox; no habilitar cobros reales",
+    "permisos": "SecurityConfig.java es la autoridad de permisos; no asumir acceso publico por el Swagger",
+    "fechas": "LocalDateTime sin offset representa America/Lima",
+    "recojo": "Solo se prepara un pedido PAGADO",
+    "preparacion": "NO_INICIADO -> POR_PREPARAR (al pagar) -> EN_PREPARACION -> LISTO -> ENTREGADO",
+    "idempotencia": "Reutilizar solicitudId y el mismo cuerpo si la respuesta se pierde; 409 exige revisar el conflicto",
+    "invitado": "Nombre y celular peruano obligatorios; correo opcional"
+  }
+}

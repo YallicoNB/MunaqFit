@@ -15,13 +15,22 @@ import java.util.List;
 public class CustomUserDetailsService implements UserDetailsService {
 
     private final UsuarioRepository usuarioRepository;
+    private final com.munaqfit.backend.repository.ClienteCuentaRepository clientes;
 
-    public CustomUserDetailsService(UsuarioRepository usuarioRepository) {
+    public CustomUserDetailsService(UsuarioRepository usuarioRepository, com.munaqfit.backend.repository.ClienteCuentaRepository clientes) {
         this.usuarioRepository = usuarioRepository;
+        this.clientes=clientes;
     }
 
     @Override
     public UserDetails loadUserByUsername(String dni) throws UsernameNotFoundException {
+        if(dni.startsWith("cliente:")) {
+            try {
+                var c=clientes.findById(Long.valueOf(dni.substring(8))).filter(com.munaqfit.backend.model.ClienteCuenta::isActivo)
+                        .orElseThrow(()->new UsernameNotFoundException("Cliente no encontrado"));
+                return User.withUsername(dni).password(c.getPassword()).roles("CLIENTE").build();
+            } catch(NumberFormatException ex){throw new UsernameNotFoundException("Cliente no encontrado");}
+        }
         Usuario usuario = usuarioRepository.findByDni(dni)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + dni));
 
