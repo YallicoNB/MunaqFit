@@ -1,6 +1,14 @@
 {
   "version": "1.0.0",
-  "estado": "Base local implementada; despliegue staging y configuracion del webhook externo pendientes de verificar",
+  "estado": "Base local implementada y probada; pendiente verificacion final del webhook y despliegue en los servicios existentes",
+  "despliegueAcordado": {
+    "estrategia": "Pruebas locales aisladas y despliegue posterior en los servicios actuales. No crear otro proyecto en Render ni Vercel.",
+    "backend": "https://munaqfit-backend.onrender.com",
+    "frontend": "https://munaq-fit-rho.vercel.app",
+    "baseActual": "munaqfit",
+    "staging": "No se desplegaran nuevos servicios. La base aislada munaqfit_staging y el usuario restringido se utilizan solo para ensayar migraciones.",
+    "publicacion": "GitHub ejecuta pruebas en los PR. Vercel despliega automaticamente main; las ramas de trabajo se verifican localmente y en CI."
+  },
   "reglasAcordadas": {
     "pagos": "Solo Mercado Pago sandbox",
     "contactoInvitado": ["nombre", "celular"],
@@ -36,7 +44,7 @@
     "Refresh rotado no se reutiliza y logout revoca la sesion",
     "Webhook solo acepta firma valida y consulta al proveedor antes de confirmar",
     "Una reserva web vencida sin pago ni intento incierto devuelve stock una sola vez",
-    "Staging rechaza la base y el frontend de produccion"
+    "Los cambios se prueban en una base aislada antes de desplegar en los servicios actuales"
   ],
   "fueraDelAlcanceDeEstaBase": ["Descuentos y promociones", "Beneficios de cumpleanos", "Cierre de caja", "Comprobantes tributarios", "Politicas legales definitivas", "Conversion automatica de fechas historicas ambiguas"],
   "entregablesMarkdown": "Los documentos individuales de los integrantes 2, 3 y 4 se prepararan despues, por indicacion del usuario."
