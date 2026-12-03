@@ -25,7 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** Ejecutar solo con MP_TEST_DATABASE_URL apuntando a la base aislada indicada. */
 @EnabledIfEnvironmentVariable(named="MP_TEST_DATABASE_URL",matches=".*munaqfit_mp_sandbox_test.*")
 @SpringBootTest(properties={"spring.config.import=", "spring.datasource.url=${MP_TEST_DATABASE_URL}",
-        "spring.jpa.show-sql=false", "app.mercadopago.public-key=APP_USR-test", "app.mercadopago.access-token=APP_USR-test"})
+        "spring.jpa.show-sql=false", "app.checkout.mantenimiento=false", "app.mercadopago.public-key=APP_USR-test", "app.mercadopago.access-token=APP_USR-test"})
 @AutoConfigureMockMvc @Transactional
 class CheckoutSandboxIntegrationTest {
     @Autowired MockMvc mvc;
@@ -66,6 +66,40 @@ class CheckoutSandboxIntegrationTest {
             ObjectNode payment=order.putObject("transactions").putArray("payments").addObject();payment.put("paid_amount",req.path("total_amount").asText());
             payment.put("status","processed");payment.put("status_detail","accredited");payment.putObject("payment_method").put("id",req.path("transactions").path("payments").path(0).path("payment_method").path("id").asText("yape"));return order;
     }
+    @Test
+    @Transactional(propagation=org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
+    void dosCobrosEnEfectivoConcurrentesDevuelvenElMismoPago() throws Exception {
+        var solicitud=pedido();var cuerpo=json.createObjectNode();cuerpo.set("pedido",solicitud);cuerpo.put("montoRecibido",20);
+        var workers=java.util.concurrent.Executors.newFixedThreadPool(2);
+        var inicio=new java.util.concurrent.CyclicBarrier(2);
+        java.util.concurrent.Callable<JsonNode> cobrar=()->{
+            inicio.await(10,java.util.concurrent.TimeUnit.SECONDS);
+            return json.readTree(mvc.perform(post("/api/empleado/ventas/efectivo").header("Authorization",auth)
+                .contentType("application/json").content(cuerpo.toString())).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        };
+        try {
+            var a=workers.submit(cobrar);var b=workers.submit(cobrar);
+            var primero=a.get(20,java.util.concurrent.TimeUnit.SECONDS);var segundo=b.get(20,java.util.concurrent.TimeUnit.SECONDS);
+            assertThat(primero.path("pagoId")).isEqualTo(segundo.path("pagoId"));
+            assertThat(db.queryForObject("SELECT COUNT(*) FROM solicitud_caja WHERE solicitud_id=?",Integer.class,solicitud.path("solicitudId").asText())).isEqualTo(1);
+            assertThat(db.queryForObject("SELECT COUNT(*) FROM pago WHERE venta_id=?",Integer.class,primero.path("ventaId").asLong())).isEqualTo(1);
+        } finally {
+            workers.shutdownNow();workers.awaitTermination(10,java.util.concurrent.TimeUnit.SECONDS);
+            new org.springframework.transaction.support.TransactionTemplate(transactionManager).executeWithoutResult(status->{
+                var ids=db.queryForList("SELECT venta_id FROM solicitud_caja WHERE solicitud_id=?",Long.class,solicitud.path("solicitudId").asText());
+                for(Long id:ids){
+                    db.queryForList("SELECT producto_id,SUM(cantidad) AS cantidad FROM movimiento_inventario WHERE tipo_referencia='VENTA' AND referencia_id=? AND tipo_movimiento='SALIDA' GROUP BY producto_id",id)
+                        .forEach(row->db.update("UPDATE producto SET stock_actual=stock_actual+?,version=version+1 WHERE id=?",row.get("cantidad"),row.get("producto_id")));
+                    db.update("DELETE FROM solicitud_caja WHERE venta_id=?",id);db.update("DELETE FROM pago WHERE venta_id=?",id);
+                    db.update("DELETE FROM preparacion_evento WHERE venta_id=?",id);
+                    db.update("DELETE FROM movimiento_inventario WHERE tipo_referencia='VENTA' AND referencia_id=?",id);
+                    db.update("DELETE FROM detalle_venta WHERE venta_id=?",id);db.update("DELETE FROM venta WHERE id=?",id);
+                }
+            });
+        }
+    }
+
     @Test void reintentarLaCreacionNoDuplicaVentaNiDescuentos() throws Exception {
         ObjectNode request=pedido(); BigDecimal stock=db.queryForObject("SELECT stock_actual FROM producto WHERE nombre='Naranja'",BigDecimal.class);
         JsonNode s=crear(request); JsonNode repetida=crear(request);
@@ -189,6 +223,7 @@ class CheckoutSandboxIntegrationTest {
                 db.queryForList("SELECT producto_id,SUM(cantidad) AS cantidad FROM movimiento_inventario WHERE tipo_referencia='VENTA' AND referencia_id=? AND tipo_movimiento='SALIDA' GROUP BY producto_id",ventaId)
                         .forEach(row->db.update("UPDATE producto SET stock_actual=stock_actual+?,version=version+1 WHERE id=?",row.get("cantidad"),row.get("producto_id")));
                 db.update("DELETE FROM pago WHERE venta_id=?",ventaId);
+                db.update("DELETE FROM preparacion_evento WHERE venta_id=?",ventaId);
                 db.update("DELETE FROM intento_pago WHERE sesion_id=?",s.path("sesionId").asLong());
                 db.update("DELETE FROM sesion_pago WHERE venta_id=?",ventaId);
                 db.update("DELETE FROM movimiento_inventario WHERE tipo_referencia='VENTA' AND referencia_id=?",ventaId);

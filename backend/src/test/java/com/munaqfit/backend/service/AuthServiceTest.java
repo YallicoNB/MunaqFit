@@ -33,6 +33,7 @@ class AuthServiceTest {
     private JwtTokenProvider jwtTokenProvider;
     @Mock
     private JwtConfig jwtConfig;
+    @Mock private SesionAuthService sesiones;
 
     private AuthService authService;
     private Usuario usuario;
@@ -40,7 +41,7 @@ class AuthServiceTest {
 
     @BeforeEach
     void setUp() {
-        authService = new AuthService(usuarioRepository, passwordEncoder, jwtTokenProvider, jwtConfig);
+        authService = new AuthService(usuarioRepository, passwordEncoder, jwtTokenProvider, jwtConfig,sesiones);
 
         usuario = new Usuario();
         usuario.setId(1L);
@@ -62,8 +63,7 @@ class AuthServiceTest {
     void loginCorrectoDevuelveAccessYRefresh() {
         when(usuarioRepository.findByDni("12345678")).thenReturn(Optional.of(usuario));
         when(passwordEncoder.matches("12345678", "hash")).thenReturn(true);
-        when(jwtTokenProvider.generateToken("12345678", "ADMIN")).thenReturn("access-token");
-        when(jwtTokenProvider.generateRefreshToken("12345678", "ADMIN")).thenReturn("refresh-token");
+        when(sesiones.abrir("12345678","ADMIN")).thenReturn(new SesionAuthService.Tokens("access-token","refresh-token"));
         when(jwtConfig.getExpirationMs()).thenReturn(900_000L);
 
         LoginResponse respuesta = authService.login(request);
@@ -127,8 +127,7 @@ class AuthServiceTest {
         when(jwtTokenProvider.esRefreshToken("refresh-viejo")).thenReturn(true);
         when(jwtTokenProvider.getDniFromToken("refresh-viejo")).thenReturn("12345678");
         when(usuarioRepository.findByDni("12345678")).thenReturn(Optional.of(usuario));
-        when(jwtTokenProvider.generateToken("12345678", "ADMIN")).thenReturn("access-nuevo");
-        when(jwtTokenProvider.generateRefreshToken("12345678", "ADMIN")).thenReturn("refresh-nuevo");
+        when(sesiones.rotar("refresh-viejo","12345678","ADMIN")).thenReturn(new SesionAuthService.Tokens("access-nuevo","refresh-nuevo"));
         when(jwtConfig.getExpirationMs()).thenReturn(900_000L);
 
         LoginResponse respuesta = authService.refrescarToken("refresh-viejo");

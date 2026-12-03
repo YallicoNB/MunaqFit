@@ -18,11 +18,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtTokenProvider jwtTokenProvider;
     private final CustomUserDetailsService userDetailsService;
+    private final com.munaqfit.backend.service.SesionAuthService sesiones;
 
     public JwtAuthenticationFilter(JwtTokenProvider jwtTokenProvider,
-                                   CustomUserDetailsService userDetailsService) {
+                                   CustomUserDetailsService userDetailsService, com.munaqfit.backend.service.SesionAuthService sesiones) {
         this.jwtTokenProvider = jwtTokenProvider;
         this.userDetailsService = userDetailsService;
+        this.sesiones=sesiones;
     }
 
     @Override
@@ -39,7 +41,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 if (dni != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                     UserDetails userDetails = userDetailsService.loadUserByUsername(dni);
 
-                    if (jwtTokenProvider.validateToken(token) && !jwtTokenProvider.esRefreshToken(token)) {
+                    if (jwtTokenProvider.validateToken(token) && !jwtTokenProvider.esRefreshToken(token) && sesiones.activa(token)) {
                         UsernamePasswordAuthenticationToken authentication =
                                 new UsernamePasswordAuthenticationToken(
                                         userDetails, null, userDetails.getAuthorities());

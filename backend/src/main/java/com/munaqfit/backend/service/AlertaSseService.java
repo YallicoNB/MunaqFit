@@ -42,6 +42,7 @@ public class AlertaSseService {
 
     /** Emisores vivos. CopyOnWrite: se itera mientras otros hilos agregan/quitan. */
     private final List<SseEmitter> emisores = new CopyOnWriteArrayList<>();
+    private final Map<SseEmitter,java.util.function.BooleanSupplier> permisos = new java.util.concurrent.ConcurrentHashMap<>();
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -67,9 +68,14 @@ public class AlertaSseService {
 
     /** Crea y registra el emisor de una sesion. */
     public SseEmitter suscribir() {
+        return suscribir(() -> true);
+    }
+
+    public SseEmitter suscribir(java.util.function.BooleanSupplier autorizado) {
         // Sin timeout fijo: la vida de la conexion la da el ping.
         SseEmitter emisor = new SseEmitter(0L);
         emisores.add(emisor);
+        permisos.put(emisor,autorizado);
         emisor.onCompletion(() -> quitar(emisor));
         emisor.onTimeout(() -> quitar(emisor));
         emisor.onError(e -> quitar(emisor));
@@ -143,6 +149,7 @@ public class AlertaSseService {
 
     private void enviar(SseEmitter emisor, String evento, Map<String, Object> datos) {
         try {
+            if(!autorizado(emisor))return;
             String json = objectMapper.writeValueAsString(datos);
             emisor.send(SseEmitter.event().name(evento).data(json));
         } catch (Exception e) {
@@ -157,6 +164,7 @@ public class AlertaSseService {
     private void enviarPing() {
         for (SseEmitter emisor : emisores) {
             try {
+                if(!autorizado(emisor))continue;
                 emisor.send(SseEmitter.event().comment("ping"));
             } catch (Exception e) {
                 quitar(emisor);
@@ -165,6 +173,7 @@ public class AlertaSseService {
     }
 
     private void quitar(SseEmitter emisor) {
+        permisos.remove(emisor);
         if (emisores.remove(emisor)) {
             try {
                 emisor.complete();
@@ -173,6 +182,12 @@ public class AlertaSseService {
             }
             log.debug("SSE desconectado. Clientes activos: {}", emisores.size());
         }
+    }
+
+    private boolean autorizado(SseEmitter emisor) {
+        try{if(permisos.getOrDefault(emisor,()->false).getAsBoolean())return true;}
+        catch(Exception ex){ /* Una sesion no verificable no recibe datos. */ }
+        quitar(emisor);return false;
     }
 
     private static String unidad(Producto producto) {

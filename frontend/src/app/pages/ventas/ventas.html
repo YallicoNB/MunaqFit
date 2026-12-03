@@ -155,16 +155,19 @@
             </div>
           </div>
 
+          <p *ngIf="tipoVenta === 'RECOJO' && preparacionMinutos !== null" class="small text-muted" role="status">
+            Preparación aproximada: {{ preparacionMinutos }} minutos desde la confirmación del pago.
+          </p>
           <div class="tipo-pedido mb-3" role="group" aria-label="Tipo de pedido">
             <button
               type="button"
               class="btn"
-              [class.btn-primary]="tipoVenta === 'DELIVERY'"
-              [class.btn-outline-primary]="tipoVenta !== 'DELIVERY'"
-              [attr.aria-pressed]="tipoVenta === 'DELIVERY'"
-              (click)="cambiarTipoVenta('DELIVERY')"
+              [class.btn-primary]="tipoVenta === 'RECOJO'"
+              [class.btn-outline-primary]="tipoVenta !== 'RECOJO'"
+              [attr.aria-pressed]="tipoVenta === 'RECOJO'"
+              (click)="cambiarTipoVenta('RECOJO')"
             >
-              Delivery
+              Recojo en tienda
             </button>
             <button
               type="button"
@@ -384,7 +387,7 @@
       <ng-container *ngIf="estadoCobro === 'exito'">
         <div class="alert alert-success" role="status" aria-live="polite">
           <h6 class="alert-heading mb-1">Pago registrado</h6>
-          <div>Pedido {{ ventaCobrada?.numeroPedido }}</div>
+          <div>Pedido {{ pagoCobrado?.numeroPedido }}</div>
           <div>Total cobrado: S/ {{ pagoCobrado?.montoTotal | number: '1.2-2' }}</div>
           <div *ngIf="(pagoCobrado?.vuelto ?? 0) > 0">
             Vuelto: S/ {{ pagoCobrado?.vuelto | number: '1.2-2' }}

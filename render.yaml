@@ -43,3 +43,5 @@ services:
         sync: false
       - key: MP_FRONTEND_URL
         sync: false
+      - key: MP_SANDBOX_WEBHOOK_SECRET
+        sync: false

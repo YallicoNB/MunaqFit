@@ -14,6 +14,7 @@ export class Navbar {
   @Output() cuentaAbiertaChange = new EventEmitter<boolean>();
 
   enlacesEmpleado = [
+    { ruta:'/preparacion',texto:'Preparación' },
     { ruta: '/ventas', texto: 'Ventas' },
     { ruta: '/menu', texto: 'Menú' },
     { ruta: '/ordenes', texto: 'Órdenes' },
@@ -21,6 +22,7 @@ export class Navbar {
   ];
 
   enlacesAdmin = [
+    { ruta:'/preparacion',texto:'Preparación' },
     { ruta: '/dashboard', texto: 'Dashboard' },
     { ruta: '/admin/inventario', texto: 'Inventario' },
     { ruta: '/admin/usuarios', texto: 'Usuarios' },

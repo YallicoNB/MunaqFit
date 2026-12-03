@@ -7,4 +7,5 @@ import { environment } from '../../environments/environment';
  * En desarrollo apunta a http://localhost:8080/api.
  * En produccion (Vercel) apunta al backend desplegado en Render.
  */
-export const API_URL = environment.apiUrl;
+declare global { interface Window { MUNAQFIT_CONFIG?: { apiUrl?:string;entorno?:string }; } }
+export const API_URL = window.MUNAQFIT_CONFIG?.apiUrl || environment.apiUrl;

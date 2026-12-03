@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_URL } from '../core/api';
 import { Bebida } from '../models/producto';
+import { PedidoSandbox } from './mercadopago.service';
 import {
   ClienteFidelidad,
   DetalleVentaRespuesta,
@@ -28,6 +29,9 @@ export class VentaService {
   /** Registra un pedido. El backend descuenta el stock de los insumos. */
   registrar(pedido: VentaRequest): Observable<Venta> {
     return this.http.post<Venta>(`${this.apiUrl}/registrar`, pedido);
+  }
+  efectivo(pedido:PedidoSandbox,montoRecibido:number):Observable<PagoRespuesta>{
+    return this.http.post<PagoRespuesta>(`${this.apiUrl}/efectivo`,{pedido,montoRecibido});
   }
 
   /** Cobra la venta: guarda el pago y la pasa a PAGADO. */

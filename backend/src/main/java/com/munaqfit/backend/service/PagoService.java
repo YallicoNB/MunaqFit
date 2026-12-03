@@ -24,6 +24,7 @@ public class PagoService {
 
     @Autowired
     private VentaRepository ventaRepository;
+    @Autowired private PreparacionService preparacion;
 
     public BigDecimal calcularVuelto(BigDecimal totalPagar, BigDecimal montoRecibido) {
         if (montoRecibido.compareTo(totalPagar) < 0) {
@@ -103,6 +104,7 @@ public class PagoService {
 
         // La venta queda pagada
         venta.setEstado(Venta.EstadoVenta.PAGADO);
+        preparacion.alPagar(venta);
         ventaRepository.save(venta);
         log.info("Pago registrado: venta={} tipo={} monto={} vuelto={}",
                 venta.getNumeroPedido(), tipoPago, request.getMontoPagado(), cambio);

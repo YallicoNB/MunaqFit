@@ -26,7 +26,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <p>Ventana fija en memoria: por defecto 10 peticiones por minuto y por IP.
  * Al superarla responde 429 con el mismo contrato de errores
  * {@code {timestamp, status, message, path}}. Se aplica solo a
- * {@code POST /api/auth/login}; el resto de la API no se ve afectado.</p>
+ * login del personal, autenticacion de clientes y creacion de pedidos web.</p>
  *
  * <p>Es una defensa adicional al bloqueo por cuenta que ya existe en
  * {@code AuthService}: el bloqueo frena un usuario, el rate limit frena la
@@ -52,8 +52,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
+        String ruta=request.getRequestURI();
         return !("POST".equalsIgnoreCase(request.getMethod())
-                && RUTA_LOGIN.equals(request.getRequestURI()));
+                && (RUTA_LOGIN.equals(ruta)||ruta.startsWith("/api/auth/cliente/")||ruta.equals("/api/public/tienda/pedidos")||ruta.equals("/api/cliente/pedidos")));
     }
 
     @Override
@@ -63,7 +64,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
         long ahora = System.currentTimeMillis();
         long duracion = ventanaSegundos * 1000L;
-        String ip = obtenerIp(request);
+        String ip = request.getRequestURI()+":"+obtenerIp(request);
 
         Ventana ventana = ventanas.compute(ip, (clave, actual) -> {
             if (actual == null || ahora - actual.inicio() >= duracion) {
@@ -92,7 +93,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("timestamp", LocalDateTime.now().toString());
         body.put("status", HttpStatus.TOO_MANY_REQUESTS.value());
-        body.put("message", "Demasiados intentos de inicio de sesion. Espera un minuto e intenta de nuevo.");
+        body.put("message", "Demasiadas solicitudes. Espera un minuto e intenta de nuevo.");
         body.put("path", request.getRequestURI());
 
         objectMapper.writeValue(response.getOutputStream(), body);

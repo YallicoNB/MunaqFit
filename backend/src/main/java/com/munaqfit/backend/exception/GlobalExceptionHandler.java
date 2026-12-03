@@ -181,6 +181,11 @@ public class GlobalExceptionHandler {
         log.debug("Cliente desconectado durante una respuesta async (SSE/descarga): {}", ex.getMessage());
     }
 
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public ResponseEntity<Map<String, Object>> handleResponseStatus(org.springframework.web.server.ResponseStatusException ex) {
+        return build(ex.getReason()==null?"Solicitud no disponible":ex.getReason(), HttpStatus.valueOf(ex.getStatusCode().value()));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleGeneric(Exception ex) {
         // El detalle se registra en el log del servidor, no en la respuesta:

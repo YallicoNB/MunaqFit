@@ -23,10 +23,12 @@ public class AuthController {
 
     private final AuthService authService;
     private final JwtTokenProvider jwtTokenProvider;
+    private final com.munaqfit.backend.service.SesionAuthService sesiones;
 
-    public AuthController(AuthService authService, JwtTokenProvider jwtTokenProvider) {
+    public AuthController(AuthService authService, JwtTokenProvider jwtTokenProvider, com.munaqfit.backend.service.SesionAuthService sesiones) {
         this.authService = authService;
         this.jwtTokenProvider = jwtTokenProvider;
+        this.sesiones=sesiones;
     }
 
     /** Publico: es justamente aqui donde se obtiene el token. */
@@ -74,7 +76,9 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<?> logout() {
+    public ResponseEntity<?> logout(@RequestHeader(value="Authorization",required=false) String bearer,
+            @RequestBody(required=false) Map<String,String> body) {
+        sesiones.cerrar(bearer,body==null?null:body.get("refreshToken"));
         return ResponseEntity.ok(Map.of("message", "Sesión cerrada exitosamente"));
     }
 
@@ -94,7 +98,7 @@ public class AuthController {
 
         String token = authorization.substring(7).trim();
 
-        if (!jwtTokenProvider.validateToken(token)) {
+        if (!jwtTokenProvider.validateToken(token) || jwtTokenProvider.esRefreshToken(token) || !sesiones.activa(token)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("valido", false, "mensaje", "El token es inválido o ha expirado"));
         }

@@ -12,7 +12,7 @@ public final class CheckoutDTO {
     public record Crear(
             @NotBlank @Pattern(regexp="[a-fA-F0-9-]{36}") String solicitudId,
             @Min(1) @Max(100) Integer mesa,
-            @NotBlank @Pattern(regexp="LOCAL|DELIVERY") String tipoVenta,
+            @NotBlank @Pattern(regexp="LOCAL|RECOJO") String tipoVenta,
             @Size(max=255) String notas,
             @NotEmpty @Size(max=100) List<@Valid Linea> detalles) {}
     public record Pagar(
@@ -29,7 +29,8 @@ public final class CheckoutDTO {
     public record Item(String nombre, int cantidad, BigDecimal subtotal) {}
     public record Sesion(Long sesionId, Long ventaId, String numeroPedido, String estadoVenta, BigDecimal total,
             LocalDateTime expiraEn, boolean expirada, String urlPago, String publicKey,
-            boolean sandbox, List<Item> items, Intento intento) {}
+            boolean sandbox, List<Item> items, Intento intento,
+            String tipoVenta,String origen,String estadoPreparacion,int preparacionMinutos,LocalDateTime listoEstimadoEn) {}
     public record Intento(String intentoId, String estado, String mensaje, String proveedorId) {}
     public record Operacion(Long sesionId, Long intentoDbId, String idempotencyKey, String proveedorId,
             String solicitudProveedor, String estado) {}

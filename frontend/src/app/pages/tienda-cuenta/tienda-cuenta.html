@@ -1,0 +1,18 @@
+<main class="tienda"><header><a routerLink="/tienda" class="marca">MunaqFit</a><span class="sandbox">SANDBOX · SOLO PRUEBAS</span><a routerLink="/tienda">Volver al catálogo</a></header>
+  <p *ngIf="error" role="alert" class="error">{{ error }}</p>
+  <section *ngIf="tienda.sesion as s; else acceso"><h1>Hola, {{ s.cliente.nombre }}</h1><p>Consulta tus pedidos y su estado de preparación.</p>
+    <button type="button" (click)="salir()" [disabled]="cargando">Cerrar sesión</button><h2>Mis pedidos</h2><p *ngIf="!pedidos.length">Todavía no hay pedidos asociados a tu cuenta.</p>
+    <article *ngFor="let p of pedidos"><h3>{{ p.numeroPedido }}</h3><p>S/ {{ p.total | number:'1.2-2' }} · {{ p.estadoVenta }} · {{ p.estadoPreparacion }}</p><a [routerLink]="['/pagar',token(p)]">Ver pago y seguimiento</a></article>
+  </section>
+  <ng-template #acceso><h1>{{ registro?'Crear cuenta de cliente':'Ingresar como cliente' }}</h1><p>Crear cuenta es opcional. También puedes <a routerLink="/tienda">comprar como invitado</a>.</p>
+    <aside><form #cuenta="ngForm" (ngSubmit)="confirmar()">
+      <ng-container *ngIf="registro"><label for="registro-nombre">Nombre</label><input id="registro-nombre" name="nombre" [(ngModel)]="nombre" required maxlength="100" autocomplete="name" />
+        <label for="registro-celular">Celular</label><input id="registro-celular" name="celular" [(ngModel)]="celular" required pattern="9[0-9]{8}" maxlength="9" inputmode="tel" />
+        <label for="registro-nacimiento">Fecha de nacimiento (opcional)</label><input id="registro-nacimiento" name="fechaNacimiento" [(ngModel)]="fechaNacimiento" type="date" /></ng-container>
+      <label for="cuenta-email">Correo</label><input id="cuenta-email" name="email" [(ngModel)]="email" type="email" required email maxlength="100" autocomplete="email" />
+      <label for="cuenta-password">Contraseña</label><input id="cuenta-password" name="password" [(ngModel)]="password" type="password" required minlength="8" maxlength="72" [attr.autocomplete]="registro?'new-password':'current-password'" />
+      <p><button class="principal" type="submit" [disabled]="cuenta.invalid||cargando">{{ cargando?'Procesando…':registro?'Registrarme':'Ingresar' }}</button></p>
+      <button type="button" (click)="registro=!registro;error=''" [disabled]="cargando">{{ registro?'Ya tengo cuenta':'Quiero crear una cuenta' }}</button>
+    </form></aside>
+  </ng-template>
+</main>

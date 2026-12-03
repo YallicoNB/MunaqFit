@@ -27,6 +27,8 @@ public class CheckoutTransacciones {
     private final ObjectMapper json;
     private final MovimientoInventarioRepository movimientos;
     private final ProductoRepository productos;
+    @org.springframework.beans.factory.annotation.Autowired private TiendaService tienda;
+    @org.springframework.beans.factory.annotation.Autowired private ClienteCuentaService clientes;
     @jakarta.persistence.PersistenceContext
     private jakarta.persistence.EntityManager entities;
 
@@ -60,6 +62,7 @@ public class CheckoutTransacciones {
         Venta venta = new Venta();
         venta.setUsuario(usuario); venta.setMesa(request.mesa());
         venta.setTipoVenta(Venta.TipoVenta.valueOf(request.tipoVenta())); venta.setNotas(request.notas());
+        venta.setPreparacionMinutos(tienda.configuracion().preparacionMinutos());
         List<DetalleVenta> detalles = request.detalles().stream().map(linea -> {
             DetalleVenta d = new DetalleVenta(); Bebida b = new Bebida(); b.setId(linea.bebidaId());
             d.setBebida(b); d.setCantidad(linea.cantidad()); return d;
@@ -72,6 +75,34 @@ public class CheckoutTransacciones {
         sesion.setExpiraEn(LocalDateTime.now().plusMinutes(config.getSessionMinutes()));
         sesiones.saveAndFlush(sesion);
         return vista(sesion);
+    }
+
+    @Transactional
+    public CheckoutDTO.Sesion crearWeb(TiendaDTO.Pedido request,String sujeto) {
+        recargarEstadoTransaccional();config.exigirConfiguracion();
+        String huella=sha256(serializar(request));
+        SesionPago existente=sesiones.findBySolicitudId(request.solicitudId()).orElse(null);
+        if(existente!=null) {
+            if(existente.getVenta().getOrigen()!=Venta.Origen.WEB||!existente.getHuellaSolicitud().equals(huella))
+                throw new DuplicateException("La solicitud ya fue utilizada para otro pedido.");
+            var cuenta=existente.getVenta().getClienteCuenta();
+            if(cuenta!=null&&(sujeto==null||!sujeto.equals("cliente:"+cuenta.getId()))) throw new ForbiddenException("El pedido pertenece a otra cuenta.");
+            return vista(existente);
+        }
+        for(var linea:request.detalles())if(tienda.disponibles(linea.bebidaId())<linea.cantidad())
+            throw new BadRequestException("Una bebida no tiene disponibilidad suficiente. Actualiza el catalogo.");
+        Venta venta=new Venta();venta.setOrigen(Venta.Origen.WEB);venta.setTipoVenta(Venta.TipoVenta.RECOJO);
+        venta.setContactoNombre(request.nombre().trim());venta.setContactoCelular(request.celular());
+        venta.setContactoEmail(request.email()==null||request.email().isBlank()?null:request.email().trim());
+        venta.setNotas(request.notas());venta.setPreparacionMinutos(tienda.configuracion().preparacionMinutos());
+        if(sujeto!=null)venta.setClienteCuenta(clientes.buscar(sujeto));
+        List<DetalleVenta> detalles=request.detalles().stream().map(l->{var d=new DetalleVenta();var b=new Bebida();
+            b.setId(l.bebidaId());d.setBebida(b);d.setCantidad(l.cantidad());return d;}).toList();
+        Venta guardada=ventas.procesarVenta(venta,detalles);
+        SesionPago s=new SesionPago();byte[] random=new byte[32];new SecureRandom().nextBytes(random);
+        s.setToken(HexFormat.of().formatHex(random));s.setSolicitudId(request.solicitudId());s.setHuellaSolicitud(huella);
+        s.setVenta(guardada);s.setCreadaEn(LocalDateTime.now());s.setExpiraEn(LocalDateTime.now().plusMinutes(Math.min(config.getSessionMinutes(),20)));
+        sesiones.saveAndFlush(s);return vista(s);
     }
 
     @Transactional(readOnly = true)
@@ -101,7 +132,17 @@ public class CheckoutTransacciones {
         recargarEstadoTransaccional();
         SesionPago s=sesiones.bloquearPorId(id).orElseThrow(() -> new NotFoundException("Sesion no encontrada"));
         autorizar(s,dni);
-        Venta venta=s.getVenta();
+        return cancelarInterno(s,usuarios.findByDni(dni).orElseThrow());
+    }
+    @Transactional public void vencer(Long id) {
+        recargarEstadoTransaccional();var s=sesiones.bloquearPorId(id).orElseThrow();
+        if(s.getVenta().getOrigen()!=Venta.Origen.WEB||s.getExpiraEn().isAfter(LocalDateTime.now())
+                ||s.getVenta().getEstado()!=Venta.EstadoVenta.PENDIENTE)return;
+        IntentoPago ultimo=intentos.findFirstBySesionIdOrderByIdDesc(id).orElse(null);
+        if(ultimo==null||terminal(ultimo))cancelarInterno(s,null);
+    }
+    private CheckoutDTO.Sesion cancelarInterno(SesionPago s,Usuario operador) {
+        Long id=s.getId();Venta venta=s.getVenta();
         if(venta.getEstado()==Venta.EstadoVenta.CANCELADO) return vista(s);
         if(venta.getEstado()!=Venta.EstadoVenta.PENDIENTE) throw new DuplicateException("No se puede cancelar una venta pagada.");
         IntentoPago ultimo=intentos.findFirstBySesionIdOrderByIdDesc(id).orElse(null);
@@ -113,13 +154,27 @@ public class CheckoutTransacciones {
             MovimientoInventario ingreso=new MovimientoInventario(); ingreso.setProducto(p);
             ingreso.setTipoMovimiento(MovimientoInventario.TipoMovimiento.INGRESO); ingreso.setCantidad(salida.getCantidad());
             ingreso.setStockAnterior(p.getStockActual()); ingreso.setStockNuevo(p.getStockActual().add(salida.getCantidad()));
-            ingreso.setUsuario(usuarios.findByDni(dni).orElseThrow()); ingreso.setFechaMovimiento(LocalDateTime.now());
+            ingreso.setUsuario(operador); ingreso.setFechaMovimiento(LocalDateTime.now());
             ingreso.setMotivo("Cancelacion sandbox "+venta.getNumeroPedido());
             ingreso.setTipoReferencia(MovimientoInventario.TipoReferencia.VENTA); ingreso.setReferenciaId(venta.getId());
             movimientos.save(ingreso); p.setStockActual(ingreso.getStockNuevo()); productos.save(p);
         }
         venta.setEstado(Venta.EstadoVenta.CANCELADO);
         return vista(s);
+    }
+
+    @Transactional(readOnly=true) public CheckoutDTO.Operacion porOrder(JsonNode order) {
+        String referencia=order.path("external_reference").asText();
+        if(!referencia.startsWith("MF-SANDBOX-"))return null;
+        var s=sesiones.findBySolicitudId(referencia.substring(11)).orElse(null);if(s==null)return null;
+        IntentoPago i=intentos.findByProveedorId(order.path("id").asText()).orElseGet(()->intentos.findFirstBySesionIdOrderByIdDesc(s.getId()).filter(p->!terminal(p)).orElse(null));
+        return i==null||!i.getSesion().getId().equals(s.getId())?null:operacion(i);
+    }
+    @Transactional(readOnly=true) public java.util.List<CheckoutDTO.Sesion> pedidosCliente(String sujeto) {
+        Long id=clientes.buscar(sujeto).getId();
+        // Solo el titular recibe el enlace con capacidad de seguimiento de sus pedidos.
+        return entities.createQuery("select s from SesionPago s where s.venta.clienteCuenta.id=:id order by s.id desc",SesionPago.class)
+                .setParameter("id",id).setMaxResults(50).getResultList().stream().map(this::vista).toList();
     }
 
     @Transactional(readOnly=true)
@@ -168,6 +223,7 @@ public class CheckoutTransacciones {
         SesionPago s = buscar(token);
         return intentos.findFirstBySesionIdOrderByIdDesc(s.getId()).filter(i -> !terminal(i)).map(this::operacion).orElse(null);
     }
+    @Transactional(readOnly=true) public CheckoutDTO.Operacion intento(Long id){return intentos.findById(id).filter(i->!terminal(i)).map(this::operacion).orElse(null);}
 
     @Transactional
     public void aplicar(CheckoutDTO.Operacion op, JsonNode order, String rechazo) {
@@ -205,7 +261,8 @@ public class CheckoutTransacciones {
     }
     private void autorizar(SesionPago s, String dni) {
         Usuario u = usuarios.findByDni(dni).orElseThrow(() -> new UnauthorizedException("Sesion no valida"));
-        if (u.getRol()!=Usuario.Rol.ADMIN && !s.getVenta().getUsuario().getId().equals(u.getId()))
+        if (u.getRol()!=Usuario.Rol.ADMIN && s.getVenta().getOrigen()!=Venta.Origen.WEB
+                && (s.getVenta().getUsuario()==null || !s.getVenta().getUsuario().getId().equals(u.getId())))
             throw new ForbiddenException("No puedes consultar el cobro de otro empleado.");
     }
     private CheckoutDTO.Sesion vista(SesionPago s) {
@@ -214,7 +271,8 @@ public class CheckoutTransacciones {
                 .map(i -> new CheckoutDTO.Intento(i.getIdempotencyKey(), i.getEstado().name(), i.getMensaje(), i.getProveedorId())).orElse(null);
         return new CheckoutDTO.Sesion(s.getId(), v.getId(), v.getNumeroPedido(), v.getEstado().name(), v.getTotal(),s.getExpiraEn(),
                 s.getExpiraEn().isBefore(LocalDateTime.now()), config.getFrontendUrl().replaceAll("/$","")+"/pagar/"+s.getToken(),
-                config.getPublicKey(), true, v.getDetalles().stream().map(d -> new CheckoutDTO.Item(d.getBebida().getNombre(),d.getCantidad(),d.getSubtotal())).toList(), intento);
+                config.getPublicKey(), true, v.getDetalles().stream().map(d -> new CheckoutDTO.Item(d.getBebida().getNombre(),d.getCantidad(),d.getSubtotal())).toList(), intento,
+                v.getTipoVenta().name(),v.getOrigen().name(),v.getEstadoPreparacion().name(),v.getPreparacionMinutos(),v.getListoEstimadoEn());
     }
     private boolean terminal(IntentoPago i) { return Set.of(IntentoPago.Estado.APROBADO,IntentoPago.Estado.RECHAZADO,IntentoPago.Estado.ERROR).contains(i.getEstado()); }
     private CheckoutDTO.Operacion operacion(IntentoPago i) { return new CheckoutDTO.Operacion(i.getSesion().getId(),i.getId(),i.getIdempotencyKey(),i.getProveedorId(),i.getSolicitudProveedor(),i.getEstado().name()); }

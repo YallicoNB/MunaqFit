@@ -41,15 +41,17 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final JwtConfig jwtConfig;
+    private final SesionAuthService sesiones;
 
     public AuthService(UsuarioRepository usuarioRepository,
                        PasswordEncoder passwordEncoder,
                        JwtTokenProvider jwtTokenProvider,
-                       JwtConfig jwtConfig) {
+                       JwtConfig jwtConfig, SesionAuthService sesiones) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenProvider = jwtTokenProvider;
         this.jwtConfig = jwtConfig;
+        this.sesiones=sesiones;
     }
 
     public LoginResponse login(LoginRequest request) {
@@ -89,8 +91,8 @@ public class AuthService {
         usuario.setUltimoLogin(LocalDateTime.now());
         usuarioRepository.save(usuario);
 
-        String token = jwtTokenProvider.generateToken(usuario.getDni(), usuario.getRol().name());
-        String refreshToken = jwtTokenProvider.generateRefreshToken(usuario.getDni(), usuario.getRol().name());
+        SesionAuthService.Tokens tokens=sesiones.abrir(usuario.getDni(),usuario.getRol().name());
+        String token=tokens.token();String refreshToken=tokens.refreshToken();
         log.info("Login exitoso - DNI: {}, rol: {}", usuario.getDni(), usuario.getRol().name());
 
         return new LoginResponse(
@@ -127,8 +129,8 @@ public class AuthService {
             throw new CustomExceptions.UnauthorizedException("La cuenta esta inactiva");
         }
 
-        String nuevoAccess = jwtTokenProvider.generateToken(usuario.getDni(), usuario.getRol().name());
-        String nuevoRefresh = jwtTokenProvider.generateRefreshToken(usuario.getDni(), usuario.getRol().name());
+        SesionAuthService.Tokens tokens=sesiones.rotar(refreshToken,usuario.getDni(),usuario.getRol().name());
+        String nuevoAccess=tokens.token();String nuevoRefresh=tokens.refreshToken();
 
         return new LoginResponse(
                 nuevoAccess,
@@ -163,7 +165,7 @@ public class AuthService {
         LocalDateTime expira = LocalDateTime.now().plusMinutes(TOKEN_RECUPERACION_MINUTOS);
         tokensRecuperacion.put(token, new TokenRecuperacion(usuario.getDni(), expira));
         // Simulacion: en produccion este token viajaria por correo, no en la respuesta.
-        log.info("Recuperacion solicitada para DNI {}. Token {} (expira {})", usuario.getDni(), token, expira);
+        log.info("Recuperacion solicitada para usuario {}", usuario.getId());
         return token;
     }
 
@@ -196,6 +198,7 @@ public class AuthService {
         usuario.setBloqueadoHasta(null);
         usuarioRepository.save(usuario);
 
+        sesiones.revocarTodas(usuario.getDni());
         tokensRecuperacion.remove(token);
         log.info("Contrasena restablecida para DNI {}", usuario.getDni());
     }

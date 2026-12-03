@@ -1,0 +1,9 @@
+<main class="tienda"><h1>Preparación de pedidos</h1><p>Solo se muestran pedidos pagados. La cola se actualiza cada cinco segundos.</p>
+  <p *ngIf="error" role="alert" class="error">{{ error }}</p><p *ngIf="cargando" role="status">Cargando pedidos…</p>
+  <form *ngIf="token.getRol()==='ADMIN'" #config="ngForm" (ngSubmit)="guardarTiempo()"><label for="tiempo-preparacion">Tiempo aproximado para nuevos pedidos (minutos)</label><input id="tiempo-preparacion" type="number" name="minutos" [(ngModel)]="minutos" required min="1" max="180" /><button type="submit" [disabled]="config.invalid||guardando">Guardar tiempo</button></form>
+  <p *ngIf="!cargando&&!pedidos.length">No hay pedidos pendientes de preparación o entrega.</p>
+  <section class="catalogo"><article *ngFor="let p of pedidos"><h2>{{ p.numeroPedido }}</h2><p>{{ p.tipoVenta==='RECOJO'?'Recojo en tienda':'Mesa '+p.mesa }}</p><p *ngIf="p.contactoNombre">Recojo: {{ p.contactoNombre }}</p>
+    <ul><li *ngFor="let i of p.items">{{ i.cantidad }} × {{ i.nombre }}</li></ul><p *ngIf="p.notas">Notas: {{ p.notas }}</p><p>Estado: {{ p.estadoPreparacion }}</p><p>Hora aproximada: {{ p.listoEstimadoEn | fechaLima:'HH:mm' }} (Lima)</p>
+    <button type="button" (click)="avanzar(p)" [disabled]="ocupados.has(p.ventaId)">{{ p.estadoPreparacion==='POR_PREPARAR'?'Empezar preparación':p.estadoPreparacion==='EN_PREPARACION'?'Marcar listo':'Confirmar entrega' }}</button>
+  </article></section>
+</main>

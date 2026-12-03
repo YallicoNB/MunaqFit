@@ -76,6 +76,11 @@ public class MercadoPagoGateway {
                     throw new IOException("Respuesta temporal del proveedor");
                 });
     }
+    public JsonNode consultarOrder(String id) {
+        config.exigirConfiguracion();
+        return client.get().uri("/v1/orders/{id}",id).header("Authorization","Bearer "+config.getAccessToken())
+                .retrieve().body(JsonNode.class);
+    }
 
     public static boolean aprobada(JsonNode order, BigDecimal total, String referencia, String metodo) {
         if (order == null || order.path("live_mode").asBoolean(false)) return false;

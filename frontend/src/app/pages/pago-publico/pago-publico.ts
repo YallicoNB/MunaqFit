@@ -4,9 +4,11 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { firstValueFrom, Subscription, timer, exhaustMap, catchError, EMPTY } from 'rxjs';
 import { CardAdditionalData, CardFormData, MercadoPagoService, PagoSandbox, SesionSandbox } from '../../service/mercadopago.service';
+import { RouterLink } from '@angular/router';
+import { FechaLimaPipe } from '../../shared/fecha-lima.pipe';
 
 @Component({
-  selector: 'app-pago-publico', standalone: true, imports: [CommonModule, FormsModule],
+  selector: 'app-pago-publico', standalone: true, imports: [CommonModule, FormsModule,RouterLink,FechaLimaPipe],
   templateUrl: './pago-publico.html', styleUrl: './pago-publico.css',
 })
 export class PagoPublico implements OnInit, OnDestroy, AfterViewChecked {
@@ -33,7 +35,8 @@ export class PagoPublico implements OnInit, OnDestroy, AfterViewChecked {
     this.mp.consultar(this.token).subscribe({ next: s => { this.actualizar(s); this.cargando=false; },
       error: e => { this.error=this.mensaje(e); this.cargando=false; } });
     this.poll = timer(5000,5000).pipe(exhaustMap(() => {
-      if (!this.pendiente || this.enviando) return EMPTY;
+      const seguimiento=this.sesion?.estadoVenta==='PAGADO'&&this.sesion.estadoPreparacion!=='ENTREGADO';
+      if ((!this.pendiente&&!seguimiento) || this.enviando) return EMPTY;
       return this.mp.sincronizar(this.token).pipe(catchError(() => EMPTY));
     })).subscribe(s => this.actualizar(s));
   }

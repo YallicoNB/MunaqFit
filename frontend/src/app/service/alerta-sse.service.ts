@@ -42,7 +42,11 @@ export class AlertaSseService {
 
   /** Abre el stream solo si hay sesion valida y aun no esta conectado. */
   conectarSiAutenticado(): void {
-    if (this.fuente || !this.token.decodificarToken()) {
+    if (!this.token.decodificarToken()) {
+      this.desconectar();
+      return;
+    }
+    if (this.fuente) {
       return;
     }
     const jwt = this.token.getToken();

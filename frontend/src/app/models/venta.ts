@@ -8,7 +8,7 @@ export interface DetalleVenta {
 export interface VentaRequest {
   venta: {
     mesa?: number;
-    tipoVenta?: 'LOCAL' | 'DELIVERY';
+    tipoVenta?: 'LOCAL' | 'RECOJO' | 'DELIVERY';
     notas?: string;
   };
   detalles: DetalleVenta[];
@@ -18,7 +18,7 @@ export interface Venta {
   id: number;
   numeroPedido: string;
   mesa: number | null;
-  tipoVenta: 'LOCAL' | 'DELIVERY';
+  tipoVenta: 'LOCAL' | 'RECOJO' | 'DELIVERY';
   subtotal: number;
   igv: number;
   total: number;

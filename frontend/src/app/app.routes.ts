@@ -18,11 +18,14 @@ import { OrdenesAdmin } from './pages/admin/ordenes/ordenes';
 import { Proveedores } from './pages/admin/proveedores/proveedores';
 
 export const routes: Routes = [
+  { path:'tienda',loadComponent:()=>import('./pages/tienda/tienda').then(m=>m.Tienda) },
+  { path:'tienda/cuenta',loadComponent:()=>import('./pages/tienda-cuenta/tienda-cuenta').then(m=>m.TiendaCuenta) },
+  { path:'preparacion',canActivate:[empleadoGuard],loadComponent:()=>import('./pages/preparacion/preparacion').then(m=>m.Preparacion) },
   { path: 'pagar/:token', loadComponent: () => import('./pages/pago-publico/pago-publico').then(m => m.PagoPublico) },
   { path: '', component: Login, canActivate: [guestGuard] },
   { path: 'home', component: Home, canActivate: [authGuard] },
   { path: 'cuenta', component: Cuenta, canActivate: [authGuard] },
-  { path: 'ventas', component: Ventas, canActivate: [authGuard] },
+  { path: 'ventas', component: Ventas, canActivate: [empleadoGuard] },
   // Modulo empleado
   { path: 'menu', component: Menu, canActivate: [empleadoGuard] },
   { path: 'ordenes', component: Ordenes, canActivate: [empleadoGuard] },

@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminService } from '../../../service/admin.service';
 import { ToastService } from '../../../shared/toast/toast.service';
+import { FechaLimaPipe } from '../../../shared/fecha-lima.pipe';
 
 @Component({
   selector: 'app-admin-ordenes',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule,FechaLimaPipe],
   templateUrl: './ordenes.html',
   styleUrl: './ordenes.css'
 })
