@@ -335,7 +335,7 @@ export class Ventas implements OnInit, OnDestroy {
     this.sesionPago=s; this.estadoCobro='enlace'; this.cobroAbierto=true;
     sessionStorage.setItem(this.almacenamientoCobro,JSON.stringify({pedido:this.solicitudPago,sesionId:s.sesionId}));
     this._items.set([]);
-    void import('qrcode').then(qr=>qr.toDataURL(s.urlPago,{width:260,margin:2})).then(url=>this.qrPago=url)
+    void import('qrcode').then(modulo=>(modulo.default ?? modulo).toDataURL(s.urlPago,{width:260,margin:2})).then(url=>this.qrPago=url)
       .catch(()=>this.mensajeEnlace='El QR no se pudo generar; utiliza el enlace.');
     this.seguimientoPago?.unsubscribe();
     if (s.estadoVenta==='PENDIENTE') this.seguimientoPago=timer(4000,5000).pipe(
