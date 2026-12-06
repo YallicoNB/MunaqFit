@@ -16,7 +16,10 @@ import com.munaqfit.backend.repository.CajaTurnoRepository;
 import com.munaqfit.backend.repository.UsuarioRepository;
 import com.munaqfit.backend.util.Ordenamiento;
 import com.munaqfit.backend.util.Sanitizacion;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -32,6 +35,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
 import java.util.HexFormat;
 import java.util.Optional;
 import java.util.Set;
@@ -44,6 +48,7 @@ public class CajaTurnoService {
 
     private final CajaTurnoRepository cajaTurnoRepository;
     private final UsuarioRepository usuarioRepository;
+    private final EntityManager entityManager;
 
     public record ResultadoApertura(CajaTurnoDTO turno, boolean creado) {}
 
@@ -63,10 +68,13 @@ public class CajaTurnoService {
             throw new BadRequestException("El efectivo inicial debe ser mayor o igual a 0.");
         }
 
-        Usuario empleadoRef = usuarioRepository.findByDni(dniEmpleado)
+        Usuario empleado = usuarioRepository.findByDni(dniEmpleado)
                 .orElseThrow(() -> new UnauthorizedException("Sesion no valida"));
-        Usuario empleado = usuarioRepository.bloquearPorId(empleadoRef.getId())
-                .orElseThrow(() -> new UnauthorizedException("Sesion no valida"));
+        if (entityManager != null) {
+            entityManager.lock(empleado, LockModeType.PESSIMISTIC_WRITE);
+        } else {
+            usuarioRepository.bloquearPorId(empleado.getId());
+        }
 
         String solicitudId = request.solicitudId().trim().toLowerCase();
         BigDecimal inicialNormalizado = request.efectivoInicial().setScale(2, RoundingMode.HALF_UP);
@@ -80,7 +88,7 @@ public class CajaTurnoService {
                 throw new DuplicateException("El solicitudId ya fue utilizado en otra apertura de caja.");
             }
             CajaTurnoDTO dto = existente.getEstado() == EstadoTurno.ABIERTO
-                    ? CajaTurnoDTO.desdeAbierto(existente, calcularVentasEfectivo(empleado.getId(), existente.getAbiertoEn(), ahoraLima()))
+                    ? CajaTurnoDTO.desdeAbierto(existente, calcularVentasEfectivo(empleado.getId(), existente.getAbiertoEn(), ahoraLima().plusSeconds(1)))
                     : CajaTurnoDTO.desdeCerrado(existente);
             return new ResultadoApertura(dto, false);
         }
@@ -99,8 +107,12 @@ public class CajaTurnoService {
         nuevo.setAbiertoEn(ahoraLima());
         nuevo.setEfectivoInicial(inicialNormalizado);
 
-        CajaTurno guardado = cajaTurnoRepository.saveAndFlush(nuevo);
-        return new ResultadoApertura(CajaTurnoDTO.desdeAbierto(guardado, BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP)), true);
+        try {
+            CajaTurno guardado = cajaTurnoRepository.saveAndFlush(nuevo);
+            return new ResultadoApertura(CajaTurnoDTO.desdeAbierto(guardado, BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP)), true);
+        } catch (DataIntegrityViolationException ex) {
+            throw new DuplicateException("Ya tienes un turno de caja abierto.");
+        }
     }
 
     @Transactional(readOnly = true)
@@ -111,7 +123,7 @@ public class CajaTurnoService {
         return cajaTurnoRepository
                 .findFirstByUsuarioIdAndEstadoOrderByAbiertoEnDesc(empleado.getId(), EstadoTurno.ABIERTO)
                 .map(turno -> {
-                    BigDecimal ventas = calcularVentasEfectivo(empleado.getId(), turno.getAbiertoEn(), ahoraLima());
+                    BigDecimal ventas = calcularVentasEfectivo(empleado.getId(), turno.getAbiertoEn(), ahoraLima().plusSeconds(1));
                     return CajaTurnoDTO.desdeAbierto(turno, ventas);
                 });
     }
@@ -133,7 +145,11 @@ public class CajaTurnoService {
         }
 
         // Serializa cierre frente a cobros en efectivo concurrentes del mismo empleado
-        usuarioRepository.bloquearPorId(empleado.getId());
+        if (entityManager != null) {
+            entityManager.lock(empleado, LockModeType.PESSIMISTIC_WRITE);
+        } else {
+            usuarioRepository.bloquearPorId(empleado.getId());
+        }
         turno = cajaTurnoRepository.findById(turnoId)
                 .orElseThrow(() -> new NotFoundException("Turno de caja no encontrado"));
 
@@ -170,7 +186,7 @@ public class CajaTurnoService {
             cerradoEn = turno.getAbiertoEn();
         }
 
-        BigDecimal ventasEfectivo = calcularVentasEfectivo(empleado.getId(), turno.getAbiertoEn(), cerradoEn);
+        BigDecimal ventasEfectivo = calcularVentasEfectivo(empleado.getId(), turno.getAbiertoEn(), cerradoEn.plusSeconds(1));
         BigDecimal efectivoEsperado = turno.getEfectivoInicial().add(ventasEfectivo).setScale(2, RoundingMode.HALF_UP);
         BigDecimal diferencia = contadoNormalizado.subtract(efectivoEsperado).setScale(2, RoundingMode.HALF_UP);
 
@@ -200,7 +216,7 @@ public class CajaTurnoService {
         LocalDateTime fechaHasta = parsearFechaFiltro(hasta, true);
 
         Page< CajaTurno > page = cajaTurnoRepository.buscarAdmin(fechaDesde, fechaHasta, usuarioId, pageable);
-        LocalDateTime ahora = ahoraLima();
+        LocalDateTime ahora = ahoraLima().plusSeconds(1);
 
         return PageResponse.desde(page, t -> {
             if (t.getEstado() == EstadoTurno.CERRADO) {
@@ -217,7 +233,7 @@ public class CajaTurnoService {
     }
 
     private LocalDateTime ahoraLima() {
-        return LocalDateTime.now(ZONA_LIMA);
+        return LocalDateTime.now(ZONA_LIMA).truncatedTo(ChronoUnit.SECONDS);
     }
 
     private LocalDateTime parsearFechaFiltro(String valor, boolean esFin) {
