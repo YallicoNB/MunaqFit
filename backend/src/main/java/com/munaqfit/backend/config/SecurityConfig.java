@@ -92,7 +92,15 @@ public class SecurityConfig {
                 // autenticada: eso es 401, no 403. Sin esto Spring responde
                 // 403 y el frontend no puede distinguir "tu sesion expiro"
                 // de "no tienes permiso".
-                .exceptionHandling(ex -> ex.authenticationEntryPoint(rest401))
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(rest401)
+                        .accessDeniedHandler((request, response, denied) -> {
+                            // sendError(403) redistribuye a /error y puede terminar
+                            // convertido en 401 bajo la cadena stateless de seguridad.
+                            response.setStatus(403);
+                            response.setContentType("application/json");
+                            response.setCharacterEncoding("UTF-8");
+                            response.getWriter().write("{\"status\":403,\"message\":\"Acceso denegado\"}");
+                        }))
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 

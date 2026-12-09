@@ -105,7 +105,11 @@ public class ProductoService {
 
         Producto productoActualizado = productoRepository.save(producto);
 
-        productoProveedorRepository.deleteAll(producto.getProductoProveedores());
+        producto.getProductoProveedores().clear();
+        // Hibernate ejecuta INSERT antes que DELETE al vaciar su cola. La misma
+        // clave producto/proveedor debe liberarse antes de reconstruir la relacion.
+        // El flush no confirma: un error posterior revierte toda la transaccion.
+        productoProveedorRepository.flush();
         
         // Guardado completo de las nuevas relaciones
         if (request.getProveedores() != null) {
@@ -119,7 +123,7 @@ public class ProductoService {
                 relacion.setPrecioUnitario(provReq.getPrecioUnitario());
                 relacion.setEsPrincipal(provReq.getEsPrincipal() != null ? provReq.getEsPrincipal() : false);
                 
-                productoProveedorRepository.save(relacion);
+                productoActualizado.getProductoProveedores().add(productoProveedorRepository.save(relacion));
             }
         }
 

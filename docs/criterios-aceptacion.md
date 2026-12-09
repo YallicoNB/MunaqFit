@@ -1,8 +1,8 @@
 # Criterios de aceptación
 
-Mapa rápido **REQ → implementación → prueba**. Sirve para la sustentación y
-para verificar que cada historia tiene un endpoint, una pantalla y un caso de
-prueba.
+Mapa de referencia **REQ → implementación → prueba**. La columna de prueba
+recoge referencias del proyecto; las comprobaciones ejecutadas en esta ampliación
+y su alcance se detallan después de la tabla y en `docs/pruebas.md`.
 
 | REQ | Historia | Backend | Frontend | Prueba |
 |:--|:--|:--|:--|:--|
@@ -38,12 +38,34 @@ prueba.
 | REQ-038 | SSE | `AlertaSseController` | `AlertaSseService` | conexión |
 | REQ-039 | Mercado Pago sandbox | `MercadoPagoController/CheckoutService/Gateway` | enlace y QR público, Yape y tarjeta | integración MySQL, SDK simulado y prueba manual contra sandbox |
 
-## Criterio de "terminado"
+## Criterios de aceptación comprobados para calidad (08/12/2026)
 
-- [x] Compila backend y frontend.
-- [x] Migraciones Flyway aplicadas.
-- [x] Endpoint documentado en Swagger.
-- [x] Pantalla con estados cargando/error/vacío.
-- [x] Validación en cliente y servidor.
-- [x] Prueba manual o automatizada asociada.
-- [x] Sin secretos en el repositorio.
+| Caso | Resultado exigido | Evidencia automatizada |
+|:--|:--|:--|
+| Acceso por rol | Visitante sin token: 401; empleado autenticado en admin: 403; su sesión sigue válida | `SeguridadHttpIntegrationTest.empleadoAutenticadoRecibe403SinPerderSuSesion` y colección Newman |
+| Cierre de sesión | Access y refresh dejan de autorizar después de logout | `SeguridadHttpIntegrationTest.logoutRevocaAccessYRefreshEnPeticionesHttpReales` |
+| Edición de insumos | Mantener proveedor permite editar, conserva una sola relación y persiste precio/principal | `AdministracionIntegrationTest.crudInsumoConservaUnidadCostosYProveedor` |
+| Reposición | Aumenta stock y deja movimiento consultable en Kardex y CSV | `AdministracionIntegrationTest.reposicionSeReflejaEnStockKardexYExportacion` |
+| Pago idempotente | Reintentar creación o reconciliar simultáneamente no duplica venta, pago ni descuento de stock | `CheckoutSandboxIntegrationTest` (MySQL real y proveedor simulado) |
+| Error recuperable en caja | Evita doble envío y conserva identificador ante respuesta perdida | `ventas-operacion.spec.ts` |
+| Preparación | Solo ofrece el estado siguiente; impide doble avance y se recupera del fallo de consulta | `preparacion.spec.ts` |
+| Formularios de inventario | Rechaza cantidades inválidas; conserva formulario ante error | `inventario.spec.ts` |
+| Umbral de líneas | Mínimo 80 % en JaCoCo y Karma; ramas se reportan aparte | `mvn clean verify`, `npm run test:coverage` |
+
+Estas evidencias validan los casos enumerados, sin dar por terminados los pendientes
+del reparto del grupo. Los pagos automatizados usan respuestas simuladas de la
+pasarela; la colección HTTP no sustituye una prueba de navegador ni una nueva prueba
+externa contra Mercado Pago. La ejecución local tampoco acredita un despliegue.
+
+## Criterio de "terminado" por tarea
+
+- [ ] Compila backend y frontend.
+- [ ] Migraciones Flyway aplicadas en el entorno validado.
+- [ ] Endpoint documentado en Swagger.
+- [ ] Pantalla con estados cargando/error/vacío, cuando corresponda.
+- [ ] Validación en cliente y servidor.
+- [ ] Prueba manual o automatizada asociada.
+- [ ] Sin secretos en los archivos que se entregan.
+
+Lista para completar por cada tarea, no una declaración global de que todo el
+sistema cumple ya todos los puntos.

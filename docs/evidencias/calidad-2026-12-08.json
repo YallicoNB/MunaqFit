@@ -1,0 +1,115 @@
+{
+  "backend": {
+    "reporte": "backend/target/site/jacoco/index.html",
+    "cobertura": {
+      "CLASS": {
+        "total": 121,
+        "cubiertas": 116,
+        "porcentaje": 95.87
+      },
+      "COMPLEXITY": {
+        "total": 956,
+        "cubiertas": 566,
+        "porcentaje": 59.21
+      },
+      "LINE": {
+        "total": 1876,
+        "cubiertas": 1633,
+        "porcentaje": 87.05
+      },
+      "BRANCH": {
+        "total": 828,
+        "cubiertas": 502,
+        "porcentaje": 60.63
+      },
+      "METHOD": {
+        "total": 542,
+        "cubiertas": 436,
+        "porcentaje": 80.44
+      },
+      "INSTRUCTION": {
+        "total": 10963,
+        "cubiertas": 9228,
+        "porcentaje": 84.17
+      }
+    },
+    "errores": 0,
+    "comando": "mvn -B -o clean verify",
+    "sha256Xml": "F8974C9E299A4685A3A195DDF54977CF5C9563539752551165A06C2B55207BC1",
+    "omitidas": 0,
+    "pruebas": 97,
+    "fallos": 0
+  },
+  "publicadoEnGitHub": false,
+  "coleccion": {
+    "fallosTotales": 0,
+    "solicitudes": 22,
+    "aserciones": 30,
+    "solicitudesFallidas": 0,
+    "asercionesFallidas": 0,
+    "alcance": "HTTP local; pago en efectivo ficticio; configuracion sandbox; no cobro externo ni E2E de navegador",
+    "comando": "npx.cmd --yes newman@6.2.1 run postman/MunaqFit.postman_collection.json --env-var baseUrl=http://127.0.0.1:8081"
+  },
+  "frontend": {
+    "alcance": "Archivos alcanzados por la suite; no equivale a todo src",
+    "navegador": "Edge 158 headless",
+    "pruebas": 100,
+    "sha256Resumen": "270DA76D8433E6271FC422B7255CBE268D7EF949DC0CCD27092E955F283F5CEB",
+    "reporte": "frontend/coverage/frontend/index.html",
+    "archivosInstrumentados": 35,
+    "fallos": 0,
+    "cobertura": {
+      "lines": {
+        "total": 1006,
+        "covered": 824,
+        "skipped": 0,
+        "pct": 81.9
+      },
+      "statements": {
+        "total": 1286,
+        "covered": 1012,
+        "skipped": 0,
+        "pct": 78.69
+      },
+      "functions": {
+        "total": 380,
+        "covered": 297,
+        "skipped": 0,
+        "pct": 78.15
+      },
+      "branches": {
+        "total": 463,
+        "covered": 316,
+        "skipped": 0,
+        "pct": 68.25
+      },
+      "branchesTrue": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "comando": "npm run test:coverage"
+  },
+  "zonaHoraria": "America/Lima",
+  "buildFrontend": "Correcto; persisten avisos de tamano y dependencias CommonJS",
+  "fecha": "2026-12-08",
+  "baseline": {
+    "backend": {
+      "lineasTotales": 1869,
+      "pruebas": 69,
+      "porcentajeLineas": 54.95,
+      "lineasCubiertas": 1027
+    },
+    "frontend": {
+      "lineasTotales": 838,
+      "pruebas": 52,
+      "porcentajeLineas": 63.24,
+      "lineasCubiertas": 530
+    }
+  },
+  "desplegado": false,
+  "umbralMinimoLineas": 80,
+  "entorno": "Local; MySQL aislado munaqfit_mp_sandbox_test; sin despliegue"
+}

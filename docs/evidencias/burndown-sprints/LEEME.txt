@@ -1,0 +1,18 @@
+BURNDOWN POR SPRINT — MUNAQFIT
+
+Se entregan cinco graficos en PNG (300 dpi) y SVG, uno por sprint. Eje Y: Story Points. Eje X: fecha.
+Son escenarios ilustrativos con cierre a cero; no acreditan cierres reales.
+
+SP asignados segun instruccion del usuario, incluyendo los hitos de cada sprint:
+Sprint 1: 3 elementos x 3 SP = 9 SP.
+Sprint 2: 4 elementos x 9 SP = 36 SP.
+Sprint 3: 3 elementos x 9 SP = 27 SP.
+Sprint 4: 6 elementos x 9 SP = 54 SP.
+Sprint 5: 5 elementos x 6 SP = 30 SP.
+Se excluyen los 2 elementos Post-MVP.
+
+En la consulta de ClickUp del 08/12/2026, la columna Fecha de cierre muestra el 07/12 para los 17 elementos completados. El Sprint 5 muestra 24 SP sin cierre. Estos registros reales se conservan aparte en datos-clickup.json; no se sustituyeron por las fechas simuladas.
+
+El calendario de referencia normaliza aparentes intercambios de dia y mes en HITO 1, Arquitectura, Modelado BD y HITO 4. El Sprint 5 termina el 10/12 por indicacion del usuario. No se modificaron tareas, fechas, puntos ni estados de ClickUp.
+
+Para Word: eliminar el grafico antiguo y usar Insertar > Imagenes > Este dispositivo. Insertar el PNG, sin vincularlo a archivos externos. Conservar la identificacion de escenario ilustrativo en el grafico y en el texto.
