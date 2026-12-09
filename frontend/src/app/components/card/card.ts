@@ -11,6 +11,7 @@ import { Bebida } from '../../models/producto';
 export class Card {
   @Input({ required: true }) bebida!: Bebida;
   @Input() accionable = true;
+  @Input() deshabilitado = false;
   @Output() seleccionar = new EventEmitter<Bebida>();
 
   /** Imagen de respaldo si una URL viene rota (por ejemplo, un archivo movido). */

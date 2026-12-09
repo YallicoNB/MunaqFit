@@ -1,8 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { BaseChartDirective } from 'ng2-charts';
-import { ChartConfiguration, ChartType } from 'chart.js';
+import { BaseChartDirective, provideCharts } from 'ng2-charts';
+import { ArcElement, BarController, BarElement, CategoryScale, Legend, LinearScale, PieController, Tooltip } from 'chart.js';
+import type { ChartConfiguration, ChartType } from 'chart.js';
+import { catchError, forkJoin, of } from 'rxjs';
+import { FechaLimaPipe } from '../../../shared/fecha-lima.pipe';
 
 import { ReporteService } from '../../../service/reporte.service';
 import { RankingBebida, ReporteVentas } from '../../../models/admin';
@@ -11,6 +14,9 @@ import { RankingBebida, ReporteVentas } from '../../../models/admin';
   selector: 'app-reportes',
   standalone: true,
   imports: [CommonModule, DecimalPipe, ReactiveFormsModule, BaseChartDirective],
+  providers: [provideCharts({ registerables: [
+    ArcElement, BarController, BarElement, CategoryScale, Legend, LinearScale, PieController, Tooltip,
+  ] })],
   templateUrl: './reportes.html',
   styleUrl: './reportes.css',
 })
@@ -71,13 +77,14 @@ export class Reportes implements OnInit {
     const inicio = new Date();
     inicio.setMonth(inicio.getMonth() - 1);
     this.formFiltros.setValue({
-      desde: inicio.toISOString().slice(0, 10),
-      hasta: fin.toISOString().slice(0, 10),
+      desde: new FechaLimaPipe().transform(inicio.toISOString(), 'yyyy-MM-dd'),
+      hasta: new FechaLimaPipe().transform(fin.toISOString(), 'yyyy-MM-dd'),
     });
     this.cargar();
   }
 
   cargar(): void {
+    if (this.filtrado && this.cargando) return;
     if (this.formFiltros.invalid) {
       this.formFiltros.markAllAsTouched();
       return;
@@ -90,28 +97,19 @@ export class Reportes implements OnInit {
     const inicio = `${this.desde}T00:00:00`;
     const fin = `${this.hasta}T23:59:59`;
 
-    this.reporteService.ventas(inicio, fin).subscribe({
-      next: (r) => {
-        this.reporte = r;
-        this.actualizarGraficoPagos();
-      },
-      error: () => (this.error = 'No se pudo cargar el reporte de ventas'),
+    forkJoin({
+      reporte: this.reporteService.ventas(inicio, fin).pipe(catchError(() => of(null))),
+      ranking: this.reporteService.ranking(inicio, fin).pipe(catchError(() => of(null))),
+      valor: this.reporteService.valorizacion().pipe(catchError(() => of(null))),
+    }).subscribe(({ reporte, ranking, valor }) => {
+      this.reporte = reporte;
+      this.ranking = ranking ?? [];
+      this.valorInventario = valor ?? 0;
+      this.actualizarGraficoPagos();
+      this.actualizarGraficoRanking();
+      this.error = [reporte, ranking, valor].includes(null) ? 'No se pudieron cargar todos los datos del reporte.' : '';
+      this.cargando = false;
     });
-
-    this.reporteService.ranking(inicio, fin).subscribe({
-      next: (r) => {
-        this.ranking = r;
-        this.actualizarGraficoRanking();
-      },
-      error: () => (this.error = 'No se pudo cargar el ranking'),
-    });
-
-    this.reporteService.valorizacion().subscribe({
-      next: (v) => (this.valorInventario = v),
-      error: () => (this.error = 'No se pudo cargar la valorización'),
-    });
-
-    setTimeout(() => (this.cargando = false), 500);
   }
 
   get clavesPago(): string[] {
@@ -133,13 +131,12 @@ export class Reportes implements OnInit {
   }
 
   private actualizarGraficoPagos(): void {
-    if (!this.reporte || !this.reporte.ingresosPorMetodoPago) return;
 
     this.pieChartData = {
       labels: this.clavesPago,
       datasets: [
         {
-          data: this.clavesPago.map((k) => this.reporte!.ingresosPorMetodoPago[k]),
+          data: this.clavesPago.map((k) => this.reporte?.ingresosPorMetodoPago[k] ?? 0),
           backgroundColor: ['#ff6384', '#36a2eb', '#cc65fe', '#ffce56', '#4bc0c0'],
         },
       ],
@@ -200,8 +197,8 @@ export class Reportes implements OnInit {
     }
 
     this.formFiltros.setValue({
-      desde: inicio.toISOString().slice(0, 10),
-      hasta: fin.toISOString().slice(0, 10),
+      desde: new FechaLimaPipe().transform(inicio.toISOString(), 'yyyy-MM-dd'),
+      hasta: new FechaLimaPipe().transform(fin.toISOString(), 'yyyy-MM-dd'),
     });
     this.cargar();
   }

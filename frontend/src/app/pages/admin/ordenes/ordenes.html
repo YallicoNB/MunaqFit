@@ -9,8 +9,8 @@
           <input type="date" class="form-control" name="fecha" [(ngModel)]="filtros.fecha">
         </div>
         <div class="col-md-3">
-          <label class="form-label">DNI / ID Empleado</label>
-          <input type="text" class="form-control" name="empleadoId" placeholder="Ej. 11111111" [(ngModel)]="filtros.empleadoId">
+          <label class="form-label">ID de empleado</label>
+          <input type="number" min="1" class="form-control" name="empleadoId" [(ngModel)]="filtros.empleadoId">
         </div>
         <div class="col-md-3">
           <label class="form-label">Estado</label>
@@ -29,6 +29,7 @@
     </div>
   </div>
 
+  <p *ngIf="error" class="alert alert-danger" role="alert">{{ error }}</p>
   <div class="card shadow-sm">
     <div class="card-body p-0 text-center py-5" *ngIf="cargando">
       <span class="spinner-border text-primary" role="status"></span>
@@ -64,6 +65,7 @@
               </span>
             </td>
             <td class="text-end">
+              <app-ticket-orden *ngIf="v.estado === 'PAGADO'" [ventaId]="v.id" />
               <div class="dropdown">
                 <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                   Cambiar estado
@@ -80,7 +82,7 @@
       </table>
     </div>
 
-    <div class="text-center py-5 text-muted" *ngIf="!cargando && ventas.length === 0">
+    <div class="text-center py-5 text-muted" *ngIf="!cargando && !error && ventas.length === 0">
       No se encontraron órdenes con los filtros actuales.
     </div>
 

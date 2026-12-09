@@ -1,12 +1,40 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { Observable, catchError, finalize, shareReplay, switchMap, tap, throwError } from 'rxjs';
+import { Observable, catchError, finalize, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
+import { endpointPendiente } from '../core/error-api';
 import { API_URL } from '../core/api';
 import { SesionSandbox } from './mercadopago.service';
 
 export interface BebidaPublica { id: number; nombre: string; descripcion: string; precio: number; imagenUrl: string; categoria: string; disponible: boolean; cantidadDisponible: number; }
 export interface ConfiguracionTienda { preparacionMinutos: number; igvTasa: number; zonaHoraria: string; sandbox: boolean; }
-export interface PedidoWeb { solicitudId: string; nombre: string; celular: string; email?: string; notas?: string; detalles: { bebidaId: number; cantidad: number }[]; }
+export interface DetallePedidoWeb { bebidaId: number; cantidad: number; }
+export interface PedidoWeb {
+  solicitudId: string;
+  nombre: string;
+  celular: string;
+  email?: string;
+  notas?: string;
+  detalles: DetallePedidoWeb[];
+  terminosVersion?: string;
+  aceptaTerminos?: boolean;
+}
+export interface TerminosTienda { version: string; contenido: string; vigenteDesde: string; }
+export interface EvaluacionPedido {
+  requiereCoordinacion: boolean;
+  mensaje: string | null;
+  contactoUrl: string | null;
+  cantidadTotal: number;
+}
+
+export function enlaceContacto(url: string | null): string | null {
+  if (!url) return null;
+  try {
+    const destino = new URL(url);
+    return ['http:', 'https:', 'tel:', 'mailto:'].includes(destino.protocol) ? destino.href : null;
+  } catch {
+    return null;
+  }
+}
 export interface PerfilCliente { id: number; nombre: string; celular: string; email: string; fechaNacimiento: string | null; }
 export interface SesionCliente { token: string; refreshToken: string; rol: 'CLIENTE'; cliente: PerfilCliente; }
 
@@ -21,6 +49,14 @@ export class TiendaService {
   }
   catalogo(): Observable<BebidaPublica[]> { return this.http.get<BebidaPublica[]>(`${API_URL}/public/tienda/catalogo`); }
   configuracion(): Observable<ConfiguracionTienda> { return this.http.get<ConfiguracionTienda>(`${API_URL}/public/tienda/configuracion`); }
+  terminos(): Observable<TerminosTienda | null> {
+    return this.http.get<TerminosTienda | null>(`${API_URL}/public/tienda/terminos`)
+      .pipe(catchError(error => endpointPendiente(error) ? of(null) : throwError(() => error)));
+  }
+  evaluar(detalles: DetallePedidoWeb[]): Observable<EvaluacionPedido | null> {
+    return this.http.post<EvaluacionPedido>(`${API_URL}/public/tienda/evaluacion`, { detalles })
+      .pipe(catchError(error => endpointPendiente(error) ? of(null) : throwError(() => error)));
+  }
   crear(pedido: PedidoWeb): Observable<SesionSandbox> {
     return this.sesion ? this.privado<SesionSandbox>('POST', '/cliente/pedidos', pedido)
       : this.http.post<SesionSandbox>(`${API_URL}/public/tienda/pedidos`, pedido);

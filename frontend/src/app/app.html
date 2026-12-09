@@ -1,8 +1,5 @@
-<div class="app-shell" [class.nav-cuenta-abierto]="cuentaAbierta">
-  <app-navbar
-    *ngIf="mostrarNavegacion"
-    (cuentaAbiertaChange)="cambiarEstadoCuenta($event)"
-  />
+<div class="app-shell">
+  <app-navbar *ngIf="mostrarNavegacion" />
   <main class="app-main">
     <router-outlet />
   </main>

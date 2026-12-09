@@ -1,32 +1,19 @@
-<nav class="navbar">
-  <a routerLink="/home" class="navbar-brand">MunaqFit</a>
-  <div class="navbar-links">
+<nav class="navbar" aria-label="Navegación del personal"
+  (document:keydown.escape)="cerrarConEscape(botonMenu)">
+  <a routerLink="/home" class="navbar-brand" (click)="menuAbierto = false">MunaqFit</a>
+  <button #botonMenu type="button" class="menu-toggle" aria-controls="navegacion-personal"
+    [attr.aria-expanded]="menuAbierto" (click)="alternarMenu()">Menú</button>
+  <div id="navegacion-personal" class="navbar-links" [class.desplegado]="menuAbierto">
     <a
       *ngFor="let enlace of enlaces"
       [routerLink]="enlace.ruta"
       routerLinkActive="activo"
       [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+      (click)="menuAbierto = false"
       class="navbar-item"
     >
       {{ enlace.texto }}
     </a>
   </div>
-  <div class="cuenta-menu">
-    <button
-      type="button"
-      class="cuenta-toggle"
-      (click)="alternarCuenta()"
-      [attr.aria-expanded]="cuentaAbierta"
-      aria-haspopup="true"
-      [attr.aria-label]="'Abrir menú de cuenta de ' + nombreUsuario"
-    >
-      <span>{{ nombreUsuario }}</span>
-      <span class="flecha" [class.abierta]="cuentaAbierta" aria-hidden="true">›</span>
-    </button>
-  </div>
 </nav>
-<app-navbar-cuenta
-  [abierto]="cuentaAbierta"
-  [esAdmin]="esAdmin"
-  (cerrar)="cerrarCuenta()"
-/>

@@ -29,6 +29,12 @@ export interface Venta {
   usuario: { id: number; nombreCompleto: string } | null;
 }
 
+export interface VentaResumen extends Omit<Venta, 'usuario'> {
+  empleadoId: number | null;
+  empleado: string | null;
+  dniEmpleado: string | null;
+}
+
 export interface DetalleVentaRespuesta extends DetalleVenta {
   id: number;
   subtotal: number;

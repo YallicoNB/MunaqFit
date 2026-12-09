@@ -11,7 +11,7 @@ export interface Producto {
   stockActual: number;
   stockMinimo: number;
   stockCritico: number;
-  unidadMedida: 'KG' | 'G' | 'L' | 'ML' | 'UNIDAD';
+  unidadMedida: UnidadMedida;
   costoUnitario: number;
   fechaCaducidad: string | null;
   ultimaReposicion: string | null;
@@ -40,4 +40,22 @@ export interface Bebida {
   grasas?: number;
   fibra?: number;
   azucares?: number;
+}
+export interface BebidaConStock extends Bebida {
+  cantidadDisponible: number | null;
+}
+
+export type UnidadMedida = 'KG' | 'G' | 'L' | 'ML' | 'UNIDAD';
+
+export interface ProductoRequest {
+  nombre: string;
+  categoriaId: number;
+  stockActual: number;
+  stockMinimo: number;
+  stockCritico: number;
+  costoUnitario: number;
+  unidadMedida: UnidadMedida;
+  fechaCaducidad: string | null;
+  ultimaReposicion: string | null;
+  proveedores: { proveedorId: number; precioUnitario: number; esPrincipal: boolean }[];
 }

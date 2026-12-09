@@ -1,60 +1,67 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, RouterLinkActive } from '@angular/router';
-import { NavbarCuenta } from '../navbar-cuenta/navbar-cuenta';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 import { Token } from '../../service/auth/token';
 
 @Component({
   selector: 'app-navbar',
-  imports: [CommonModule, RouterLink, RouterLinkActive, NavbarCuenta],
+  imports: [CommonModule, RouterLink, RouterLinkActive],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })
 export class Navbar {
-  @Output() cuentaAbiertaChange = new EventEmitter<boolean>();
-
   enlacesEmpleado = [
     { ruta:'/preparacion',texto:'Preparación' },
     { ruta: '/ventas', texto: 'Ventas' },
+    { ruta: '/caja', texto: 'Caja' },
     { ruta: '/menu', texto: 'Menú' },
     { ruta: '/ordenes', texto: 'Órdenes' },
-    { ruta: '/cuenta', texto: 'Cuenta' }
+    { ruta: '/cuenta', texto: 'Mi cuenta' },
   ];
 
   enlacesAdmin = [
     { ruta:'/preparacion',texto:'Preparación' },
     { ruta: '/dashboard', texto: 'Dashboard' },
     { ruta: '/admin/inventario', texto: 'Inventario' },
+    { ruta: '/admin/proveedores', texto: 'Proveedores' },
     { ruta: '/admin/usuarios', texto: 'Usuarios' },
     { ruta: '/admin/reportes', texto: 'Reportes' },
     { ruta: '/admin/kardex', texto: 'Kardex' },
+    { ruta: '/admin/caja', texto: 'Historial de caja' },
     { ruta: '/ventas', texto: 'Ventas' },
-    { ruta: '/admin/ordenes', texto: 'Órdenes' }
+    { ruta: '/caja', texto: 'Caja' },
+    { ruta: '/admin/ordenes', texto: 'Órdenes' },
+    { ruta: '/cuenta', texto: 'Mi cuenta' },
   ];
 
-  cuentaAbierta = false;
+  menuAbierto = false;
 
-  constructor(private token: Token) {}
-
-  get esAdmin(): boolean {
-    return localStorage.getItem('rolUsuario') === 'ADMIN';
+  constructor(private token: Token, router: Router) {
+    router.events.pipe(
+      filter(evento => evento instanceof NavigationEnd),
+      takeUntilDestroyed(inject(DestroyRef)),
+    ).subscribe(() => {
+      this.menuAbierto = false;
+    });
   }
 
-  get nombreUsuario(): string {
-    return this.token.getNombre() || 'Usuario';
+  get esAdmin(): boolean {
+    return this.token.getRol() === 'ADMIN';
   }
 
   get enlaces(): { ruta: string; texto: string }[] {
     return this.esAdmin ? this.enlacesAdmin : this.enlacesEmpleado;
   }
 
-  alternarCuenta(): void {
-    this.cuentaAbierta = !this.cuentaAbierta;
-    this.cuentaAbiertaChange.emit(this.cuentaAbierta);
+  alternarMenu(): void {
+    this.menuAbierto = !this.menuAbierto;
   }
 
-  cerrarCuenta(): void {
-    this.cuentaAbierta = false;
-    this.cuentaAbiertaChange.emit(false);
+  cerrarConEscape(botonMenu: HTMLButtonElement): void {
+    if (!this.menuAbierto) return;
+    this.menuAbierto = false;
+    botonMenu.focus();
   }
 }

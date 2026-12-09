@@ -2,6 +2,7 @@
   *ngIf="accionable; else soloLectura"
   type="button"
   class="producto-card interactiva"
+  [disabled]="deshabilitado"
   (click)="seleccionar.emit(bebida)"
 >
   <ng-container *ngTemplateOutlet="contenido"></ng-container>
@@ -43,7 +44,7 @@
     <span class="producto-descripcion">{{ bebida.descripcion }}</span>
     <span class="producto-pie">
       <span class="producto-categoria">{{ bebida.categoria }}</span>
-      <span *ngIf="accionable" class="producto-accion">Agregar al pedido</span>
+      <span *ngIf="accionable && !deshabilitado" class="producto-accion">Agregar al pedido</span>
     </span>
   </span>
 </ng-template>

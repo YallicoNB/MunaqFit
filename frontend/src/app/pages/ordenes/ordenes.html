@@ -1,10 +1,11 @@
 <div class="ordenes">
   <h1 class="titulo">Historial de ordenes</h1>
 
-  <p *ngIf="error" class="error">{{ error }}</p>
+  <p *ngIf="error" class="error" role="alert">{{ error }} <button class="btn" type="button" (click)="cargar()">Reintentar</button></p>
   <p *ngIf="cargando" class="cargando">Cargando ordenes...</p>
 
-  <table class="tabla" *ngIf="!cargando && ordenes.length">
+  <div class="table-responsive" *ngIf="!cargando && ordenes.length">
+  <table class="tabla">
     <thead>
       <tr>
         <th>Pedido</th>
@@ -22,13 +23,14 @@
           <td>{{ orden.numeroPedido }}</td>
           <td>{{ orden.fechaHora | fechaLima: 'dd/MM/yyyy HH:mm' }}</td>
           <td>{{ orden.usuario?.nombreCompleto }}</td>
-          <td>{{ orden.mesa ?? '-' }}</td>
+          <td>{{ orden.tipoVenta === 'RECOJO' ? 'Recojo' : (orden.tipoVenta === 'DELIVERY' ? 'Delivery histórico' : (orden.mesa ?? '—')) }}</td>
           <td>S/ {{ orden.total | number: '1.2-2' }}</td>
           <td><span class="estado" [class.pagado]="orden.estado === 'PAGADO'">{{ orden.estado }}</span></td>
           <td>
             <button class="btn" (click)="verDetalle(orden)">
               {{ ordenAbierta?.id === orden.id ? 'Ocultar' : 'Detalle' }}
             </button>
+            <app-ticket-orden *ngIf="orden.estado === 'PAGADO'" [ventaId]="orden.id" />
           </td>
         </tr>
         <tr *ngIf="ordenAbierta?.id === orden.id">
@@ -39,12 +41,15 @@
                 <span>S/ {{ item.subtotal | number: '1.2-2' }}</span>
               </li>
             </ul>
-            <p *ngIf="!detalle.length" class="vacio">Sin productos registrados.</p>
+            <p *ngIf="cargandoDetalle" role="status">Cargando detalle…</p>
+            <p *ngIf="errorDetalle" role="alert">{{ errorDetalle }}</p>
+            <p *ngIf="!detalle.length && !cargandoDetalle && !errorDetalle" class="vacio">Sin productos registrados.</p>
           </td>
         </tr>
       </ng-container>
     </tbody>
   </table>
+  </div>
 
-  <p *ngIf="!cargando && !ordenes.length" class="vacio">Todavia no hay ordenes registradas.</p>
+  <p *ngIf="!cargando && !error && !ordenes.length" class="vacio">Todavia no hay ordenes registradas.</p>
 </div>

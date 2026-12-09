@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of } from 'rxjs';
 import { API_URL } from '../core/api';
-import { Bebida } from '../models/producto';
+import { Bebida, BebidaConStock } from '../models/producto';
+import { TiendaService } from './tienda.service';
 import { PedidoSandbox } from './mercadopago.service';
 import {
   ClienteFidelidad,
@@ -22,7 +23,7 @@ export class VentaService {
   private urlMenu = `${API_URL}/empleado/menu`;
   private urlFidelidad = `${API_URL}/empleado/fidelidad`;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private tienda: TiendaService) {}
 
   // ---- Ventas ----
 
@@ -58,6 +59,18 @@ export class VentaService {
 
   menu(): Observable<Bebida[]> {
     return this.http.get<Bebida[]>(`${this.urlMenu}/bebidas`);
+  }
+
+  menuConStock(): Observable<BebidaConStock[]> {
+    return forkJoin({
+      menu: this.menu(),
+      catalogo: this.tienda.catalogo().pipe(catchError(() => of(null))),
+    }).pipe(map(({ menu, catalogo }) => {
+      const stock = new Map(catalogo?.map(b => [b.id, b.disponible ? b.cantidadDisponible : 0]));
+      return (menu ?? []).filter(b => b.activo).map(b => ({
+        ...b, cantidadDisponible: catalogo ? stock.get(b.id) ?? 0 : null,
+      }));
+    }));
   }
 
   // ---- Fidelidad ----

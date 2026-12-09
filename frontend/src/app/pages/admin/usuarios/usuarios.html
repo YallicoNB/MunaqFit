@@ -7,16 +7,18 @@
   <p *ngIf="error" class="error" role="alert">{{ error }}</p>
   <p *ngIf="mensaje" class="exito" role="status">{{ mensaje }}</p>
 
-  <div class="filtros" *ngIf="!cargando" style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+  <div class="filtros" *ngIf="!cargando">
     <input
       type="text"
       placeholder="Buscar por DNI o Nombre..."
+      aria-label="Buscar por DNI o nombre"
       [(ngModel)]="terminoBusqueda"
       (keyup.enter)="aplicarFiltros()"
       style="flex: 1; padding: 0.5rem;"
     />
     <select
       [(ngModel)]="estadoFiltro"
+      aria-label="Estado del usuario"
       (ngModelChange)="aplicarFiltros()"
       style="padding: 0.5rem;"
     >
@@ -29,7 +31,8 @@
 
   <app-spinner *ngIf="cargando" [centrado]="true" etiqueta="Cargando usuarios…"></app-spinner>
 
-  <table class="tabla" *ngIf="!cargando && usuarios.length">
+  <div class="table-responsive" *ngIf="!cargando && usuarios.length">
+  <table class="tabla">
     <thead>
       <tr>
         <th>DNI</th>
@@ -62,9 +65,10 @@
           <span class="estado" [class.inactivo]="u.estado === 'INACTIVO'">{{ u.estado }}</span>
         </td>
         <td class="fecha-login">
-          {{ u.ultimoLogin ? (u.ultimoLogin | date:'dd/MM/yyyy HH:mm') : 'Nunca' }}
+          {{ u.ultimoLogin ? (u.ultimoLogin | fechaLima) : 'Nunca' }}
         </td>
         <td>
+          <app-boton tamano="sm" tipo="secondary" (accion)="abrirFormulario(u)">Editar</app-boton>
           <app-boton
             *ngIf="u.estado === 'ACTIVO'"
             tamano="sm"
@@ -77,9 +81,10 @@
       </tr>
     </tbody>
   </table>
+  </div>
 
   <app-estado-vacio
-    *ngIf="!cargando && !usuarios.length"
+    *ngIf="!cargando && !error && !usuarios.length"
     titulo="Sin usuarios"
     mensaje="No hay usuarios que coincidan con la búsqueda."
   ></app-estado-vacio>
@@ -94,8 +99,10 @@
     </app-boton>
   </nav>
 
-  <app-modal [abierto]="mostrarFormulario" titulo="Nuevo empleado" (cerrar)="mostrarFormulario = false">
-    <form [formGroup]="formularioUsuario" (ngSubmit)="crear()">
+  <app-modal [abierto]="mostrarFormulario" [titulo]="usuarioEditado ? 'Editar usuario' : 'Nuevo empleado'"
+    (cerrar)="cerrarFormulario()">
+    <form [formGroup]="formularioUsuario" (ngSubmit)="guardar()">
+      <p *ngIf="errorFormulario" class="error" role="alert">{{ errorFormulario }}</p>
       <app-input
         label="DNI"
         tipo="text"
@@ -122,20 +129,22 @@
       ></app-input>
 
       <app-input
-        label="Contraseña"
+        [label]="usuarioEditado ? 'Nueva contraseña (opcional)' : 'Contraseña'"
         tipo="password"
         formControlName="password"
-        placeholder="Mínimo 8 caracteres"
-        [requerido]="true"
+        ayuda="Entre 8 y 72 caracteres"
+        autocomplete="new-password"
+        [requerido]="!usuarioEditado"
       ></app-input>
 
-      <p class="nota">El usuario se creará con el rol EMPLEADO.</p>
+      <p class="nota" *ngIf="usuarioEditado; else rolNuevo">Deja la contraseña en blanco para conservar la actual.</p>
+      <ng-template #rolNuevo><p class="nota">El usuario se creará con el rol EMPLEADO.</p></ng-template>
 
       <div acciones>
         <app-boton type="submit" [cargando]="guardando">
-          {{ guardando ? 'Guardando...' : 'Crear' }}
+          {{ guardando ? 'Guardando…' : (usuarioEditado ? 'Guardar cambios' : 'Crear') }}
         </app-boton>
-        <app-boton tipo="ghost" (accion)="mostrarFormulario = false">Cancelar</app-boton>
+        <app-boton tipo="ghost" [deshabilitado]="guardando" (accion)="cerrarFormulario()">Cancelar</app-boton>
       </div>
     </form>
   </app-modal>

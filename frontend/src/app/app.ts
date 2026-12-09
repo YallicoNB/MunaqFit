@@ -12,8 +12,6 @@ import { AlertaSseService } from './service/alerta-sse.service';
   styleUrl: './app.css',
 })
 export class App {
-  cuentaAbierta = false;
-
   constructor(
     private router: Router,
     // Alertas de stock en tiempo real (REQ-021): el servicio se suscribe
@@ -23,9 +21,5 @@ export class App {
 
   get mostrarNavegacion(): boolean {
     return this.router.url !== '' && this.router.url !== '/' && !this.router.url.startsWith('/pagar/') && !this.router.url.startsWith('/tienda');
-  }
-
-  cambiarEstadoCuenta(abierto: boolean): void {
-    this.cuentaAbierta = abierto;
   }
 }

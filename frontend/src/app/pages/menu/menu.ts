@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Card } from '../../components/card/card';
 import { VentaService } from '../../service/venta.service';
-import { Bebida, Receta } from '../../models/producto';
+import { Bebida, BebidaConStock, Receta } from '../../models/producto';
 
 interface OpcionPrecio {
   etiqueta: string;
@@ -18,7 +18,7 @@ interface OpcionPrecio {
   styleUrl: './menu.css',
 })
 export class Menu implements OnInit {
-  bebidas: Bebida[] = [];
+  bebidas: BebidaConStock[] = [];
   cargando = true;
   error = '';
   busqueda = '';
@@ -43,7 +43,7 @@ export class Menu implements OnInit {
       .sort((a, b) => a.localeCompare(b, 'es'));
   }
 
-  get bebidasFiltradas(): Bebida[] {
+  get bebidasFiltradas(): BebidaConStock[] {
     const nombreBuscado = this.busqueda.trim().toLocaleLowerCase('es');
     return this.bebidas.filter((bebida) => {
       const coincideNombre = bebida.nombre.toLocaleLowerCase('es').includes(nombreBuscado);
@@ -65,9 +65,10 @@ export class Menu implements OnInit {
 
   cargar(): void {
     this.cargando = true;
-    this.ventaService.menu().subscribe({
+    this.error = '';
+    this.ventaService.menuConStock().subscribe({
       next: (bebidas) => {
-        this.bebidas = (bebidas ?? []).filter((bebida) => bebida.activo);
+        this.bebidas = bebidas;
         this.cargando = false;
       },
       error: () => {
