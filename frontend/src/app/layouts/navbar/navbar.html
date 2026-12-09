@@ -1,5 +1,5 @@
 <nav class="navbar" aria-label="Navegación del personal"
-  (document:keydown.escape)="cerrarConEscape(botonMenu, botonCuenta)">
+  (document:keydown.escape)="cerrarConEscape(botonMenu)">
   <a routerLink="/home" class="navbar-brand" (click)="menuAbierto = false">MunaqFit</a>
   <button #botonMenu type="button" class="menu-toggle" aria-controls="navegacion-personal"
     [attr.aria-expanded]="menuAbierto" (click)="alternarMenu()">Menú</button>
@@ -16,22 +16,4 @@
       {{ enlace.texto }}
     </a>
   </div>
-  <div class="cuenta-menu">
-    <button #botonCuenta
-      type="button"
-      class="cuenta-toggle"
-      (click)="alternarCuenta()"
-      [attr.aria-expanded]="cuentaAbierta"
-      aria-controls="navegacion-cuenta"
-      [attr.aria-label]="'Menú de cuenta de ' + nombreUsuario"
-    >
-      <span>{{ nombreUsuario }}</span>
-      <span class="flecha" [class.abierta]="cuentaAbierta" aria-hidden="true">›</span>
-    </button>
-  </div>
 </nav>
-<app-navbar-cuenta
-  [abierto]="cuentaAbierta"
-  [esAdmin]="esAdmin"
-  (cerrar)="cerrarCuenta()"
-/>

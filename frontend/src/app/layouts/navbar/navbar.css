@@ -33,8 +33,7 @@
   justify-content: flex-end;
   flex: 1;
   flex-wrap: wrap;
-  gap: 24px;
-  padding-right: 16px;
+  gap: 6px clamp(10px, 1.1vw, 18px);
 }
 
 .navbar-item {
@@ -56,11 +55,6 @@
   border-bottom-color: var(--mq-pink);
 }
 
-.cuenta-menu {
-  position: relative;
-  flex-shrink: 0;
-}
-
 .menu-toggle {
   display: none;
   min-height: 44px;
@@ -75,40 +69,6 @@
 .navbar :is(a, button):focus-visible {
   outline: 3px solid var(--mq-purple-dark);
   outline-offset: 3px;
-}
-
-/* Botón de usuario basado en tus "badges" del mockup */
-.cuenta-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border: 1px solid var(--mq-pink);
-  border-radius: 12px;
-  background-color: var(--mq-pink-frame);
-  color: var(--mq-text-main);
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  min-height: 44px; /* RNF: Accesibilidad táctil */
-}
-
-.cuenta-toggle:hover {
-  background-color: var(--mq-pink-light);
-  box-shadow: 0 4px 10px rgba(255, 126, 182, 0.3);
-}
-
-.flecha {
-  display: inline-block;
-  font-size: 20px;
-  line-height: 1;
-  transition: transform 0.3s ease;
-}
-
-.flecha.abierta {
-  transform: rotate(90deg); /* O 180deg dependiendo de cómo apunte tu flecha por defecto */
 }
 
 /* =========================================
@@ -147,20 +107,5 @@
     font-size: 14px;
     padding: 4px;
     min-height: 44px;
-  }
-
-  .cuenta-menu {
-    max-width: 40%;
-  }
-
-  .cuenta-toggle {
-    max-width: 100%;
-    padding-inline: 10px;
-  }
-
-  .cuenta-toggle span:first-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 }
