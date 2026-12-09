@@ -44,4 +44,16 @@ describe('Navbar', () => {
     expect(textos).toContain('Órdenes');
     expect(textos).toContain('Cuenta');
   });
+  it('comunica el estado del menú y devuelve el foco al pulsar Escape', () => {
+    const boton = fixture.nativeElement.querySelector('.menu-toggle') as HTMLButtonElement;
+    expect(boton.getAttribute('aria-expanded')).toBe('false');
+    boton.click();
+    fixture.detectChanges();
+    expect(boton.getAttribute('aria-expanded')).toBe('true');
+    const foco = spyOn(boton, 'focus');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(boton.getAttribute('aria-expanded')).toBe('false');
+    expect(foco).toHaveBeenCalled();
+  });
 });

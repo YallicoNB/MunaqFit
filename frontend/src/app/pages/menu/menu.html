@@ -4,7 +4,7 @@
   <!-- ESTADO ESTÁNDAR: Error -->
   <div class="alert alert-danger d-flex align-items-center mb-4 shadow-sm" role="alert" *ngIf="error">
     <span class="fs-4 me-3" aria-hidden="true">⚠️</span>
-    <div>{{ error }}</div>
+    <div>{{ error }} <button type="button" class="btn btn-outline-danger" (click)="cargar()">Reintentar</button></div>
   </div>
 
   <!-- ESTADO ESTÁNDAR: Cargando -->
@@ -77,15 +77,21 @@
           <app-card
             [bebida]="bebida"
             [accionable]="false"
+            [style.filter]="bebida.cantidadDisponible === 0 ? 'grayscale(1)' : null"
           />
+
+          <p class="small mb-1" *ngIf="bebida.cantidadDisponible === 0">Agotado</p>
+          <p class="small mb-1" *ngIf="bebida.cantidadDisponible === null">Disponibilidad sin confirmar</p>
 
           <!-- REQ-018: Información nutricional -->
           <div class="info-nutricional" style="margin-top: 0.5rem; font-size: 0.85rem;">
-            <ng-container *ngIf="bebida.calorias != null; else sinNutricion">
-              <span>🔥 {{ bebida.calorias }} kcal</span>
+            <ng-container *ngIf="bebida.calorias != null || bebida.proteinas != null || bebida.carbohidratos != null || bebida.grasas != null || bebida.fibra != null || bebida.azucares != null; else sinNutricion">
+              <span *ngIf="bebida.calorias != null">{{ bebida.calorias }} kcal </span>
               <span *ngIf="bebida.proteinas != null"> | Prot: {{ bebida.proteinas }}g</span>
               <span *ngIf="bebida.carbohidratos != null"> | Carb: {{ bebida.carbohidratos }}g</span>
-              <span *ngIf="bebida.grasas != null"> | Grasas: {{ bebida.grasas }}g</span>
+              <span *ngIf="bebida.grasas != null"> · Grasas {{ bebida.grasas }} g</span>
+              <span *ngIf="bebida.fibra != null"> · Fibra {{ bebida.fibra }} g</span>
+              <span *ngIf="bebida.azucares != null"> · Azúcares {{ bebida.azucares }} g</span>
             </ng-container>
             <ng-template #sinNutricion>
               <span class="text-muted" style="font-style: italic;">Información nutricional no disponible</span>
@@ -112,7 +118,7 @@
   </div>
 
   <!-- ESTADO ESTÁNDAR: Sin Datos (Total) -->
-  <div class="text-center py-5 bg-light rounded border mb-4 mt-4" *ngIf="!cargando && !bebidas.length">
+  <div class="text-center py-5 bg-light rounded border mb-4 mt-4" *ngIf="!cargando && !error && !bebidas.length">
     <span class="display-6 text-secondary mb-3 d-block" aria-hidden="true">📭</span>
     <p class="text-muted mb-0">No hay bebidas registradas por el momento.</p>
   </div>

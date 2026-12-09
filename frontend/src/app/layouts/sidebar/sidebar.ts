@@ -21,7 +21,8 @@ export class Sidebar {
   enlacesEmpleado: EnlaceMenu[] = [
     { ruta: '/home', texto: 'Inicio', icono: '🏠' },
     { ruta: '/menu', texto: 'Menu', icono: '🥤' },
-    { ruta: '/ordenes', texto: 'Ordenes', icono: '📋' },
+    { ruta: '/ordenes', texto: 'Órdenes', icono: '📋' },
+    { ruta: '/caja', texto: 'Caja', icono: '💵' },
     { ruta: '/cuenta', texto: 'Mi cuenta', icono: '👤' },
   ];
 
@@ -31,6 +32,7 @@ export class Sidebar {
     { ruta: '/admin/usuarios', texto: 'Usuarios', icono: '🧑‍💼' },
     { ruta: '/admin/reportes', texto: 'Reportes', icono: '📈' },
     { ruta: '/admin/kardex', texto: 'Kardex', icono: '🗄️' },
+    { ruta: '/admin/caja', texto: 'Historial de caja', icono: '💵' },
   ];
 
   get enlaces(): EnlaceMenu[] {

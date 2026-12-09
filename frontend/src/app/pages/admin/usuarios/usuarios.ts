@@ -1,6 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { AdminService } from '../../../service/admin.service';
 import { Rol, Usuario, PageResponse } from '../../../models/admin';
 import { Token } from '../../../service/auth/token';
@@ -9,10 +9,12 @@ import { Modal } from '../../../shared/modal/modal';
 import { CampoInput } from '../../../shared/input/input';
 import { Spinner } from '../../../shared/spinner/spinner';
 import { EstadoVacio } from '../../../shared/estado-vacio/estado-vacio';
+import { FechaLimaPipe } from '../../../shared/fecha-lima.pipe';
+import { mensajeApi } from '../../../core/error-api';
 
 @Component({
   selector: 'app-usuarios',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, Boton, Modal, CampoInput, Spinner, EstadoVacio],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, Boton, Modal, CampoInput, Spinner, EstadoVacio, FechaLimaPipe],
   templateUrl: './usuarios.html',
   styleUrl: './usuarios.css',
 })
@@ -31,20 +33,19 @@ export class Usuarios implements OnInit {
   //El backend siempre crea al usuario con rol EMPLEADO.
   mostrarFormulario = false;
   guardando = false;
-  formularioUsuario: FormGroup;
+  usuarioEditado: Usuario | null = null;
+  errorFormulario = '';
+  readonly formularioUsuario = inject(FormBuilder).nonNullable.group({
+    dni: ['', [Validators.required, Validators.pattern(/^\d{8}$/)]],
+    nombreCompleto: ['', [Validators.required, Validators.pattern(/^\s*\S(?:.*\S)?\s*$/), Validators.minLength(3), Validators.maxLength(100)]],
+    email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
+    password: ['', [Validators.minLength(8), Validators.maxLength(72)]],
+  });
 
   constructor(
-    private fb: FormBuilder,
     private adminService: AdminService,
     private token: Token
-  ) {
-    this.formularioUsuario = this.fb.group({
-      dni: ['', [Validators.required, Validators.pattern(/^\d{8}$/)]],
-      nombreCompleto: ['', [Validators.required, Validators.minLength(3)]],
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(8)]],
-    });
-  }
+  ) {}
 
   get usuarios(): Usuario[] {
     return this.pagina?.contenido ?? [];
@@ -60,6 +61,7 @@ export class Usuarios implements OnInit {
 
   cargar(): void {
     this.cargando = true;
+    this.error = '';
     this.adminService
       .listarUsuarios(this.paginaActual, this.tamano, this.terminoBusqueda, this.estadoFiltro)
       .subscribe({
@@ -85,31 +87,49 @@ export class Usuarios implements OnInit {
     this.cargar();
   }
 
-  abrirFormulario(): void {
-    this.formularioUsuario.reset({ dni: '', nombreCompleto: '', email: '', password: '' });
+  abrirFormulario(usuario: Usuario | null = null): void {
+    this.usuarioEditado = usuario;
+    const password = this.formularioUsuario.controls.password;
+    if (usuario) password.removeValidators(Validators.required);
+    else password.addValidators(Validators.required);
+    this.formularioUsuario.reset({
+      dni: usuario?.dni ?? '', nombreCompleto: usuario?.nombreCompleto ?? '',
+      email: usuario?.email ?? '', password: '',
+    });
     this.mostrarFormulario = true;
-    this.error = '';
+    this.errorFormulario = '';
     this.mensaje = '';
   }
 
-  crear(): void {
+  cerrarFormulario(): void {
+    if (!this.guardando) this.mostrarFormulario = false;
+  }
+
+  guardar(): void {
+    if (this.guardando) return;
+    const nombre = this.formularioUsuario.controls.nombreCompleto;
+    nombre.setValue(nombre.value.trim());
     if (this.formularioUsuario.invalid) {
       this.formularioUsuario.markAllAsTouched();
       return;
     }
 
     this.guardando = true;
-    this.error = '';
-
-    this.adminService.crearUsuario(this.formularioUsuario.value).subscribe({
+    this.errorFormulario = '';
+    const editado = this.usuarioEditado;
+    const { password, ...datos } = this.formularioUsuario.getRawValue();
+    const guardar = editado
+      ? this.adminService.actualizarUsuario(editado.id, password ? { ...datos, password } : datos)
+      : this.adminService.crearUsuario({ ...datos, password });
+    guardar.subscribe({
       next: (u) => {
-        this.mensaje = `Usuario ${u.nombreCompleto} creado correctamente`;
+        this.mensaje = `Usuario ${u.nombreCompleto} ${editado ? 'actualizado' : 'creado'}`;
         this.guardando = false;
         this.mostrarFormulario = false;
         this.cargar();
       },
       error: (e) => {
-        this.error = e?.error?.message ?? e?.error ?? 'No se pudo crear el usuario';
+        this.errorFormulario = mensajeApi(e, 'No se pudo guardar el usuario.');
         this.guardando = false;
       },
     });
@@ -118,12 +138,12 @@ export class Usuarios implements OnInit {
   desactivar(usuario: Usuario): void {
     if (!confirm(`Inactivar a ${usuario.nombreCompleto}?`)) return;
 
-    this.adminService.eliminarUsuario(usuario.id!).subscribe({
+    this.adminService.eliminarUsuario(usuario.id).subscribe({
       next: () => {
         this.mensaje = `Usuario ${usuario.nombreCompleto} inactivado`;
         this.cargar();
       },
-      error: (e) => (this.error = e?.error ?? 'No se pudo inactivar el usuario'),
+      error: (e) => (this.error = mensajeApi(e, 'No se pudo inactivar el usuario')),
     });
   }
 
@@ -137,13 +157,13 @@ export class Usuarios implements OnInit {
     this.error = '';
     this.mensaje = '';
 
-    this.adminService.cambiarRol(usuario.id!, nuevoRol).subscribe({
+    this.adminService.cambiarRol(usuario.id, nuevoRol).subscribe({
       next: (u) => {
         usuario.rol = u.rol;
         this.mensaje = `Rol de ${u.nombreCompleto} actualizado a ${u.rol}`;
       },
       error: (e) => {
-        this.error = e?.error ?? 'No se pudo cambiar el rol';
+        this.error = mensajeApi(e, 'No se pudo cambiar el rol');
       },
     });
   }

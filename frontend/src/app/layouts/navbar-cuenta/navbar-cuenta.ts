@@ -26,7 +26,7 @@ export class NavbarCuenta {
   ];
 
   private readonly enlacesAdmin: EnlaceCuenta[] = [
-    { ruta: '/admin/dashboard', texto: 'Dashboard' },
+    { ruta: '/dashboard', texto: 'Dashboard' },
     { ruta: '/admin/inventario', texto: 'Inventario' },
     { ruta: '/admin/proveedores', texto: 'Proveedores' },
     { ruta: '/admin/usuarios', texto: 'Usuarios' },

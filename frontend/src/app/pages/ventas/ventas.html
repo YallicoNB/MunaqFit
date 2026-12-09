@@ -71,13 +71,19 @@
         </button>
       </section>
 
+      <div *ngIf="stockSinConfirmar" class="alert alert-warning" role="alert">
+        No se pudo confirmar la disponibilidad.
+        <button type="button" class="btn btn-outline-secondary" (click)="cargarMenu()">Reintentar</button>
+      </div>
       <div class="row g-3" *ngIf="bebidas.length; else sinMenu">
-        <app-card
-          *ngFor="let bebida of bebidasFiltradas"
-          class="col-sm-6 col-md-4"
-          [bebida]="bebida"
-          (seleccionar)="agregar($event)"
-        />
+        <div *ngFor="let bebida of bebidasFiltradas" class="col-sm-6 col-md-4">
+          <app-card [bebida]="bebida" [deshabilitado]="!puedeAgregar(bebida.id) || evaluandoPedido"
+            [style.filter]="bebida.cantidadDisponible === 0 ? 'grayscale(1)' : null"
+            (seleccionar)="agregar($event)" />
+          <p *ngIf="bebida.cantidadDisponible === 0" class="fw-bold mb-0">Agotado</p>
+          <p *ngIf="bebida.cantidadDisponible !== null && bebida.cantidadDisponible > 0 && !puedeAgregar(bebida.id)"
+            class="small mb-0">Cantidad máxima alcanzada</p>
+        </div>
 
         <!-- ESTADO ESTÁNDAR: Sin Datos (Filtro) -->
         <div class="col-12" *ngIf="!bebidasFiltradas.length">
@@ -142,7 +148,7 @@
               <div>
                 <span class="badge text-bg-success me-1">DNI {{ clienteInfo.dni }}</span>
                 <span class="small fw-semibold text-secondary">
-                  Visitas: {{ clienteInfo.visitas }}/10
+                  Visitas registradas: {{ clienteInfo.visitas }}
                 </span>
               </div>
               <button type="button" class="btn btn-sm btn-link text-danger p-0" (click)="limpiarCliente()">
@@ -150,9 +156,7 @@
               </button>
             </div>
 
-            <div *ngIf="clienteInfo && (clienteInfo.visitas + 1) % 10 === 0" class="alert alert-warning py-1 px-2 mt-2 mb-0 small">
-              🎉 <strong>¡10.ª visita!</strong> ¡Premio: bebida gratis disponible!
-            </div>
+            <p *ngIf="mensajeCliente" role="status" class="small mb-0">{{ mensajeCliente }}</p>
           </div>
 
           <p *ngIf="tipoVenta === 'RECOJO' && preparacionMinutos !== null" class="small text-muted" role="status">
@@ -202,10 +206,11 @@
               <span>Subtotal</span><span>S/ {{ subtotal() | number: '1.2-2' }}</span>
             </div>
             <div class="d-flex justify-content-between text-muted">
-              <span>IGV (18 %)</span><span>S/ {{ igv() | number: '1.2-2' }}</span>
+              <span>IGV <ng-container *ngIf="tasaIgv() !== null">({{ tasaIgv() | percent:'1.0-2' }})</ng-container></span>
+              <span>{{ tasaIgv() === null ? '—' : ('S/ ' + (igv() | number: '1.2-2')) }}</span>
             </div>
             <div class="d-flex justify-content-between fw-bold fs-5 mt-1">
-              <span>Total</span><span>S/ {{ total() | number: '1.2-2' }}</span>
+              <span>Total</span><span>{{ tasaIgv() === null ? '—' : ('S/ ' + (total() | number: '1.2-2')) }}</span>
             </div>
           </div>
 
@@ -234,6 +239,7 @@
                     <button
                       type="button"
                       class="btn btn-outline-secondary"
+                      [disabled]="!puedeAgregar(item.bebida.id) || evaluandoPedido"
                       (click)="aumentar(item.bebida.id)"
                       aria-label="Sumar"
                     >
@@ -268,13 +274,20 @@
             placeholder="Opcional..."
           ></textarea>
 
+          <p *ngIf="errorConfiguracion" class="alert alert-danger" role="alert">{{ errorConfiguracion }}
+            <button class="btn btn-outline-secondary" type="button" (click)="cargarConfiguracion()">Reintentar</button>
+          </p>
+          <p *ngIf="coordinacion as aviso" class="alert alert-warning" role="status">
+            {{ aviso.mensaje || 'Para pedidos grandes, comunícate con nosotros' }}
+            <a *ngIf="contactoCoordinacion as contacto" [href]="contacto">Coordinar pedido</a>
+          </p>
           <button
             type="button"
             class="btn btn-success w-100 mt-3"
             (click)="abrirCobro()"
-            [disabled]="!carrito().length"
+            [disabled]="!carrito().length || tasaIgv() === null || evaluandoPedido"
           >
-            Cobrar S/ {{ total() | number: '1.2-2' }}
+            {{ evaluandoPedido ? 'Verificando pedido…' : 'Cobrar' }} <ng-container *ngIf="!evaluandoPedido && tasaIgv() !== null">S/ {{ total() | number: '1.2-2' }}</ng-container>
           </button>
         </div>
       </div>

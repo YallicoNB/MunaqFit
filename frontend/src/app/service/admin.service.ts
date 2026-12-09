@@ -2,7 +2,11 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_URL } from '../core/api';
-import { ProductoInventario, ReabastecerRequest, Usuario, Proveedor, CrearUsuarioRequest, Rol, PageResponse } from '../models/admin';
+import {
+  ActualizarUsuarioRequest, CrearUsuarioRequest, FiltrosVentas, PageResponse,
+  ProductoInventario, Proveedor, ReabastecerRequest, Rol, Usuario,
+} from '../models/admin';
+import { Venta, VentaResumen } from '../models/venta';
 
 
 @Injectable({
@@ -43,7 +47,7 @@ export class AdminService {
   }
 
   reabastecer(datos: ReabastecerRequest): Observable<string> {
-    return this.http.post<string>(`${this.urlInventario}/reabastecer`, datos);
+    return this.http.post(`${this.urlInventario}/reabastecer`, datos, { responseType: 'text' });
   }
 
   // ---- Usuarios ----
@@ -67,9 +71,13 @@ export class AdminService {
     return this.http.post<Usuario>(this.urlUsuarios, usuario);
   }
 
+  actualizarUsuario(id: number, usuario: ActualizarUsuarioRequest): Observable<Usuario> {
+    return this.http.put<Usuario>(`${this.urlUsuarios}/${id}`, usuario);
+  }
+
   /** Inactiva al empleado (soft delete). */
   eliminarUsuario(id: number): Observable<string> {
-    return this.http.delete<string>(`${this.urlUsuarios}/${id}`);
+    return this.http.delete(`${this.urlUsuarios}/${id}`, { responseType: 'text' });
   }
 
   /** Cambia el rol de un usuario (solo ADMIN). */
@@ -97,7 +105,7 @@ export class AdminService {
 
   // ---- Ventas ----
 
-  listarVentas(filtros?: any): Observable<PageResponse<any>> {
+  listarVentas(filtros?: FiltrosVentas): Observable<PageResponse<VentaResumen>> {
     let params = new HttpParams()
       .set('pagina', filtros?.pagina ?? 0)
       .set('tamano', filtros?.tamano ?? 20);
@@ -106,12 +114,13 @@ export class AdminService {
     if (filtros?.empleadoId) params = params.set('empleadoId', filtros.empleadoId);
     if (filtros?.estado) params = params.set('estado', filtros.estado);
 
-    return this.http.get<PageResponse<any>>(this.urlVentas, { params });
+    return this.http.get<PageResponse<VentaResumen>>(this.urlVentas, { params });
   }
 
-  cambiarEstadoVenta(id: number, estado: string): Observable<unknown> {
-    return this.http.put<unknown>(`${this.urlVentas}/${id}/estado`, null, {
+  cambiarEstadoVenta(id: number, estado: Venta['estado']): Observable<string> {
+    return this.http.put(`${this.urlVentas}/${id}/estado`, null, {
       params: new HttpParams().set('nuevoEstado', estado),
+      responseType: 'text',
     });
   }
 }

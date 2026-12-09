@@ -1,3 +1,6 @@
+import type { UnidadMedida } from './producto';
+import type { Venta } from './venta';
+
 export interface PageResponse<T> {
   contenido: T[];
   pagina: number;
@@ -9,11 +12,10 @@ export interface PageResponse<T> {
 export type Rol = 'ADMIN' | 'EMPLEADO';
 
 export interface Usuario {
-  id?: number;
+  id: number;
   dni: string;
   nombreCompleto: string;
   email: string;
-  password?: string;
   rol: Rol;
   estado: 'ACTIVO' | 'INACTIVO';
   ultimoLogin: string | null;
@@ -26,6 +28,18 @@ export interface CrearUsuarioRequest {
   nombreCompleto: string;
   email: string;
   password: string;
+}
+
+export interface ActualizarUsuarioRequest extends Omit<CrearUsuarioRequest, 'password'> {
+  password?: string;
+}
+
+export interface FiltrosVentas {
+  pagina?: number;
+  tamano?: number;
+  fecha?: string;
+  empleadoId?: number | null;
+  estado?: Venta['estado'] | '';
 }
 
 /** Cuerpo que espera PUT /api/admin/usuarios/{id}/rol */
@@ -41,7 +55,7 @@ export interface ProductoInventario {
   stockActual: number;
   stockMinimo: number;
   stockCritico: number;
-  unidadMedida: string;
+  unidadMedida: UnidadMedida;
   costoUnitario: number;
   fechaCaducidad: string | null;
   ultimaReposicion?: string | null;

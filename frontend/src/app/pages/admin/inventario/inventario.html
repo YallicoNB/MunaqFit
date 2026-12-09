@@ -1,5 +1,8 @@
 <div class="inventario">
-  <h1 class="titulo">Inventario</h1>
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+    <h1 class="titulo">Inventario</h1>
+    <app-boton (accion)="abrirEditor()">Nuevo insumo</app-boton>
+  </div>
 
   <aside class="guia-unidades" aria-label="Guía de unidades de inventario">
     <strong>Unidades:</strong>
@@ -44,8 +47,8 @@
     [tituloVacio]="'Sin insumos'"
     [mensajeVacio]="'No hay insumos en el inventario con los filtros actuales.'"
     [mostrarAcciones]="true"
-    [textoAccion]="'Reabastecer'"
-    (accion)="abrirFormulario($event)"
+    [textoAccion]="'Gestionar'"
+    (accion)="abrirEditor($event)"
     ariaLabel="Inventario de insumos"
   >
   </app-tabla>
@@ -60,8 +63,14 @@
     </app-boton>
   </nav>
 
+  @if (mostrarEditor) {
+    <app-insumo-editor [fila]="insumoEditado" (cancelar)="mostrarEditor = false"
+      (guardado)="insumoGuardado($event)" (reposicion)="abrirFormulario($event)" />
+  }
+
   <app-modal [abierto]="mostrarFormulario" titulo="Reabastecer insumo" (cerrar)="mostrarFormulario = false">
     <form [formGroup]="formReabastecer" (ngSubmit)="reabastecer()">
+      <p *ngIf="errorReposicion" class="error" role="alert">{{ errorReposicion }}</p>
       <app-input
         label="Cantidad"
         tipo="number"

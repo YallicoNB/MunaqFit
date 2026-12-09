@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { ReporteService } from '../../service/reporte.service';
+import { catchError, forkJoin, of } from 'rxjs';
 import { DashboardMetrics, RankingBebida, ReporteVentas } from '../../models/admin';
 
 @Component({
@@ -27,27 +28,19 @@ export class Dashboard implements OnInit {
     this.cargando = true;
     this.error = '';
 
-    this.reporteService.metricas().subscribe({
-      next: (m) => (this.metricas = m),
-      error: () => (this.error = 'No se pudieron cargar las metricas'),
+    forkJoin({
+      metricas: this.reporteService.metricas().pipe(catchError(() => of(null))),
+      reporte: this.reporteService.ventasUltimoMes().pipe(catchError(() => of(null))),
+      ranking: this.reporteService.rankingUltimoMes().pipe(catchError(() => of(null))),
+      valor: this.reporteService.valorizacion().pipe(catchError(() => of(null))),
+    }).subscribe(({ metricas, reporte, ranking, valor }) => {
+      this.metricas = metricas;
+      this.reporte = reporte;
+      this.ranking = ranking ?? [];
+      this.valorInventario = valor ?? 0;
+      this.error = [metricas, reporte, ranking, valor].includes(null) ? 'No se pudieron cargar todos los datos del dashboard.' : '';
+      this.cargando = false;
     });
-
-    this.reporteService.ventasUltimoMes().subscribe({
-      next: (r) => (this.reporte = r),
-      error: () => (this.error = 'No se pudo cargar el reporte de ventas'),
-    });
-
-    this.reporteService.rankingUltimoMes().subscribe({
-      next: (r) => (this.ranking = r),
-      error: () => (this.error = 'No se pudo cargar el ranking'),
-    });
-
-    this.reporteService.valorizacion().subscribe({
-      next: (v) => (this.valorInventario = v),
-      error: () => (this.error = 'No se pudo cargar la valorizacion'),
-    });
-
-    setTimeout(() => (this.cargando = false), 600);
   }
 
   get clavesPago(): string[] {

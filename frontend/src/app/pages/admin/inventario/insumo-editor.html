@@ -1,0 +1,103 @@
+<app-modal [abierto]="true" [titulo]="fila() ? 'Editar insumo' : 'Nuevo insumo'"
+  (cerrar)="!guardando && cancelar.emit()">
+  @if (cargando) {
+    <p role="status">Cargando categorías y proveedores…</p>
+  }
+  @if (error) {
+    <p class="alert alert-danger" role="alert">{{ error }}</p>
+  }
+  @if (!listo && !cargando) {
+    <button class="btn btn-outline-primary" type="button" (click)="cargar()">Reintentar</button>
+  }
+  @if (listo) {
+    <form #insumo="ngForm" (ngSubmit)="guardar(insumo)">
+      <fieldset [disabled]="guardando" class="d-grid gap-3">
+        <label>
+          Nombre
+          <input class="form-control" name="nombre" [(ngModel)]="nombre" required maxlength="100" #nombreCampo="ngModel">
+          @if (nombreCampo.touched && nombreCampo.invalid) { <small>Ingresa un nombre de hasta 100 caracteres.</small> }
+        </label>
+        <label>
+          Categoría
+          @if (categorias.length) {
+            <select class="form-select" name="categoria" [(ngModel)]="categoriaId" required>
+              <option [ngValue]="null">Selecciona una categoría</option>
+              @for (categoria of categorias; track categoria.id) {
+                <option [ngValue]="categoria.id">{{ categoria.nombre }}</option>
+              }
+            </select>
+          } @else {
+            <input class="form-control" type="number" name="categoria" [(ngModel)]="categoriaId" min="1" step="1" required>
+            <small>Ingresa el ID de una categoría existente.</small>
+          }
+        </label>
+        <label>
+          Unidad
+          <select class="form-select" name="unidad" [(ngModel)]="unidadMedida" [disabled]="!!producto || guardando">
+            @for (unidad of unidades; track unidad) {
+              <option [ngValue]="unidad">{{ unidad }}</option>
+            }
+          </select>
+        </label>
+        <div class="row g-2">
+          <label class="col-sm-4">
+            Stock mínimo
+            <input class="form-control" type="number" name="minimo" [(ngModel)]="stockMinimo" min="0" step="0.001" required #minimo="ngModel">
+            @if (minimo.touched && minimo.invalid) { <small>Ingresa un número mayor o igual a cero.</small> }
+          </label>
+          <label class="col-sm-4">
+            Stock crítico
+            <input class="form-control" type="number" name="critico" [(ngModel)]="stockCritico" min="0" step="0.001" required #critico="ngModel">
+            @if (critico.touched && critico.invalid) { <small>Ingresa un número mayor o igual a cero.</small> }
+          </label>
+          <label class="col-sm-4">
+            Costo unitario (S/)
+            <input class="form-control" type="number" name="costo" [(ngModel)]="costoUnitario" min="0" step="0.01" required #costo="ngModel">
+            @if (costo.touched && costo.invalid) { <small>Ingresa un costo mayor o igual a cero.</small> }
+          </label>
+        </div>
+        <fieldset>
+          <legend class="h6">Proveedores asignados</legend>
+          @if (!asignaciones.length) {
+            <p>Asigna al menos un proveedor activo.</p>
+          }
+          @for (asignacion of asignaciones; track asignacion; let indice = $index) {
+            <div class="row g-2 align-items-end mb-3">
+              <label class="col-sm-6">
+                Proveedor
+                <select class="form-select" [name]="'proveedor-' + indice" [(ngModel)]="asignacion.proveedorId" required>
+                  @for (proveedor of opcionesProveedor(indice); track proveedor.id) {
+                    <option [ngValue]="proveedor.id">{{ proveedor.nombre }}</option>
+                  }
+                </select>
+              </label>
+              <label class="col-sm-6">
+                Precio unitario (S/)
+                <input class="form-control" type="number" [name]="'precio-' + indice"
+                  [(ngModel)]="asignacion.precioUnitario" min="0" step="0.01" required #precio="ngModel">
+                @if (precio.touched && precio.invalid) { <small>Ingresa un precio mayor o igual a cero.</small> }
+              </label>
+              <label class="col-auto">
+                <input type="radio" name="proveedor-principal" [checked]="asignacion.esPrincipal"
+                  (change)="principal(indice)">
+                Principal
+              </label>
+              <button class="btn btn-sm btn-outline-danger col-auto" type="button"
+                (click)="quitarProveedor(indice)">Quitar</button>
+            </div>
+          }
+          <button class="btn btn-outline-secondary" type="button" [disabled]="!siguienteProveedor"
+            (click)="agregarProveedor()">Agregar proveedor</button>
+        </fieldset>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-primary" type="submit">{{ guardando ? 'Guardando…' : 'Guardar insumo' }}</button>
+          @if (fila(); as existente) {
+            <button class="btn btn-outline-secondary" type="button" (click)="reposicion.emit(existente)">Reabastecer</button>
+            <button class="btn btn-outline-danger" type="button" (click)="eliminar()">Eliminar</button>
+          }
+          <button class="btn btn-outline-secondary" type="button" (click)="cancelar.emit()">Cancelar</button>
+        </div>
+      </fieldset>
+    </form>
+  }
+</app-modal>
