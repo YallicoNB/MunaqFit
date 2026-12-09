@@ -44,11 +44,18 @@ export class Inventario implements OnInit {
     { clave: 'stockActual', titulo: 'Stock', alineacion: 'centro' },
     { clave: 'stockMinimo', titulo: 'Mín.', alineacion: 'centro' },
     { clave: 'stockCritico', titulo: 'Crítico', alineacion: 'centro' },
+    { clave: 'estadoStock', titulo: 'Estado',
+      valor: (fila: ProductoInventario) => ({ critico: 'Crítico', bajo: 'Bajo', normal: 'Normal' })[this.nivel(fila)] },
     { clave: 'unidadMedida', titulo: 'Unidad', alineacion: 'centro' },
     { clave: 'costoUnitario', titulo: 'Costo', alineacion: 'derecha' },
     { clave: 'ultimaReposicion', titulo: 'Últ. reposición',
       valor: (fila: ProductoInventario) => new FechaLimaPipe().transform(fila.ultimaReposicion) },
   ];
+
+  readonly tonoStock = (fila: ProductoInventario): 'normal' | 'advertencia' | 'peligro' => {
+    const nivel = this.nivel(fila);
+    return nivel === 'critico' ? 'peligro' : nivel === 'bajo' ? 'advertencia' : 'normal';
+  };
 
   constructor(private fb: FormBuilder, private adminService: AdminService) {
     this.formReabastecer = this.fb.group({
@@ -99,6 +106,11 @@ export class Inventario implements OnInit {
   buscar(): void {
     this.paginaActual = 0;
     this.cargar();
+  }
+
+  buscarInsumo(nombre: string): void {
+    this.busqueda = nombre;
+    this.buscar();
   }
 
   irPagina(p: number): void {

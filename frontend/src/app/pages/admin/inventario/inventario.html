@@ -22,7 +22,10 @@
       {{ nombresCriticos }}
     </div>
     <div class="alerta baja" *ngIf="bajos.length">
-      <strong>{{ bajos.length }}</strong> insumo(s) por debajo del minimo.
+      <strong>{{ bajos.length }} insumo(s) en el mínimo o por debajo:</strong>
+      <button *ngFor="let insumo of bajos" type="button" class="insumo-alerta"
+        [attr.aria-label]="'Buscar insumo en alerta: ' + insumo.nombre"
+        (click)="buscarInsumo(insumo.nombre)">{{ insumo.nombre }}</button>
     </div>
   </div>
 
@@ -48,6 +51,7 @@
     [mensajeVacio]="'No hay insumos en el inventario con los filtros actuales.'"
     [mostrarAcciones]="true"
     [textoAccion]="'Gestionar'"
+    [tonoFila]="tonoStock"
     (accion)="abrirEditor($event)"
     ariaLabel="Inventario de insumos"
   >

@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder } from '@angular/forms';
+import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { Inventario } from './inventario';
 import { AdminService } from '../../../service/admin.service';
@@ -41,6 +42,31 @@ describe('Inventario: reposicion y consulta', () => {
     expect(pantalla.nivel({ ...producto, stockActual: 10, estadoStock: 'CRITICO' })).toBe('critico');
     expect(pantalla.nivel({ ...producto, stockActual: 10, estadoStock: 'BAJO' })).toBe('bajo');
     expect(pantalla.abreviarUnidad('UNIDAD')).toBe('U'); expect(pantalla.abreviarUnidad('KG')).toBe('KG');
+  });
+  it('identifica en la tabla los insumos bajos y críticos y permite buscarlos desde la alerta', async () => {
+    const critico = { ...producto, id: 5, nombre: 'Leche', stockActual: 1 };
+    const normal = { ...producto, id: 6, nombre: 'Avena', stockActual: 10 };
+    api.inventario.and.returnValue(of({ ...pagina, contenido: [producto, critico, normal] }));
+    api.stockCritico.and.returnValue(of([critico]));
+    await TestBed.configureTestingModule({
+      imports: [Inventario], providers: [{ provide: AdminService, useValue: api }],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(Inventario);
+    fixture.detectChanges();
+    const filas = fixture.nativeElement.querySelectorAll('tbody tr') as NodeListOf<HTMLTableRowElement>;
+    expect(filas.length).toBe(3);
+    expect(filas[0].classList).toContain('mq-tabla__fila--advertencia');
+    expect(filas[0].textContent).toContain('Bajo');
+    expect(filas[1].classList).toContain('mq-tabla__fila--peligro');
+    expect(filas[1].textContent).toContain('Crítico');
+    expect(filas[2].classList).not.toContain('mq-tabla__fila--advertencia');
+    expect(filas[2].classList).not.toContain('mq-tabla__fila--peligro');
+    fixture.componentInstance.paginaActual = 1;
+    api.inventario.calls.reset();
+    (fixture.nativeElement.querySelector('button[aria-label="Buscar insumo en alerta: Naranja"]') as HTMLButtonElement).click();
+    expect(api.inventario).toHaveBeenCalledOnceWith(0, 20, 'Naranja');
+    expect(fixture.componentInstance.busqueda).toBe('Naranja');
+    fixture.destroy();
   });
   it('abre el producto seleccionado y no envia cantidades invalidas', () => {
     pantalla.abrirFormulario(producto); expect(pantalla.productoSeleccionado).toBe(producto);
