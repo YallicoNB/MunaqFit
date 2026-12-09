@@ -1,0 +1,66 @@
+<section class="container py-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1>Caja por turnos</h1>
+    <a routerLink="/ventas" class="btn btn-outline-secondary">Ir a ventas</a>
+  </div>
+  @if (cargando) { <p role="status">Consultando el turno actual…</p> }
+  @if (error) { <p class="alert alert-danger" role="alert">{{ error }}</p> }
+  @if (mensaje) { <p class="alert alert-success" role="status">{{ mensaje }}</p> }
+  @if (!disponible && !cargando) {
+    <button type="button" class="btn btn-outline-primary" (click)="cargar()">Reintentar consulta</button>
+  }
+
+  @if (turno ?? ultimoCierre; as resumen) {
+    <section class="card mb-3" aria-labelledby="turno-titulo">
+      <div class="card-body">
+        <h2 id="turno-titulo" class="h5">Turno {{ resumen.id }} · {{ resumen.estado === 'ABIERTO' ? 'Abierto' : 'Cerrado' }}</h2>
+        <dl class="row mb-0">
+          <dt class="col-sm-5">Apertura</dt><dd class="col-sm-7">{{ resumen.abiertoEn | fechaLima }}</dd>
+          @if (resumen.cerradoEn) {
+            <dt class="col-sm-5">Cierre</dt><dd class="col-sm-7">{{ resumen.cerradoEn | fechaLima }}</dd>
+          }
+          <dt class="col-sm-5">Efectivo inicial</dt><dd class="col-sm-7">S/ {{ resumen.efectivoInicial | number:'1.2-2' }}</dd>
+          <dt class="col-sm-5">Ventas en efectivo</dt><dd class="col-sm-7">S/ {{ resumen.ventasEfectivo | number:'1.2-2' }}</dd>
+          <dt class="col-sm-5">Efectivo esperado</dt><dd class="col-sm-7">S/ {{ resumen.efectivoEsperado | number:'1.2-2' }}</dd>
+          @if (resumen.efectivoContado !== null) {
+            <dt class="col-sm-5">Efectivo contado</dt><dd class="col-sm-7">S/ {{ resumen.efectivoContado | number:'1.2-2' }}</dd>
+            <dt class="col-sm-5">Diferencia</dt><dd class="col-sm-7">S/ {{ resumen.diferencia | number:'1.2-2' }}</dd>
+          }
+        </dl>
+      </div>
+    </section>
+  }
+
+  @if (disponible && !cargando) {
+    @if (pendiente) {
+      <p role="status">Hay una operación por recuperar.</p>
+      <button type="button" class="btn btn-primary" [disabled]="guardando" (click)="reintentar()">
+        {{ guardando ? 'Consultando…' : 'Recuperar operación' }}
+      </button>
+    } @else if (turno) {
+      <form #cierre="ngForm" class="card card-body d-grid gap-3" (ngSubmit)="cerrar(cierre)">
+        <h2 class="h5">Cerrar turno</h2>
+        <label>Efectivo contado (S/)
+          <input class="form-control" type="number" name="contado" [(ngModel)]="contado" min="0"
+            step="0.01" required #campoContado="ngModel">
+          @if (campoContado.touched && campoContado.invalid) { <small role="alert">Ingresa un importe mayor o igual a cero.</small> }
+        </label>
+        <label>Observación (opcional)
+          <textarea class="form-control" name="observacion" [(ngModel)]="observacion" maxlength="255"></textarea>
+        </label>
+        <button type="submit" class="btn btn-primary justify-self-start">Cerrar turno</button>
+      </form>
+    } @else {
+      <p>Actualmente no hay un turno abierto.</p>
+      <form #apertura="ngForm" class="card card-body d-grid gap-3" (ngSubmit)="abrir(apertura)">
+        <h2 class="h5">Abrir turno</h2>
+        <label>Efectivo inicial (S/)
+          <input class="form-control" type="number" name="inicial" [(ngModel)]="inicial" min="0"
+            step="0.01" required #campoInicial="ngModel">
+          @if (campoInicial.touched && campoInicial.invalid) { <small role="alert">Ingresa un importe mayor o igual a cero.</small> }
+        </label>
+        <button type="submit" class="btn btn-primary">Abrir turno</button>
+      </form>
+    }
+  }
+</section>

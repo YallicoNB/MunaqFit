@@ -153,4 +153,39 @@ class AuthServiceTest {
                 .isInstanceOf(CustomExceptions.UnauthorizedException.class)
                 .hasMessageContaining("no es un refresh");
     }
+
+    @Test void recuperacionEsDeUnSoloUsoYRevocaSesiones(){
+        when(usuarioRepository.findByEmail("noe@munaqfit.pe")).thenReturn(Optional.of(usuario));
+        when(usuarioRepository.findByDni("12345678")).thenReturn(Optional.of(usuario));
+        when(passwordEncoder.encode("ClaveNueva123")).thenReturn("hash-nuevo");
+        String token=authService.solicitarRecuperacion("noe@munaqfit.pe");
+        authService.resetPassword(token,"ClaveNueva123");
+        assertThat(usuario.getPassword()).isEqualTo("hash-nuevo");assertThat(usuario.getIntentosFallidos()).isZero();
+        assertThat(usuario.getBloqueadoHasta()).isNull();verify(sesiones).revocarTodas("12345678");
+        assertThatThrownBy(()->authService.resetPassword(token,"OtraClave123")).isInstanceOf(CustomExceptions.BadRequestException.class);
+    }
+    @Test void correoInexistenteNoProduceTokenCanjeable(){
+        when(usuarioRepository.findByEmail("noexiste@example.com")).thenReturn(Optional.empty());
+        String token=authService.solicitarRecuperacion("noexiste@example.com");assertThat(token).isNotBlank();
+        assertThatThrownBy(()->authService.resetPassword(token,"ClaveNueva123")).isInstanceOf(CustomExceptions.BadRequestException.class);
+        verify(usuarioRepository,never()).save(any());
+    }
+    @Test void contrasenaCortaNoConsumeElTokenDeRecuperacion(){
+        when(usuarioRepository.findByEmail("noe@munaqfit.pe")).thenReturn(Optional.of(usuario));
+        String token=authService.solicitarRecuperacion("noe@munaqfit.pe");
+        assertThatThrownBy(()->authService.resetPassword(token,"corta")).isInstanceOf(CustomExceptions.BadRequestException.class);
+        verify(usuarioRepository,never()).save(any());
+        when(usuarioRepository.findByDni("12345678")).thenReturn(Optional.of(usuario));
+        when(passwordEncoder.encode("ClaveNueva123")).thenReturn("hash-valido");
+        authService.resetPassword(token,"ClaveNueva123");
+        assertThat(usuario.getPassword()).isEqualTo("hash-valido");
+        verify(usuarioRepository).save(usuario);
+    }
+    @Test void noSeRenuevaLaSesionDeUnUsuarioInactivo(){
+        when(jwtTokenProvider.validateToken("refresh-qa")).thenReturn(true);when(jwtTokenProvider.esRefreshToken("refresh-qa")).thenReturn(true);
+        when(jwtTokenProvider.getDniFromToken("refresh-qa")).thenReturn("12345678");when(usuarioRepository.findByDni("12345678")).thenReturn(Optional.of(usuario));
+        usuario.setEstado(Usuario.EstadoUsuario.INACTIVO);
+        assertThatThrownBy(()->authService.refrescarToken("refresh-qa")).isInstanceOf(CustomExceptions.UnauthorizedException.class);
+        verifyNoInteractions(sesiones);
+    }
 }

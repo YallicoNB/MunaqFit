@@ -38,14 +38,19 @@ class VentaServiceTest {
     @Mock private MovimientoInventarioRepository movimientoRepository;
     @Mock private AlertaSseService alertaSseService;
 
+    @Mock private PedidoGrandeService pedidosGrandes;
+    @Mock private BeneficiosService beneficios;
     private VentaService ventaService;
 
     @BeforeEach
     void setUp() {
         ventaService = new VentaService();
+        ReflectionTestUtils.setField(ventaService,"pedidosGrandes",pedidosGrandes);
+        ReflectionTestUtils.setField(ventaService,"igvService",new IgvService(parametroRepository));
+        ReflectionTestUtils.setField(ventaService,"beneficios",beneficios);
+        org.mockito.Mockito.lenient().when(beneficios.descuento(any(),any())).thenReturn(BigDecimal.ZERO);
         ReflectionTestUtils.setField(ventaService, "ventaRepository", ventaRepository);
         ReflectionTestUtils.setField(ventaService, "bebidaRepository", bebidaRepository);
-        ReflectionTestUtils.setField(ventaService, "parametroRepository", parametroRepository);
         ReflectionTestUtils.setField(ventaService, "productoRepository", productoRepository);
         ReflectionTestUtils.setField(ventaService, "recetaRepository", recetaRepository);
         ReflectionTestUtils.setField(ventaService, "movimientoRepository", movimientoRepository);
@@ -57,6 +62,7 @@ class VentaServiceTest {
         Bebida brownie = new Bebida();
         brownie.setId(60003L);
         brownie.setNombre("Brownie");
+        brownie.setActivo(true);
         brownie.setPrecio(new BigDecimal("19.00"));
 
         Usuario empleado = new Usuario();

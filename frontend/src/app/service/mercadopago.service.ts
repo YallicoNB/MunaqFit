@@ -15,6 +15,8 @@ export interface SesionSandbox {
   numeroPedido: string;
   estadoVenta: 'PENDIENTE' | 'PAGADO' | 'CANCELADO';
   total: number;
+  descuento?: number;
+  beneficioCodigo?: string | null;
   expiraEn: string;
   expirada: boolean;
   urlPago: string;

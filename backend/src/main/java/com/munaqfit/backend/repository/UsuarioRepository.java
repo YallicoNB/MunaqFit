@@ -27,6 +27,11 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     List<Usuario> findByNombreCompletoContainingIgnoreCase(String nombre);
 
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT u FROM Usuario u WHERE u.id = :id")
+    Optional< Usuario > bloquearPorId(@Param("id") Long id);
+
     /**
      * Busqueda paginada para la tabla de usuarios (tareas 2.5 y 3.8):
      * texto libre sobre DNI o nombre y filtro opcional por estado.

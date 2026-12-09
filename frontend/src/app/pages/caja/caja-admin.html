@@ -1,0 +1,51 @@
+<section class="container py-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1>Historial de caja</h1>
+    <a routerLink="/caja" class="btn btn-outline-secondary">Mi turno</a>
+  </div>
+  <form class="row g-2 align-items-end mb-3" (ngSubmit)="buscar()">
+    <label class="col-sm">Desde
+      <input class="form-control" type="date" name="desde" [(ngModel)]="filtros.desde">
+    </label>
+    <label class="col-sm">Hasta
+      <input class="form-control" type="date" name="hasta" [(ngModel)]="filtros.hasta">
+    </label>
+    <label class="col-sm">ID de empleado
+      <input class="form-control" type="number" name="usuarioId" [(ngModel)]="filtros.usuarioId" min="1">
+    </label>
+    <div class="col-sm-auto"><button class="btn btn-primary" type="submit" [disabled]="cargando">Buscar</button></div>
+  </form>
+  @if (cargando) { <p role="status">Cargando turnos…</p> }
+  @if (error) { <p class="alert alert-danger" role="alert">{{ error }}</p> }
+  @if (!cargando && !error && resultado; as pagina) {
+    @if (pagina.contenido.length) {
+      <div class="table-responsive">
+        <table class="table table-striped" aria-label="Turnos de caja">
+          <thead><tr><th scope="col">Turno</th><th scope="col">Empleado</th><th scope="col">Estado</th>
+            <th scope="col">Apertura</th><th scope="col">Cierre</th><th scope="col">Esperado</th>
+            <th scope="col">Contado</th><th scope="col">Diferencia</th></tr></thead>
+          <tbody>
+            @for (turno of pagina.contenido; track turno.id) {
+              <tr>
+                <td>{{ turno.id }}</td><td>{{ turno.usuarioId }}</td><td>{{ turno.estado }}</td>
+                <td>{{ turno.abiertoEn | fechaLima }}</td><td>{{ turno.cerradoEn | fechaLima }}</td>
+                <td>S/ {{ turno.efectivoEsperado | number:'1.2-2' }}</td>
+                <td>{{ turno.efectivoContado === null ? '—' : 'S/ ' + (turno.efectivoContado | number:'1.2-2') }}</td>
+                <td>{{ turno.diferencia === null ? '—' : 'S/ ' + (turno.diferencia | number:'1.2-2') }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else { <p>No hay turnos para estas fechas.</p> }
+    @if (pagina.totalPaginas > 1) {
+      <nav class="d-flex flex-wrap gap-2 align-items-center" aria-label="Paginación de caja">
+        <button class="btn btn-outline-secondary" type="button" [disabled]="pagina.pagina === 0"
+          (click)="cargar(pagina.pagina - 1)">Anterior</button>
+        <span>Página {{ pagina.pagina + 1 }} de {{ pagina.totalPaginas }}</span>
+        <button class="btn btn-outline-secondary" type="button" [disabled]="pagina.pagina + 1 >= pagina.totalPaginas"
+          (click)="cargar(pagina.pagina + 1)">Siguiente</button>
+      </nav>
+    }
+  }
+</section>

@@ -3,25 +3,30 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminService } from '../../../service/admin.service';
 import { ToastService } from '../../../shared/toast/toast.service';
+import { FiltrosVentas } from '../../../models/admin';
+import { Venta, VentaResumen } from '../../../models/venta';
+import { TicketOrden } from '../../ordenes/ticket-orden';
+import { mensajeApi } from '../../../core/error-api';
 import { FechaLimaPipe } from '../../../shared/fecha-lima.pipe';
 
 @Component({
   selector: 'app-admin-ordenes',
   standalone: true,
-  imports: [CommonModule, FormsModule,FechaLimaPipe],
+  imports: [CommonModule, FormsModule, FechaLimaPipe, TicketOrden],
   templateUrl: './ordenes.html',
   styleUrl: './ordenes.css'
 })
 export class OrdenesAdmin implements OnInit {
-  ventas: any[] = [];
+  ventas: VentaResumen[] = [];
+  error = '';
   cargando = false;
   paginaActual = 0;
   tamano = 20;
   totalPaginas = 0;
 
-  filtros = {
+  filtros: FiltrosVentas = {
     fecha: '',
-    empleadoId: '',
+    empleadoId: null,
     estado: '',
     pagina: 0,
     tamano: 20,
@@ -37,15 +42,16 @@ export class OrdenesAdmin implements OnInit {
   }
 
   cargarOrdenes(): void {
+    this.error = '';
     this.cargando = true;
     this.adminService.listarVentas(this.filtros).subscribe({
-      next: (p: any) => {
+      next: p => {
         this.ventas = p?.contenido ?? [];
         this.totalPaginas = p?.totalPaginas ?? 0;
         this.cargando = false;
       },
-      error: () => {
-        this.toast.error('No se pudieron cargar las órdenes', 'Error');
+      error: error => {
+        this.error = mensajeApi(error, 'No se pudieron cargar las órdenes.');
         this.cargando = false;
       }
     });
@@ -58,7 +64,7 @@ export class OrdenesAdmin implements OnInit {
   }
 
   limpiarFiltros(): void {
-    this.filtros = { fecha: '', empleadoId: '', estado: '', pagina: 0, tamano: 20 };
+    this.filtros = { fecha: '', empleadoId: null, estado: '', pagina: 0, tamano: 20 };
     this.paginaActual = 0;
     this.cargarOrdenes();
   }
@@ -70,7 +76,7 @@ export class OrdenesAdmin implements OnInit {
     this.cargarOrdenes();
   }
 
-  cambiarEstado(id: number, nuevoEstado: string): void {
+  cambiarEstado(id: number, nuevoEstado: Venta['estado']): void {
     if (!confirm(`¿Estás seguro de cambiar el estado a ${nuevoEstado}?`)) return;
 
     this.adminService.cambiarEstadoVenta(id, nuevoEstado).subscribe({

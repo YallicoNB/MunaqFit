@@ -25,6 +25,8 @@ public class PagoService {
     @Autowired
     private VentaRepository ventaRepository;
     @Autowired private PreparacionService preparacion;
+    @Autowired private CajaTurnoService caja;
+    @Autowired private BeneficiosService beneficios;
 
     public BigDecimal calcularVuelto(BigDecimal totalPagar, BigDecimal montoRecibido) {
         if (montoRecibido.compareTo(totalPagar) < 0) {
@@ -93,6 +95,8 @@ public class PagoService {
 
         Pago pago = new Pago();
         pago.setVenta(venta);
+        if (tipoPago==Pago.TipoPago.EFECTIVO && venta.getUsuario()!=null)
+            pago.setCajaTurno(caja.turnoParaCobro(venta.getUsuario().getId()));
         pago.setMontoPagado(request.getMontoPagado());
         pago.setMontoCambio(cambio);
         pago.setTipoPago(tipoPago);
@@ -106,6 +110,7 @@ public class PagoService {
         venta.setEstado(Venta.EstadoVenta.PAGADO);
         preparacion.alPagar(venta);
         ventaRepository.save(venta);
+        beneficios.aplicar(venta.getId());
         log.info("Pago registrado: venta={} tipo={} monto={} vuelto={}",
                 venta.getNumeroPedido(), tipoPago, request.getMontoPagado(), cambio);
 

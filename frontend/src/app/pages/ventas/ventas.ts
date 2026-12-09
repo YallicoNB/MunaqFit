@@ -5,12 +5,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Card } from '../../components/card/card';
 import { VentaService } from '../../service/venta.service';
 import { MercadoPagoService, PedidoSandbox, SesionSandbox } from '../../service/mercadopago.service';
-import { TiendaService } from '../../service/tienda.service';
+import { enlaceContacto, EvaluacionPedido, TiendaService } from '../../service/tienda.service';
 import { Token } from '../../service/auth/token';
 import { Subscription, timer, exhaustMap, catchError, EMPTY } from 'rxjs';
 import { ToastService } from '../../shared/toast/toast.service';
-import { Bebida } from '../../models/producto';
-import { PagoRequest, PagoRespuesta, Venta, VentaRequest } from '../../models/venta';
+import { Bebida, BebidaConStock } from '../../models/producto';
+import { PagoRespuesta, Venta } from '../../models/venta';
 
 interface CarritoItem {
   bebida: Bebida;
@@ -36,11 +36,15 @@ export interface ClienteFidelizado {
   styleUrl: './ventas.css',
 })
 export class Ventas implements OnInit, OnDestroy {
-  private readonly TASA_IGV = 0.18;
+  readonly tasaIgv = signal<number | null>(null);
+  errorConfiguracion = '';
+  evaluandoPedido = false;
+  coordinacion: EvaluacionPedido | null = null;
+  private evaluacion?: Subscription;
 
   cargando = true;
   errorCarga = '';
-  bebidas: Bebida[] = [];
+  bebidas: BebidaConStock[] = [];
   busquedaBebida = '';
   categoriaSeleccionada: string | null = null;
   filtrosAbiertos = false;
@@ -50,7 +54,7 @@ export class Ventas implements OnInit, OnDestroy {
       .sort((a, b) => a.localeCompare(b, 'es'));
   }
 
-  get bebidasFiltradas(): Bebida[] {
+  get bebidasFiltradas(): BebidaConStock[] {
     const nombreBuscado = this.busquedaBebida.trim().toLocaleLowerCase('es');
     return this.bebidas.filter((bebida) => {
       const coincideNombre = bebida.nombre.toLocaleLowerCase('es').includes(nombreBuscado);
@@ -74,13 +78,13 @@ export class Ventas implements OnInit, OnDestroy {
   readonly subtotal = computed(() =>
     this.carrito().reduce((suma, item) => suma + item.bebida.precio * item.cantidad, 0)
   );
-  readonly igv = computed(() => this.subtotal() * this.TASA_IGV);
+  readonly igv = computed(() => this.redondear(this.subtotal() * (this.tasaIgv() ?? 0)));
   readonly total = computed(() => this.subtotal() + this.igv());
 
   // ---- Datos del pedido ----
   readonly mesas = [1, 2, 3, 4, 5, 6];
   mesa: number | null = null;
-  tipoVenta: TipoVenta = 'LOCAL';
+  tipoVenta: TipoVenta = 'RECOJO';
   preparacionMinutos: number | null = null;
   notas = '';
 
@@ -112,7 +116,7 @@ export class Ventas implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.restaurarEfectivo();
     this.cargarMenu();
-    this.tienda.configuracion().subscribe({next:c=>this.preparacionMinutos=c.preparacionMinutos,error:()=>this.preparacionMinutos=null});
+    this.cargarConfiguracion();
     this.mercadoPago.configuracion().subscribe({
       next: (config) => {
         this.mercadoPagoConfigurado = config.configurado && config.sandbox;
@@ -122,11 +126,23 @@ export class Ventas implements OnInit, OnDestroy {
     });
   }
 
+  cargarConfiguracion(): void {
+    this.errorConfiguracion = '';
+    this.tienda.configuracion().subscribe({
+      next: config => {
+        this.preparacionMinutos = config.preparacionMinutos;
+        this.tasaIgv.set(config.igvTasa);
+      },
+      error: () => this.errorConfiguracion = 'No se pudo obtener el IGV del servidor.',
+    });
+  }
+
   cargarMenu(): void {
+    this.errorCarga = '';
     this.cargando = true;
-    this.ventaService.menu().subscribe({
+    this.ventaService.menuConStock().subscribe({
       next: (menu) => {
-        this.bebidas = (menu ?? []).filter((b) => b.activo);
+        this.bebidas = menu;
         this.cargando = false;
       },
       error: () => {
@@ -149,34 +165,18 @@ export class Ventas implements OnInit, OnDestroy {
     this.buscandoCliente = true;
     this.mensajeCliente = '';
 
-    // Intenta buscar el cliente en el backend
-    this.ventaService.buscarCliente?.(dni).subscribe({
-      next: (cliente: any) => {
-        this.clienteInfo = cliente;
+    this.ventaService.buscarCliente(dni).subscribe({
+      next: cliente => {
+        this.clienteInfo = { ...cliente, dni };
         this.buscandoCliente = false;
-        this.evaluarPremio10vaVisita(cliente.visitas);
       },
-      error: () => {
-        // Si no existe, preparamos la ficha para nuevo registro implícito al cobrar
-        this.clienteInfo = { dni, visitas: 0 };
+      error: (error: HttpErrorResponse) => {
         this.buscandoCliente = false;
-        this.toast.info('Cliente nuevo registrado para este pedido', 'Fidelización');
+        this.clienteInfo = null;
+        this.mensajeCliente = error.status === 404 ? 'El cliente no está registrado en fidelización.'
+          : 'No se pudo consultar al cliente.';
       },
-    }) ?? this.simularClienteLocal(dni);
-  }
-
-  private simularClienteLocal(dni: string): void {
-    // Fallback cuando la función no está expuesta en venta.service
-    this.clienteInfo = { dni, visitas: 1 };
-    this.buscandoCliente = false;
-    this.evaluarPremio10vaVisita(this.clienteInfo.visitas);
-  }
-
-  private evaluarPremio10vaVisita(visitasActuales: number): void {
-    // Si la visita actual es múltiplo de 10 o la 9.ª previa (esta compra completa la 10.ª)
-    if ((visitasActuales + 1) % 10 === 0) {
-      this.toast.info('🎉 ¡Este pedido corresponde a la 10.ª visita! Aplica bebida gratis.', 'Premio Fidelidad');
-    }
+    });
   }
 
   limpiarCliente(): void {
@@ -187,8 +187,23 @@ export class Ventas implements OnInit, OnDestroy {
 
   // ===================== Carrito =====================
 
+  puedeAgregar(bebidaId: number): boolean {
+    const bebida = this.bebidas.find(b => b.id === bebidaId);
+    const cantidad = this.carrito().find(i => i.bebida.id === bebidaId)?.cantidad ?? 0;
+    return bebida?.cantidadDisponible != null && cantidad < bebida.cantidadDisponible;
+  }
+
+  get stockSinConfirmar(): boolean {
+    return this.bebidas.some(b => b.cantidadDisponible === null);
+  }
+
+  get contactoCoordinacion(): string | null {
+    return enlaceContacto(this.coordinacion?.contactoUrl ?? null);
+  }
+
   agregar(bebida: Bebida): void {
-    if(this.pedidoBloqueado())return;
+    if (this.pedidoBloqueado() || this.evaluandoPedido || !this.puedeAgregar(bebida.id)) return;
+    this.coordinacion = null;
     this._items.update((items) => {
       const existente = items.find((i) => i.bebida.id === bebida.id);
       if (existente) {
@@ -201,14 +216,13 @@ export class Ventas implements OnInit, OnDestroy {
   }
 
   aumentar(id: number): void {
-    if(this.pedidoBloqueado())return;
-    this._items.update((items) =>
-      items.map((i) => (i.bebida.id === id ? { ...i, cantidad: i.cantidad + 1 } : i))
-    );
+    const item = this.carrito().find(linea => linea.bebida.id === id);
+    if (item) this.agregar(item.bebida);
   }
 
   disminuir(id: number): void {
-    if(this.pedidoBloqueado())return;
+    if (this.pedidoBloqueado() || this.evaluandoPedido) return;
+    this.coordinacion = null;
     this._items.update((items) =>
       items
         .map((i) => (i.bebida.id === id ? { ...i, cantidad: i.cantidad - 1 } : i))
@@ -217,12 +231,14 @@ export class Ventas implements OnInit, OnDestroy {
   }
 
   quitarLinea(id: number): void {
-    if(this.pedidoBloqueado())return;
+    if (this.pedidoBloqueado() || this.evaluandoPedido) return;
+    this.coordinacion = null;
     this._items.update((items) => items.filter((i) => i.bebida.id !== id));
   }
 
   vaciar(): void {
-    if(this.pedidoBloqueado())return;
+    if (this.pedidoBloqueado() || this.evaluandoPedido) return;
+    this.coordinacion = null;
     if (!this.carrito().length) return;
     this._items.set([]);
     this.limpiarCliente();
@@ -280,6 +296,30 @@ export class Ventas implements OnInit, OnDestroy {
       this.toast.warning('Agrega al menos una bebida al pedido');
       return;
     }
+    if (this.evaluandoPedido || this.tasaIgv() === null) return;
+    if (this.carrito().some(item =>
+      item.cantidad > (this.bebidas.find(b => b.id === item.bebida.id)?.cantidadDisponible ?? 0)
+    )) {
+      this.toast.warning('La disponibilidad cambió. Revisa las cantidades del pedido.');
+      return;
+    }
+    const detalles = this.carrito().map(item => ({ bebidaId: item.bebida.id, cantidad: item.cantidad }));
+    this.evaluandoPedido = true;
+    this.coordinacion = null;
+    this.evaluacion = this.tienda.evaluar(detalles).subscribe({
+      next: resultado => {
+        this.evaluandoPedido = false;
+        if (resultado?.requiereCoordinacion) this.coordinacion = resultado;
+        else this.mostrarCobroNuevo();
+      },
+      error: () => {
+        this.evaluandoPedido = false;
+        this.toast.error('No se pudo verificar si el pedido requiere coordinación.');
+      },
+    });
+  }
+
+  private mostrarCobroNuevo(): void {
     this.cobroAbierto = true;
     this.estadoCobro = 'espera';
     this.mensajeError = '';
@@ -387,7 +427,7 @@ export class Ventas implements OnInit, OnDestroy {
     this.estadoCobro = 'error';
     this.mensajeError = this.mensajeDe(error);
     if (error instanceof HttpErrorResponse && error.status === 409) {
-      this.toast.warning('La operacion choco con otra simultanea. Reintenta.', 'Reintenta');
+      this.toast.warning(this.mensajeError || 'Revisa la disponibilidad y el estado del pedido.', 'Conflicto de pedido');
     } else {
       this.toast.error(this.mensajeError, 'Cobro');
     }
@@ -437,5 +477,8 @@ export class Ventas implements OnInit, OnDestroy {
   private redondear(monto: number): number {
     return Math.round(monto * 100) / 100;
   }
-  ngOnDestroy(): void { this.seguimientoPago?.unsubscribe(); }
+  ngOnDestroy(): void {
+    this.evaluacion?.unsubscribe();
+    this.seguimientoPago?.unsubscribe();
+  }
 }

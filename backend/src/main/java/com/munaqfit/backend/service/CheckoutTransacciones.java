@@ -29,6 +29,9 @@ public class CheckoutTransacciones {
     private final ProductoRepository productos;
     @org.springframework.beans.factory.annotation.Autowired private TiendaService tienda;
     @org.springframework.beans.factory.annotation.Autowired private ClienteCuentaService clientes;
+    @org.springframework.beans.factory.annotation.Autowired private TerminosService terminos;
+    @org.springframework.beans.factory.annotation.Autowired private BeneficiosService beneficios;
+    @org.springframework.beans.factory.annotation.Autowired private PedidoGrandeService pedidosGrandes;
     @jakarta.persistence.PersistenceContext
     private jakarta.persistence.EntityManager entities;
 
@@ -89,6 +92,8 @@ public class CheckoutTransacciones {
             if(cuenta!=null&&(sujeto==null||!sujeto.equals("cliente:"+cuenta.getId()))) throw new ForbiddenException("El pedido pertenece a otra cuenta.");
             return vista(existente);
         }
+        var versionAceptada=terminos.validar(request);
+        pedidosGrandes.validarParaAltaPedido(request.detalles());
         for(var linea:request.detalles())if(tienda.disponibles(linea.bebidaId())<linea.cantidad())
             throw new BadRequestException("Una bebida no tiene disponibilidad suficiente. Actualiza el catalogo.");
         Venta venta=new Venta();venta.setOrigen(Venta.Origen.WEB);venta.setTipoVenta(Venta.TipoVenta.RECOJO);
@@ -99,6 +104,7 @@ public class CheckoutTransacciones {
         List<DetalleVenta> detalles=request.detalles().stream().map(l->{var d=new DetalleVenta();var b=new Bebida();
             b.setId(l.bebidaId());d.setBebida(b);d.setCantidad(l.cantidad());return d;}).toList();
         Venta guardada=ventas.procesarVenta(venta,detalles);
+        terminos.guardar(guardada,versionAceptada);
         SesionPago s=new SesionPago();byte[] random=new byte[32];new SecureRandom().nextBytes(random);
         s.setToken(HexFormat.of().formatHex(random));s.setSolicitudId(request.solicitudId());s.setHuellaSolicitud(huella);
         s.setVenta(guardada);s.setCreadaEn(LocalDateTime.now());s.setExpiraEn(LocalDateTime.now().plusMinutes(Math.min(config.getSessionMinutes(),20)));
@@ -160,6 +166,7 @@ public class CheckoutTransacciones {
             movimientos.save(ingreso); p.setStockActual(ingreso.getStockNuevo()); productos.save(p);
         }
         venta.setEstado(Venta.EstadoVenta.CANCELADO);
+        beneficios.liberar(venta.getId());
         return vista(s);
     }
 
@@ -272,7 +279,7 @@ public class CheckoutTransacciones {
         return new CheckoutDTO.Sesion(s.getId(), v.getId(), v.getNumeroPedido(), v.getEstado().name(), v.getTotal(),s.getExpiraEn(),
                 s.getExpiraEn().isBefore(LocalDateTime.now()), config.getFrontendUrl().replaceAll("/$","")+"/pagar/"+s.getToken(),
                 config.getPublicKey(), true, v.getDetalles().stream().map(d -> new CheckoutDTO.Item(d.getBebida().getNombre(),d.getCantidad(),d.getSubtotal())).toList(), intento,
-                v.getTipoVenta().name(),v.getOrigen().name(),v.getEstadoPreparacion().name(),v.getPreparacionMinutos(),v.getListoEstimadoEn());
+                v.getTipoVenta().name(),v.getOrigen().name(),v.getEstadoPreparacion().name(),v.getPreparacionMinutos(),v.getListoEstimadoEn(),v.getDescuento(),v.getBeneficioCodigo());
     }
     private boolean terminal(IntentoPago i) { return Set.of(IntentoPago.Estado.APROBADO,IntentoPago.Estado.RECHAZADO,IntentoPago.Estado.ERROR).contains(i.getEstado()); }
     private CheckoutDTO.Operacion operacion(IntentoPago i) { return new CheckoutDTO.Operacion(i.getSesion().getId(),i.getId(),i.getIdempotencyKey(),i.getProveedorId(),i.getSolicitudProveedor(),i.getEstado().name()); }

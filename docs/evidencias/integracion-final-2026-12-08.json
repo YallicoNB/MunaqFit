@@ -1,0 +1,111 @@
+{
+  "fecha": "2026-12-08",
+  "zonaHoraria": "America/Lima",
+  "ambito": "Validacion local de integracion; los resultados de despliegue se consultan en GitHub y los servicios existentes.",
+  "backend": {
+    "comando": "mvn -B clean verify",
+    "pruebas": {
+      "tests": 125,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "cobertura": {
+      "INSTRUCTION": {
+        "cubiertas": 11729,
+        "total": 13688,
+        "porcentaje": 85.69
+      },
+      "BRANCH": {
+        "cubiertas": 685,
+        "total": 1092,
+        "porcentaje": 62.73
+      },
+      "LINE": {
+        "cubiertas": 2041,
+        "total": 2324,
+        "porcentaje": 87.82
+      },
+      "COMPLEXITY": {
+        "cubiertas": 704,
+        "total": 1184,
+        "porcentaje": 59.46
+      },
+      "METHOD": {
+        "cubiertas": 522,
+        "total": 636,
+        "porcentaje": 82.08
+      },
+      "CLASS": {
+        "cubiertas": 141,
+        "total": 146,
+        "porcentaje": 96.58
+      }
+    },
+    "sha256JacocoXml": "fe13eaab6b492ae770cd17919bd8e4a05b483353134e7e7aac26081c8b2e78bb"
+  },
+  "frontend": {
+    "comando": "npm run test:coverage",
+    "pruebas": 117,
+    "fallos": 0,
+    "cobertura": {
+      "lines": {
+        "total": 1380,
+        "covered": 1133,
+        "skipped": 0,
+        "pct": 82.1
+      },
+      "statements": {
+        "total": 1691,
+        "covered": 1332,
+        "skipped": 0,
+        "pct": 78.76
+      },
+      "functions": {
+        "total": 494,
+        "covered": 370,
+        "skipped": 0,
+        "pct": 74.89
+      },
+      "branches": {
+        "total": 634,
+        "covered": 430,
+        "skipped": 0,
+        "pct": 67.82
+      },
+      "branchesTrue": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    }
+  },
+  "newman": {
+    "solicitudes": 22,
+    "aserciones": 30,
+    "fallos": 0,
+    "proveedorReal": false
+  },
+  "migraciones": {
+    "desdeBaseVacia": "V1 a V23; 18 migraciones con numeracion historica no consecutiva",
+    "desdeCopiaDelDespliegue": "V18 a V23, arranque correcto; 23 tablas originales y 29 al finalizar; dos parametros comerciales agregados"
+  },
+  "manualLocal": [
+    "Pedido invitado con terminos y enlace sandbox",
+    "Tienda a 390px sin desbordamiento horizontal"
+  ],
+  "umbralMinimoLineas": 80,
+  "buildFrontend": {
+    "correcto": true,
+    "avisos": [
+      "qrcode CommonJS",
+      "dijkstrajs CommonJS"
+    ]
+  },
+  "scriptsBaseDatos": {
+    "ejecutados": 7,
+    "entorno": "MySQL local aislado, transaccion revertida",
+    "resultado": "Sin errores SQL"
+  }
+}

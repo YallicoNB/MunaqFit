@@ -6,11 +6,14 @@ import { ProductoInventario, PageResponse } from '../../../models/admin';
 import { Tabla, ColumnaTabla } from '../../../shared/tabla/tabla';
 import { Boton } from '../../../shared/boton/boton';
 import { Modal } from '../../../shared/modal/modal';
+import { FechaLimaPipe } from '../../../shared/fecha-lima.pipe';
+import { mensajeApi } from '../../../core/error-api';
+import { InsumoEditor } from './insumo-editor';
 import { CampoInput } from '../../../shared/input/input';
 
 @Component({
   selector: 'app-inventario',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, Tabla, Boton, Modal, CampoInput],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, Tabla, Boton, Modal, CampoInput, InsumoEditor],
   templateUrl: './inventario.html',
   styleUrl: './inventario.css',
 })
@@ -24,6 +27,9 @@ export class Inventario implements OnInit {
   cargando = true;
   error = '';
   mensaje = '';
+  errorReposicion = '';
+  mostrarEditor = false;
+  insumoEditado: ProductoInventario | null = null;
 
   // Formulario de reabastecimiento
   mostrarFormulario = false;
@@ -40,7 +46,8 @@ export class Inventario implements OnInit {
     { clave: 'stockCritico', titulo: 'Crítico', alineacion: 'centro' },
     { clave: 'unidadMedida', titulo: 'Unidad', alineacion: 'centro' },
     { clave: 'costoUnitario', titulo: 'Costo', alineacion: 'derecha' },
-    { clave: 'ultimaReposicion', titulo: 'Últ. reposición' },
+    { clave: 'ultimaReposicion', titulo: 'Últ. reposición',
+      valor: (fila: ProductoInventario) => new FechaLimaPipe().transform(fila.ultimaReposicion) },
   ];
 
   constructor(private fb: FormBuilder, private adminService: AdminService) {
@@ -85,8 +92,8 @@ export class Inventario implements OnInit {
       },
     });
 
-    this.adminService.stockCritico().subscribe((p) => (this.criticos = p));
-    this.adminService.stockBajo().subscribe((p) => (this.bajos = p));
+    this.adminService.stockCritico().subscribe({ next: p => this.criticos = p, error: () => this.criticos = [] });
+    this.adminService.stockBajo().subscribe({ next: p => this.bajos = p, error: () => this.bajos = [] });
   }
 
   buscar(): void {
@@ -112,7 +119,22 @@ export class Inventario implements OnInit {
     return this.criticos.map((p) => p.nombre).join(', ');
   }
 
+  abrirEditor(producto: ProductoInventario | null = null): void {
+    this.insumoEditado = producto;
+    this.mostrarEditor = true;
+    this.mensaje = '';
+  }
+
+  insumoGuardado(mensaje: string): void {
+    this.mostrarEditor = false;
+    this.mensaje = mensaje;
+    this.paginaActual = 0;
+    this.cargar();
+  }
+
   abrirFormulario(producto: ProductoInventario): void {
+    this.mostrarEditor = false;
+    this.errorReposicion = '';
     this.productoSeleccionado = producto;
     this.productoId = producto.id;
     this.formReabastecer.reset({
@@ -125,6 +147,7 @@ export class Inventario implements OnInit {
   }
 
   reabastecer(): void {
+    if (this.guardando) return;
     if (this.formReabastecer.invalid) {
       this.formReabastecer.markAllAsTouched();
       return;
@@ -134,10 +157,11 @@ export class Inventario implements OnInit {
     this.error = '';
     this.mensaje = '';
 
+    this.errorReposicion = '';
     const { cantidad, motivo } = this.formReabastecer.value;
 
     this.adminService
-      .reabastecer({ productoId: this.productoId, cantidad, motivo })
+      .reabastecer({ productoId: this.productoId, cantidad: Number(cantidad), motivo: motivo.trim() })
       .subscribe({
         next: (respuesta) => {
           this.mensaje = respuesta || 'Stock actualizado';
@@ -146,7 +170,7 @@ export class Inventario implements OnInit {
           this.cargar();
         },
         error: (e) => {
-          this.error = e?.error?.message ?? e?.error ?? 'No se pudo reabastecer';
+          this.errorReposicion = mensajeApi(e, 'No se pudo reabastecer el insumo.');
           this.guardando = false;
         },
       });

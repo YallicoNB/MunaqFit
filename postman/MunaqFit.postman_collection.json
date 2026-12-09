@@ -2,9 +2,13 @@
   "info": {
     "_postman_id": "6f4f0f0e-2f6a-4c1e-9d0e-123456789abc",
     "name": "MunaqFit API",
-    "description": "Coleccion de contrato y humo para MunaqFit. Variables: baseUrl, token, refreshToken, empleadoToken, bebidaId, ventaId, ventaTotal.",
+    "description": "Contrato y humo HTTP para una instancia LOCAL con base aislada munaqfit_mp_sandbox_test. Registra y paga una venta ficticia en efectivo; modifica datos locales. No es E2E de navegador ni una prueba real contra Mercado Pago. No ejecutar contra Render/TiDB. Variables: baseUrl, token, refreshToken, empleadoToken, bebidaId, ventaId, ventaTotal.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "event": [{ "listen": "prerequest", "script": { "exec": [
+    "const base = pm.variables.get('baseUrl');",
+    "if (!new RegExp('^http://(localhost|127[.]0[.]0[.]1)(:[0-9]+)?$').test(base)) { pm.execution.skipRequest(); throw new Error('Solo se permite localhost con base MySQL aislada de pruebas'); }"
+  ] } }],
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:8080" },
     { "key": "token", "value": "" },
@@ -244,7 +248,7 @@
           "name": "Historial del empleado",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{empleadoToken}}" }],
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
             "url": { "raw": "{{baseUrl}}/api/empleado/ordenes/historial", "host": ["{{baseUrl}}"], "path": ["api", "empleado", "ordenes", "historial"] }
           },
           "event": [
@@ -359,26 +363,25 @@
       "name": "5. Integraciones",
       "item": [
         {
-          "name": "Izipay configurado",
+          "name": "Mercado Pago solo sandbox",
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/api/izipay/configuracion", "host": ["{{baseUrl}}"], "path": ["api", "izipay", "configuracion"] }
+            "url": { "raw": "{{baseUrl}}/api/mercadopago/configuracion", "host": ["{{baseUrl}}"], "path": ["api", "mercadopago", "configuracion"] }
           },
           "event": [
-            { "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }
+            { "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));", "pm.test('solo sandbox', () => pm.expect(pm.response.json().sandbox).to.eql(true));"] } }
           ]
         },
         {
-          "name": "Izipay token (mock local)",
+          "name": "Configuracion publica de recojo",
           "request": {
-            "method": "POST",
+            "method": "GET",
             "header": [
               { "key": "Authorization", "value": "Bearer {{token}}" },
               { "key": "Content-Type", "value": "application/json" }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"monto\": 18.88,\n  \"pedido\": \"PED-POSTMAN-0001\",\n  \"descripcion\": \"Prueba Postman\"\n}" },
-            "url": { "raw": "{{baseUrl}}/api/get-izipay-token", "host": ["{{baseUrl}}"], "path": ["api", "get-izipay-token"] }
+            "url": { "raw": "{{baseUrl}}/api/public/tienda/configuracion", "host": ["{{baseUrl}}"], "path": ["api", "public", "tienda", "configuracion"] }
           },
           "event": [
             {
@@ -387,11 +390,36 @@
                 "exec": [
                   "pm.test('200', () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
-                  "pm.test('trae authorization', () => pm.expect(j.authorization).to.be.a('string'));"
+                  "pm.test('tiempo configurable', () => pm.expect(j.preparacionMinutos).to.be.above(0));",
+                  "pm.test('Lima y sandbox', () => { pm.expect(j.zonaHoraria).to.eql('America/Lima'); pm.expect(j.sandbox).to.eql(true); });"
                 ]
               }
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "6. Cierre de sesiones",
+      "item": [
+        {
+          "name": "Cerrar sesion empleado",
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{empleadoToken}}" }],
+            "url": "{{baseUrl}}/api/auth/logout" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('logout empleado 200', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Cerrar sesion administrador",
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"refreshToken\":\"{{refreshToken}}\"}" },
+            "url": "{{baseUrl}}/api/auth/logout" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('logout admin 200', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "Sesion cerrada ya no permite acceso",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/admin/usuarios" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('access revocado 401', () => pm.response.to.have.status(401));"] } }]
         }
       ]
     }

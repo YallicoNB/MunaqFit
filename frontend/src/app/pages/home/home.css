@@ -290,8 +290,7 @@
   text-align: center;
 }
 
-.ubicacion-encabezado h2,
-.redes-section h2 {
+.ubicacion-encabezado h2 {
   margin: 0;
   color: var(--mq-purple-dark);
   font-size: clamp(26px, 3vw, 36px);
@@ -305,96 +304,9 @@
   font-weight: 600;
 }
 
-.mapa-contenedor {
-  width: min(100%, 1180px);
-  height: clamp(280px, 38vw, 440px);
-  margin: 0 auto;
-  overflow: hidden;
-  border: 4px solid var(--mq-white);
-  border-radius: 18px;
-  background: var(--mq-white);
-  box-shadow: 0 12px 28px rgba(166, 140, 242, 0.15);
-}
-
-.mapa-contenedor iframe {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
-.redes-section {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 48px 24px 56px;
-  background: var(--mq-bg);
-  font-family: inherit;
-  text-align: center;
-}
-
-.redes-section > .promociones-eyebrow {
-  margin-bottom: 8px;
-}
-
-.redes-enlaces {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 16px;
-  margin-top: 24px;
-}
-
-.red-social {
-  display: grid;
-  width: 52px;
-  height: 52px;
-  place-items: center;
-  border: 2px solid transparent;
-  border-radius: 50%;
-  background: var(--mq-white);
-  color: var(--mq-purple);
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.red-social:hover,
-.red-social:focus-visible {
-  transform: translateY(-4px);
-  border-color: var(--mq-purple);
-  box-shadow: 0 8px 24px rgba(166, 140, 242, 0.2);
-}
-
-.red-social svg {
-  width: 24px;
-  height: 24px;
-  fill: currentColor;
-}
-
-.red-social.instagram:hover svg { fill: #E1306C; }
-.red-social.facebook:hover svg { fill: #1877F2; }
-.red-social.x-social:hover svg { fill: #000000; }
-.red-social.tiktok:hover svg { fill: #000000; }
-.red-social.youtube:hover svg { fill: #FF0000; }
-
-.red-social.instagram svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-}
-
-.red-social.instagram:hover svg {
-  stroke: #E1306C;
-}
-
-.red-social.instagram svg .punto {
-  fill: currentColor;
-  stroke: none;
-}
-.red-social.instagram:hover svg .punto {
-  fill: #E1306C;
+.ubicacion-encabezado address {
+  margin: 12px 0;
+  font-style: normal;
 }
 
 /* MEDIAS QUERIES INTACTAS */

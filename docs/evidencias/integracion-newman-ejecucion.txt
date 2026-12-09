@@ -1,0 +1,127 @@
+(node:21632) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+MunaqFit API
+
+□ 1. Auth
+└ Health
+  GET http://127.0.0.1:8081/api/health [200 OK, 438B, 146ms]
+  √  health 200
+
+└ Login admin
+  POST http://127.0.0.1:8081/api/auth/login [200 OK, 1.27kB, 424ms]
+  √  login 200
+  √  devuelve access y refresh
+
+└ Refresh token
+  POST http://127.0.0.1:8081/api/auth/refresh [200 OK, 1.27kB, 85ms]
+  √  refresh 200
+
+└ Validar token
+  GET http://127.0.0.1:8081/api/auth/validar-token [200 OK, 469B, 66ms]
+  √  token valido
+
+□ 2. Admin
+└ Usuarios paginado + orden
+  GET http://127.0.0.1:8081/api/admin/usuarios?pagina=0&tamano=5&orden=nombreCompleto,asc [200 OK, 1.33kB, 53ms]
+  √  200
+  √  contrato PageResponse
+
+└ Inventario paginado
+  GET http://127.0.0.1:8081/api/admin/inventario?pagina=0&tamano=5&orden=stockActual,asc [200 OK, 1.89kB, 52ms]
+  √  200
+
+└ Ventas paginado
+  GET http://127.0.0.1:8081/api/admin/ventas?pagina=0&tamano=5&orden=fechaHora,desc [200 OK, 1.76kB, 33ms]
+  √  200
+
+└ Kardex paginado
+  GET http://127.0.0.1:8081/api/admin/reportes/kardex?pagina=0&tamano=5&orden=fechaMovimiento,desc [200 OK, 1.45kB, 27ms]
+  √  200
+
+└ Proveedores
+  GET http://127.0.0.1:8081/api/admin/proveedores [200 OK, 975B, 20ms]
+  √  200
+
+□ 3. Empleado / POS
+└ Menu activo
+  GET http://127.0.0.1:8081/api/empleado/menu/bebidas [200 OK, 6.9kB, 23ms]
+  √  200
+  √  hay bebidas
+
+└ Receta de la primera bebida
+  GET http://127.0.0.1:8081/api/empleado/menu/receta/1 [200 OK, 3.24kB, 27ms]
+  √  200
+  √  receta con ingredientes
+
+└ Historial del empleado
+  GET http://127.0.0.1:8081/api/empleado/ordenes/historial [200 OK, 2.3kB, 27ms]
+  √  200
+
+└ Registrar venta (POS)
+  POST http://127.0.0.1:8081/api/empleado/ventas/registrar [200 OK, 1.04kB, 116ms]
+  √  venta registrada
+
+└ Pagar venta
+  POST http://127.0.0.1:8081/api/empleado/ventas/pago [200 OK, 688B, 47ms]
+  √  pago 200
+  √  venta PAGADA
+
+□ 4. Seguridad
+└ Login empleado
+  POST http://127.0.0.1:8081/api/auth/login [200 OK, 1.28kB, 78ms]
+  √  200
+
+└ Empleado en admin (403)
+  GET http://127.0.0.1:8081/api/admin/usuarios [403 Forbidden, 478B, 16ms]
+  √  403
+
+└ Refresh token como access (401)
+  GET http://127.0.0.1:8081/api/admin/usuarios [401 Unauthorized, 588B, 8ms]
+  √  401
+
+□ 5. Integraciones
+└ Mercado Pago solo sandbox
+  GET http://127.0.0.1:8081/api/mercadopago/configuracion [200 OK, 420B, 13ms]
+  √  200
+  √  solo sandbox
+
+└ Configuracion publica de recojo
+  GET http://127.0.0.1:8081/api/public/tienda/configuracion [200 OK, 507B, 18ms]
+  √  200
+  √  tiempo configurable
+  √  Lima y sandbox
+
+□ 6. Cierre de sesiones
+└ Cerrar sesion empleado
+  POST http://127.0.0.1:8081/api/auth/logout [200 OK, 465B, 17ms]
+  √  logout empleado 200
+
+└ Cerrar sesion administrador
+  POST http://127.0.0.1:8081/api/auth/logout [200 OK, 465B, 15ms]
+  √  logout admin 200
+
+└ Sesion cerrada ya no permite acceso
+  GET http://127.0.0.1:8081/api/admin/usuarios [401 Unauthorized, 588B, 8ms]
+  √  access revocado 401
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                22 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                22 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                22 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                30 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 3.1s                                       │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 20.48kB (approx)                          │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 59ms [min: 8ms, max: 424ms, s.d.: 86ms] │
+└────────────────────────────────────────────────────────────────┘

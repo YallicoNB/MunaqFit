@@ -4,7 +4,12 @@
   <p>Puedes comprar como invitado. Esta versión simula pagos y no mueve dinero real.</p>
   <p *ngIf="config">Preparación aproximada: {{ config.preparacionMinutos }} minutos desde la confirmación del pago. Consulta aquí cuando esté listo.</p>
   <p *ngIf="cargando" role="status">Cargando catálogo…</p>
-  <div *ngIf="error" role="alert" class="error">{{ error }} <button type="button" *ngIf="!config" (click)="cargar()">Reintentar</button></div>
+  <div *ngIf="error" role="alert" class="error">{{ error }} <button type="button" *ngIf="!pendiente" (click)="cargar()">Reintentar</button></div>
+  <section *ngIf="pendiente" class="recuperacion" aria-label="Recuperar pedido pendiente">
+    <p role="status">Hay una solicitud guardada. Recuperaremos ese pedido para evitar duplicados.</p>
+    <button type="button" (click)="confirmar()" [disabled]="enviando">Recuperar pedido</button>
+    <button *ngIf="revisionPermitida" type="button" [disabled]="enviando" (click)="revisar()">Revisar datos y disponibilidad</button>
+  </section>
   <div class="contenido" *ngIf="config">
     <section class="catalogo" aria-label="Bebidas disponibles">
       <article *ngFor="let b of bebidas" [class.agotado]="!b.disponible">
@@ -15,15 +20,34 @@
       </article>
     </section>
     <aside><h2>Tu pedido para recojo</h2>
-      <div *ngIf="pendiente" role="status">Hay una solicitud guardada. Recuperaremos ese pedido para evitar duplicados.<button type="button" (click)="confirmar()" [disabled]="enviando">Recuperar pedido</button><button *ngIf="revisionPermitida" type="button" (click)="revisar()">Revisar datos y disponibilidad</button></div>
+      <p *ngIf="errorTerminos" role="alert" class="error">{{ errorTerminos }}
+        <button type="button" (click)="cargar()">Consultar términos</button>
+      </p>
+      <p *ngIf="coordinacion as aviso" role="status" class="error">
+        {{ aviso.mensaje || 'Para pedidos grandes, comunícate con nosotros' }}
+        <a *ngIf="contactoCoordinacion as contacto" [href]="contacto">Coordinar pedido</a>
+      </p>
       <form #pedido="ngForm" (ngSubmit)="confirmar()" *ngIf="!pendiente">
         <label for="nombre-recojo">Nombre para el recojo</label><input id="nombre-recojo" name="nombre" [(ngModel)]="nombre" required maxlength="100" autocomplete="name" />
         <label for="celular-recojo">Celular de contacto</label><input id="celular-recojo" name="celular" [(ngModel)]="celular" required pattern="9[0-9]{8}" maxlength="9" inputmode="tel" autocomplete="tel-national" />
         <label for="email-recojo">Correo (opcional)</label><input id="email-recojo" name="email" [(ngModel)]="email" type="email" email maxlength="100" autocomplete="email" />
         <label for="notas-recojo">Notas (opcional)</label><textarea id="notas-recojo" name="notas" [(ngModel)]="notas" maxlength="255"></textarea>
+        <p *ngIf="beneficios">Compras pagadas: {{ beneficios.pedidosPagados }}. Faltan {{ beneficios.restantesParaDecimo }} para completar el siguiente ciclo de diez.</p>
+        <p *ngIf="descuento">Beneficio {{ beneficios?.beneficio === 'CUMPLEANIOS' ? 'por cumpleaños' : 'por décima compra' }}: −S/ {{ descuento | number:'1.2-2' }}. Se confirma al crear el pedido.</p>
         <p>Subtotal: S/ {{ subtotal | number:'1.2-2' }}</p><p>IGV: S/ {{ igv | number:'1.2-2' }}</p><p><strong>Total: S/ {{ total | number:'1.2-2' }}</strong></p>
+        <section *ngIf="terminos as vigentes" class="terminos" aria-label="Términos del pedido">
+          <details>
+            <summary>Términos de recojo y cancelación ({{ vigentes.version }})</summary>
+            <p>Vigentes desde {{ vigentes.vigenteDesde | fechaLima }}</p>
+            <p class="texto-terminos">{{ vigentes.contenido }}</p>
+          </details>
+          <label class="aceptacion">
+            <input type="checkbox" name="aceptaTerminos" [(ngModel)]="aceptaTerminos" required>
+            Acepto los términos de recojo y cancelación.
+          </label>
+        </section>
         <p>El pedido se prepara después de aprobar el pago de prueba. Usa solo los datos ficticios indicados en la siguiente pantalla.</p>
-        <button class="principal" type="submit" [disabled]="pedido.invalid || !subtotal || enviando">Continuar al pago sandbox</button>
+        <button class="principal" type="submit" [disabled]="pedido.invalid || !subtotal || enviando || cargando || !!errorTerminos">{{ enviando ? 'Verificando pedido…' : 'Continuar al pago sandbox' }}</button>
       </form>
     </aside>
   </div>

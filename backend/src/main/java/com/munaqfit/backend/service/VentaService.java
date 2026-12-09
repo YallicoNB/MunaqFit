@@ -5,12 +5,10 @@ import lombok.extern.slf4j.Slf4j;
 import com.munaqfit.backend.model.DetalleVenta;
 import com.munaqfit.backend.model.Bebida;
 import com.munaqfit.backend.model.MovimientoInventario;
-import com.munaqfit.backend.model.Parametro;
 import com.munaqfit.backend.model.Producto;
 import com.munaqfit.backend.model.Receta;
 import com.munaqfit.backend.model.Venta;
 import com.munaqfit.backend.repository.MovimientoInventarioRepository;
-import com.munaqfit.backend.repository.ParametroRepository;
 import com.munaqfit.backend.repository.ProductoRepository;
 import com.munaqfit.backend.repository.RecetaRepository;
 import com.munaqfit.backend.repository.VentaRepository;
@@ -33,23 +31,14 @@ import java.util.Map;
 @Service
 public class VentaService {
 
-    /** Codigo del parametro que guarda la tasa de IGV vigente. */
-    private static final String PARAMETRO_IGV = "IGV";
-
     /** Formato de fecha del numero de pedido: PED-20260928-0001 */
     private static final DateTimeFormatter FORMATO_FECHA_PEDIDO = DateTimeFormatter.ofPattern("yyyyMMdd");
-
-    /** Se usa solo si el parametro no esta cargado en la base. */
-    private static final BigDecimal IGV_POR_DEFECTO = new BigDecimal("0.18");
 
     @Autowired
     private VentaRepository ventaRepository;
 
     @Autowired
     private BebidaRepository bebidaRepository;
-
-    @Autowired
-    private ParametroRepository parametroRepository;
 
     @Autowired
     private ProductoRepository productoRepository;
@@ -62,6 +51,9 @@ public class VentaService {
 
     @Autowired
     private AlertaSseService alertaSseService;
+    @Autowired private PedidoGrandeService pedidosGrandes;
+    @Autowired private IgvService igvService;
+    @Autowired private BeneficiosService beneficios;
 
     /**
      * Registra una venta completa: calcula el IGV y el total, guarda los
@@ -109,10 +101,17 @@ public class VentaService {
         }
 
         // ---- 2. Calcular IGV y total ----
+        pedidosGrandes.validarParaAltaPedido(detalles.stream().map(d ->
+                new com.munaqfit.backend.dto.CheckoutDTO.Linea(d.getBebida().getId(),d.getCantidad())).toList());
         // La tasa sale de la tabla parametro: antes estaba fija en el codigo
         // y cambiarla exigia recompilar y volver a desplegar.
-        BigDecimal igvTasa = obtenerTasaIgv();
+        BigDecimal igvTasa = igvService.obtenerTasaIgv();
         BigDecimal subtotalRedondeado = subtotal.setScale(2, RoundingMode.HALF_UP);
+        var oferta = beneficios.bloquearYSeleccionar(venta);
+        BigDecimal descuento=beneficios.descuento(subtotalRedondeado,oferta);
+        venta.setDescuento(descuento);
+        venta.setBeneficioCodigo(oferta==null?null:oferta.codigo());
+        subtotalRedondeado=subtotalRedondeado.subtract(descuento);
         BigDecimal igv = subtotalRedondeado.multiply(igvTasa).setScale(2, RoundingMode.HALF_UP);
         BigDecimal total = subtotalRedondeado.add(igv).setScale(2, RoundingMode.HALF_UP);
 
@@ -135,6 +134,7 @@ public class VentaService {
             venta.getDetalles().add(detalle);
         }
         Venta guardada = ventaRepository.save(venta);
+        beneficios.reservar(guardada,oferta);
 
         // ---- 4. Descontar stock de los insumos y registrar en el kardex ----
         descontarInventario(guardada, detalles);
@@ -220,26 +220,6 @@ public class VentaService {
                 alertaSseService.notificarTrasCommit(
                         () -> alertaSseService.notificarStockCritico(productoCritico, stockFinal));
             }
-        }
-    }
-
-    /**
-     * Lee la tasa de IGV vigente del parametro IGV. Si no existe o esta
-     * mal escrito se usa la de defecto, para que una venta nunca falle
-     * por un dato de configuracion.
-     */
-    private BigDecimal obtenerTasaIgv() {
-        return parametroRepository.findByCodigo(PARAMETRO_IGV)
-                .map(Parametro::getValor)
-                .map(VentaService::interpretarDecimal)
-                .orElse(IGV_POR_DEFECTO);
-    }
-
-    private static BigDecimal interpretarDecimal(String valor) {
-        try {
-            return new BigDecimal(valor.trim());
-        } catch (RuntimeException e) {
-            return IGV_POR_DEFECTO;
         }
     }
 

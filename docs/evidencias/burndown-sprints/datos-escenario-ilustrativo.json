@@ -1,0 +1,520 @@
+{
+  "tipo": "Escenario ilustrativo de cierre; no son resultados reales",
+  "spOrigen": "Instruccion del usuario",
+  "calendarioOrigen": "Calendario de referencia normalizado descrito en datos-clickup.json",
+  "resumen": [
+    {
+      "sprint": 1,
+      "elementos": 3,
+      "spPorElemento": 3,
+      "spIniciales": 9,
+      "spFinalesEscenario": 0,
+      "inicioReferencia": "2026-08-27",
+      "finEscenario": "2026-09-02",
+      "cierreVerificado": false
+    },
+    {
+      "sprint": 2,
+      "elementos": 4,
+      "spPorElemento": 9,
+      "spIniciales": 36,
+      "spFinalesEscenario": 0,
+      "inicioReferencia": "2026-09-04",
+      "finEscenario": "2026-09-23",
+      "cierreVerificado": false
+    },
+    {
+      "sprint": 3,
+      "elementos": 3,
+      "spPorElemento": 9,
+      "spIniciales": 27,
+      "spFinalesEscenario": 0,
+      "inicioReferencia": "2026-09-28",
+      "finEscenario": "2026-09-30",
+      "cierreVerificado": false
+    },
+    {
+      "sprint": 4,
+      "elementos": 6,
+      "spPorElemento": 9,
+      "spIniciales": 54,
+      "spFinalesEscenario": 0,
+      "inicioReferencia": "2026-10-20",
+      "finEscenario": "2026-11-10",
+      "cierreVerificado": false
+    },
+    {
+      "sprint": 5,
+      "elementos": 5,
+      "spPorElemento": 6,
+      "spIniciales": 30,
+      "spFinalesEscenario": 0,
+      "inicioReferencia": "2026-12-03",
+      "finEscenario": "2026-12-10",
+      "cierreVerificado": false
+    }
+  ],
+  "curvas": [
+    {
+      "sprint": 1,
+      "datos": [
+        {
+          "fecha": "2026-08-27",
+          "ideal": 9.0,
+          "simulado": 9
+        },
+        {
+          "fecha": "2026-08-28",
+          "ideal": 7.5,
+          "simulado": 9
+        },
+        {
+          "fecha": "2026-08-29",
+          "ideal": 6.0,
+          "simulado": 6
+        },
+        {
+          "fecha": "2026-08-30",
+          "ideal": 4.5,
+          "simulado": 6
+        },
+        {
+          "fecha": "2026-08-31",
+          "ideal": 3.0,
+          "simulado": 6
+        },
+        {
+          "fecha": "2026-09-01",
+          "ideal": 1.5,
+          "simulado": 6
+        },
+        {
+          "fecha": "2026-09-02",
+          "ideal": 0.0,
+          "simulado": 0
+        }
+      ],
+      "tareas": [
+        {
+          "id": "1dffqek20kj",
+          "nombre": "Definición del problema, objetivos y alcance del MVP (Entrevista Elvis Moscoso)",
+          "sp": 3,
+          "fechaCierreSimulada": "2026-08-29"
+        },
+        {
+          "id": "1dffqek20kk",
+          "nombre": "Especificación de Requerimientos (RF-01–16, RNF-01–08) y Reglas (RN-01–10)",
+          "sp": 3,
+          "fechaCierreSimulada": "2026-09-02"
+        },
+        {
+          "id": "1dffqek20kn",
+          "nombre": "HITO 1: Aprobación de Línea Base de Requerimientos y Alcance",
+          "sp": 3,
+          "fechaCierreSimulada": "2026-09-02"
+        }
+      ]
+    },
+    {
+      "sprint": 2,
+      "datos": [
+        {
+          "fecha": "2026-09-04",
+          "ideal": 36.0,
+          "simulado": 36
+        },
+        {
+          "fecha": "2026-09-05",
+          "ideal": 34.105,
+          "simulado": 36
+        },
+        {
+          "fecha": "2026-09-06",
+          "ideal": 32.211,
+          "simulado": 36
+        },
+        {
+          "fecha": "2026-09-07",
+          "ideal": 30.316,
+          "simulado": 36
+        },
+        {
+          "fecha": "2026-09-08",
+          "ideal": 28.421,
+          "simulado": 36
+        },
+        {
+          "fecha": "2026-09-09",
+          "ideal": 26.526,
+          "simulado": 27
+        },
+        {
+          "fecha": "2026-09-10",
+          "ideal": 24.632,
+          "simulado": 27
+        },
+        {
+          "fecha": "2026-09-11",
+          "ideal": 22.737,
+          "simulado": 27
+        },
+        {
+          "fecha": "2026-09-12",
+          "ideal": 20.842,
+          "simulado": 27
+        },
+        {
+          "fecha": "2026-09-13",
+          "ideal": 18.947,
+          "simulado": 27
+        },
+        {
+          "fecha": "2026-09-14",
+          "ideal": 17.053,
+          "simulado": 27
+        },
+        {
+          "fecha": "2026-09-15",
+          "ideal": 15.158,
+          "simulado": 27
+        },
+        {
+          "fecha": "2026-09-16",
+          "ideal": 13.263,
+          "simulado": 27
+        },
+        {
+          "fecha": "2026-09-17",
+          "ideal": 11.368,
+          "simulado": 27
+        },
+        {
+          "fecha": "2026-09-18",
+          "ideal": 9.474,
+          "simulado": 18
+        },
+        {
+          "fecha": "2026-09-19",
+          "ideal": 7.579,
+          "simulado": 18
+        },
+        {
+          "fecha": "2026-09-20",
+          "ideal": 5.684,
+          "simulado": 18
+        },
+        {
+          "fecha": "2026-09-21",
+          "ideal": 3.789,
+          "simulado": 18
+        },
+        {
+          "fecha": "2026-09-22",
+          "ideal": 1.895,
+          "simulado": 18
+        },
+        {
+          "fecha": "2026-09-23",
+          "ideal": 0.0,
+          "simulado": 0
+        }
+      ],
+      "tareas": [
+        {
+          "id": "1dffqek20kx",
+          "nombre": "Diseño de Arquitectura C4, Stack Tecnológico y Configuración de GitHub",
+          "sp": 9,
+          "fechaCierreSimulada": "2026-09-09"
+        },
+        {
+          "id": "1dffqek20m5",
+          "nombre": "[DEV-4] Prototipado UI/UX, Sistema de Diseño y Setup Angular 20 + Bootstrap 5",
+          "sp": 9,
+          "fechaCierreSimulada": "2026-09-23"
+        },
+        {
+          "id": "1dffqek20m2",
+          "nombre": "[DEV-1] Modelado Relacional (15 tablas) y Migraciones Flyway (V1–V4)",
+          "sp": 9,
+          "fechaCierreSimulada": "2026-09-18"
+        },
+        {
+          "id": "1dffqek20m6",
+          "nombre": "HITO 2: Esquema de Base de Datos y Arquitectura Base Listos",
+          "sp": 9,
+          "fechaCierreSimulada": "2026-09-23"
+        }
+      ]
+    },
+    {
+      "sprint": 3,
+      "datos": [
+        {
+          "fecha": "2026-09-28",
+          "ideal": 27.0,
+          "simulado": 27
+        },
+        {
+          "fecha": "2026-09-29",
+          "ideal": 13.5,
+          "simulado": 18
+        },
+        {
+          "fecha": "2026-09-30",
+          "ideal": 0.0,
+          "simulado": 0
+        }
+      ],
+      "tareas": [
+        {
+          "id": "1dffqek20m7",
+          "nombre": "[DEV-1] Seguridad JWT (Access/Refresh), BCrypt y Bloqueo por Intentos",
+          "sp": 9,
+          "fechaCierreSimulada": "2026-09-29"
+        },
+        {
+          "id": "1dffqek20m8",
+          "nombre": "Login Frontend (Guards/Interceptores) y CRUDs Base de Usuarios, Proveedores e Insumos",
+          "sp": 9,
+          "fechaCierreSimulada": "2026-09-30"
+        },
+        {
+          "id": "1dffqek20m9",
+          "nombre": "HITO 3: Validación de Autenticación y Contratos API en Swagger",
+          "sp": 9,
+          "fechaCierreSimulada": "2026-09-30"
+        }
+      ]
+    },
+    {
+      "sprint": 4,
+      "datos": [
+        {
+          "fecha": "2026-10-20",
+          "ideal": 54.0,
+          "simulado": 54
+        },
+        {
+          "fecha": "2026-10-21",
+          "ideal": 51.429,
+          "simulado": 54
+        },
+        {
+          "fecha": "2026-10-22",
+          "ideal": 48.857,
+          "simulado": 54
+        },
+        {
+          "fecha": "2026-10-23",
+          "ideal": 46.286,
+          "simulado": 54
+        },
+        {
+          "fecha": "2026-10-24",
+          "ideal": 43.714,
+          "simulado": 54
+        },
+        {
+          "fecha": "2026-10-25",
+          "ideal": 41.143,
+          "simulado": 54
+        },
+        {
+          "fecha": "2026-10-26",
+          "ideal": 38.571,
+          "simulado": 54
+        },
+        {
+          "fecha": "2026-10-27",
+          "ideal": 36.0,
+          "simulado": 54
+        },
+        {
+          "fecha": "2026-10-28",
+          "ideal": 33.429,
+          "simulado": 54
+        },
+        {
+          "fecha": "2026-10-29",
+          "ideal": 30.857,
+          "simulado": 54
+        },
+        {
+          "fecha": "2026-10-30",
+          "ideal": 28.286,
+          "simulado": 45
+        },
+        {
+          "fecha": "2026-10-31",
+          "ideal": 25.714,
+          "simulado": 45
+        },
+        {
+          "fecha": "2026-11-01",
+          "ideal": 23.143,
+          "simulado": 45
+        },
+        {
+          "fecha": "2026-11-02",
+          "ideal": 20.571,
+          "simulado": 45
+        },
+        {
+          "fecha": "2026-11-03",
+          "ideal": 18.0,
+          "simulado": 45
+        },
+        {
+          "fecha": "2026-11-04",
+          "ideal": 15.429,
+          "simulado": 36
+        },
+        {
+          "fecha": "2026-11-05",
+          "ideal": 12.857,
+          "simulado": 36
+        },
+        {
+          "fecha": "2026-11-06",
+          "ideal": 10.286,
+          "simulado": 27
+        },
+        {
+          "fecha": "2026-11-07",
+          "ideal": 7.714,
+          "simulado": 27
+        },
+        {
+          "fecha": "2026-11-08",
+          "ideal": 5.143,
+          "simulado": 18
+        },
+        {
+          "fecha": "2026-11-09",
+          "ideal": 2.571,
+          "simulado": 18
+        },
+        {
+          "fecha": "2026-11-10",
+          "ideal": 0.0,
+          "simulado": 0
+        }
+      ],
+      "tareas": [
+        {
+          "id": "1dffqek20md",
+          "nombre": "[DEV-3] Pantallas Operativas POS (Signals), Menú, Órdenes y Vistas Admin",
+          "sp": 9,
+          "fechaCierreSimulada": "2026-11-06"
+        },
+        {
+          "id": "1dffqek20mc",
+          "nombre": "[DEV-2] Módulo de Inventario, Reabastecimiento, Kardex (CSV) y Reportes",
+          "sp": 9,
+          "fechaCierreSimulada": "2026-11-04"
+        },
+        {
+          "id": "1dffqek20ma",
+          "nombre": "[DEV-2] Motor Transaccional de Ventas, Descuento por Receta, Pagos y @Version",
+          "sp": 9,
+          "fechaCierreSimulada": "2026-10-30"
+        },
+        {
+          "id": "1dffqek20me",
+          "nombre": "Integración a main (06/11), Pruebas (JUnit/Karma/Postman) y CI/CD",
+          "sp": 9,
+          "fechaCierreSimulada": "2026-11-08"
+        },
+        {
+          "id": "1dffqek20mf",
+          "nombre": "Despliegue en Producción (Vercel, Render Docker, TiDB Cloud) y /api/health",
+          "sp": 9,
+          "fechaCierreSimulada": "2026-11-10"
+        },
+        {
+          "id": "1dffqek20mg",
+          "nombre": "HITO 4: Sistema Desplegado en Producción (Primer Avance Funcional)",
+          "sp": 9,
+          "fechaCierreSimulada": "2026-11-10"
+        }
+      ]
+    },
+    {
+      "sprint": 5,
+      "datos": [
+        {
+          "fecha": "2026-12-03",
+          "ideal": 30.0,
+          "simulado": 30
+        },
+        {
+          "fecha": "2026-12-04",
+          "ideal": 25.714,
+          "simulado": 24
+        },
+        {
+          "fecha": "2026-12-05",
+          "ideal": 21.429,
+          "simulado": 24
+        },
+        {
+          "fecha": "2026-12-06",
+          "ideal": 17.143,
+          "simulado": 18
+        },
+        {
+          "fecha": "2026-12-07",
+          "ideal": 12.857,
+          "simulado": 12
+        },
+        {
+          "fecha": "2026-12-08",
+          "ideal": 8.571,
+          "simulado": 12
+        },
+        {
+          "fecha": "2026-12-09",
+          "ideal": 4.286,
+          "simulado": 6
+        },
+        {
+          "fecha": "2026-12-10",
+          "ideal": 0.0,
+          "simulado": 0
+        }
+      ],
+      "tareas": [
+        {
+          "id": "1dffqek20mh",
+          "nombre": "[P2] Blindaje /api/productos (ADMIN), Bean Validation y Limpieza de Logs",
+          "sp": 6,
+          "fechaCierreSimulada": "2026-12-04"
+        },
+        {
+          "id": "1dffqek20mk",
+          "nombre": "[P3] Vistas Admin Faltantes (Proveedores/Insumos) y Unificación de Errores UI",
+          "sp": 6,
+          "fechaCierreSimulada": "2026-12-07"
+        },
+        {
+          "id": "1dffqek20mj",
+          "nombre": "[P1] Alertas de Stock en Tiempo Real (SSE) y Mercado Pago sandbox (Modo Mock)",
+          "sp": 6,
+          "fechaCierreSimulada": "2026-12-06"
+        },
+        {
+          "id": "1dffqek20mm",
+          "nombre": "[P4] Revisión de Accesibilidad (ARIA, Foco, Contraste), Responsivo Móvil y QA Final",
+          "sp": 6,
+          "fechaCierreSimulada": "2026-12-09"
+        },
+        {
+          "id": "1dffqek20mn",
+          "nombre": "HITO 5: Cierre del Proyecto y Entrega Final del Sistema MunaqFit",
+          "sp": 6,
+          "fechaCierreSimulada": "2026-12-10"
+        }
+      ]
+    }
+  ]
+}

@@ -34,7 +34,7 @@ export class Home implements OnInit, OnDestroy {
     },
     {
       titulo: 'Comparte tu momento',
-      descripcion: 'Tómate una foto, etiquétanos en Instagram como @MunaqFit y recibe 5% de descuento en tu próxima bebida.',
+      descripcion: 'Pregunta en tienda cómo participar y consulta las promociones vigentes.',
       imagen: 'assets/Promocion_fotoEtiqueanos.jpg',
       textoAlternativo: 'Persona compartiendo una bebida fría',
     },

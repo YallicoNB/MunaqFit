@@ -115,6 +115,15 @@ public class GlobalExceptionHandler {
         return build(message, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(jakarta.validation.ConstraintViolationException.class)
+    public ResponseEntity< Map< String, Object > > handleConstraintViolation(jakarta.validation.ConstraintViolationException ex) {
+        String message = ex.getConstraintViolations().stream()
+                .map(v -> v.getMessage())
+                .findFirst()
+                .orElse("Datos inválidos");
+        return build(message, HttpStatus.BAD_REQUEST);
+    }
+
     /**
      * Una URL que no corresponde a ningun endpoint es un error del cliente
      * (404), no del servidor. Sin esto, un simple typo en la ruta devolvia

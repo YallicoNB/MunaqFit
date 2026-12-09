@@ -1,0 +1,5 @@
+TOTAL: 100 SUCCESS
+Statements   : 78.69% ( 1012/1286 )
+Branches     : 68.25% ( 316/463 )
+Functions    : 78.15% ( 297/380 )
+Lines        : 81.9% ( 824/1006 )

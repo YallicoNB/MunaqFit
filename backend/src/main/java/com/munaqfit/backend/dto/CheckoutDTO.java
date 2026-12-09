@@ -30,7 +30,7 @@ public final class CheckoutDTO {
     public record Sesion(Long sesionId, Long ventaId, String numeroPedido, String estadoVenta, BigDecimal total,
             LocalDateTime expiraEn, boolean expirada, String urlPago, String publicKey,
             boolean sandbox, List<Item> items, Intento intento,
-            String tipoVenta,String origen,String estadoPreparacion,int preparacionMinutos,LocalDateTime listoEstimadoEn) {}
+            String tipoVenta,String origen,String estadoPreparacion,int preparacionMinutos,LocalDateTime listoEstimadoEn, BigDecimal descuento, String beneficioCodigo) {}
     public record Intento(String intentoId, String estado, String mensaje, String proveedorId) {}
     public record Operacion(Long sesionId, Long intentoDbId, String idempotencyKey, String proveedorId,
             String solicitudProveedor, String estado) {}

@@ -1,0 +1,233 @@
+
+> frontend@0.0.0 test:coverage
+> ng test --watch=false --code-coverage --browsers=ChromeHeadless
+
+> Building...
+√ Building...
+Initial chunk files           | Names                      |  Raw size
+chunk-T2W4JVQ6.js             | -                          |   1.17 MB |
+chunk-EQJOOPGQ.js             | -                          |   1.14 MB |
+polyfills.js                  | polyfills                  |   1.04 MB |
+styles.css                    | styles                     | 278.98 kB |
+chunk-XI4R4EXG.js             | -                          | 275.13 kB |
+chunk-4EDISOPA.js             | -                          | 242.90 kB |
+chunk-TRU5YHAZ.js             | -                          | 232.39 kB |
+chunk-T3Z3YUJ7.js             | -                          | 198.41 kB |
+spec-pago-publico.spec.js     | spec-pago-publico.spec     | 105.97 kB |
+chunk-MK4IL7PV.js             | -                          |  97.57 kB |
+spec-inventario.spec.js       | spec-inventario.spec       |  96.45 kB |
+spec-tienda.spec.js           | spec-tienda.spec           |  83.05 kB |
+chunk-7MFYPGOA.js             | -                          |  79.07 kB |
+spec-proveedores.spec.js      | spec-proveedores.spec      |  77.88 kB |
+spec-usuarios.spec.js         | spec-usuarios.spec         |  69.76 kB |
+spec-caja.spec.js             | spec-caja.spec             |  68.77 kB |
+jasmine-cleanup-1.js          | jasmine-cleanup-1          |  67.20 kB |
+spec-contratos-api.spec.js    | spec-contratos-api.spec    |  48.02 kB |
+chunk-3LXWCZ4F.js             | -                          |  47.98 kB |
+chunk-TFYL2Q34.js             | -                          |  46.56 kB |
+chunk-FYVUIDQH.js             | -                          |  43.45 kB |
+chunk-6E5LJIMW.js             | -                          |  40.13 kB |
+spec-reset-password.spec.js   | spec-reset-password.spec   |  38.38 kB |
+spec-preparacion.spec.js      | spec-preparacion.spec      |  38.38 kB |
+spec-login.spec.js            | spec-login.spec            |  37.94 kB |
+chunk-4XDB6GWC.js             | -                          |  37.30 kB |
+chunk-OMIXRJ2W.js             | -                          |  27.68 kB |
+chunk-7SOJ7PQB.js             | -                          |  27.34 kB |
+chunk-F5A5FLJ3.js             | -                          |  26.86 kB |
+chunk-BHT3HBEV.js             | -                          |  24.70 kB |
+spec-navbar.spec.js           | spec-navbar.spec           |  24.11 kB |
+spec-ticket-orden.spec.js     | spec-ticket-orden.spec     |  23.80 kB |
+spec-forgot-password.spec.js  | spec-forgot-password.spec  |  23.70 kB |
+test_main.js                  | test_main                  |  21.94 kB |
+chunk-SJ32F43M.js             | -                          |  19.29 kB |
+chunk-QXITFKUC.js             | -                          |  16.58 kB |
+chunk-P2AWA7FX.js             | -                          |  16.39 kB |
+chunk-WEHVWMRP.js             | -                          |  15.18 kB |
+chunk-ZRFMQAVQ.js             | -                          |  14.62 kB |
+chunk-GWMTY6BO.js             | -                          |  13.78 kB |
+chunk-NP3HEFK5.js             | -                          |  13.40 kB |
+spec-role.guard.spec.js       | spec-role.guard.spec       |  12.66 kB |
+chunk-CPYMQXHA.js             | -                          |  12.24 kB |
+spec-auth-guard.spec.js       | spec-auth-guard.spec       |  11.54 kB |
+spec-ventas-operacion.spec.js | spec-ventas-operacion.spec |  10.69 kB |
+chunk-IUFW2IYS.js             | -                          |   8.04 kB |
+chunk-CZJAR32F.js             | -                          |   6.71 kB |
+chunk-HSYWSSIF.js             | -                          |   6.60 kB |
+spec-insumo-editor.spec.js    | spec-insumo-editor.spec    |   5.56 kB |
+chunk-DOGFUW6G.js             | -                          |   4.75 kB |
+spec-auth.interceptor.spec.js | spec-auth.interceptor.spec |   4.55 kB |
+spec-ventas.spec.js           | spec-ventas.spec           |   3.96 kB |
+spec-mercadopago-sdk.spec.js  | spec-mercadopago-sdk.spec  |   3.52 kB |
+spec-tienda.service.spec.js   | spec-tienda.service.spec   |   3.27 kB |
+spec-card.spec.js             | spec-card.spec             |   2.90 kB |
+chunk-QLOM65HK.js             | -                          |   2.60 kB |
+chunk-752XMSYM.js             | -                          |   2.56 kB |
+spec-token.spec.js            | spec-token.spec            |   2.25 kB |
+spec-producto.service.spec.js | spec-producto.service.spec |   1.80 kB |
+chunk-VO265XXW.js             | -                          |   1.25 kB |
+chunk-DJWRIVBY.js             | -                          | 936 bytes |
+spec-fecha-lima.pipe.spec.js  | spec-fecha-lima.pipe.spec  | 719 bytes |
+jasmine-cleanup-0.js          | jasmine-cleanup-0          | 519 bytes |
+
+                              | Initial total              |   6.12 MB
+
+Lazy chunk files              | Names                      |  Raw size
+chunk-IEC7TBDG.js             | browser                    |  63.18 kB |
+
+Application bundle generation complete. [6.982 seconds] - 2026-12-09T03:00:07.018Z
+
+08 12 2026 22:00:08.588:INFO [karma-server]: Karma v6.4.4 server started at http://localhost:9876/
+08 12 2026 22:00:08.590:INFO [launcher]: Launching browsers ChromeHeadless with concurrency unlimited
+08 12 2026 22:00:08.636:INFO [launcher]: Starting browser ChromeHeadless
+08 12 2026 22:00:10.683:INFO [Edge 158.0.0.0 (Windows 10)]: Connected on socket uhIqFPO044Zi5ykyAAAA with id 71929808
+Edge 158.0.0.0 (Windows 10): Executed 0 of 117 SUCCESS (0 secs / 0 secs)
+Edge 158.0.0.0 (Windows 10): Executed 1 of 117 SUCCESS (0 secs / 0.106 secs)
+Edge 158.0.0.0 (Windows 10): Executed 2 of 117 SUCCESS (0 secs / 0.113 secs)
+Edge 158.0.0.0 (Windows 10): Executed 3 of 117 SUCCESS (0 secs / 0.118 secs)
+Edge 158.0.0.0 (Windows 10): Executed 4 of 117 SUCCESS (0 secs / 0.12 secs)
+Edge 158.0.0.0 (Windows 10): Executed 5 of 117 SUCCESS (0 secs / 0.123 secs)
+Edge 158.0.0.0 (Windows 10): Executed 6 of 117 SUCCESS (0 secs / 0.126 secs)
+Edge 158.0.0.0 (Windows 10): Executed 7 of 117 SUCCESS (0 secs / 0.129 secs)
+Edge 158.0.0.0 (Windows 10): Executed 8 of 117 SUCCESS (0 secs / 0.129 secs)
+Edge 158.0.0.0 (Windows 10): Executed 9 of 117 SUCCESS (0 secs / 0.129 secs)
+Edge 158.0.0.0 (Windows 10): Executed 10 of 117 SUCCESS (0 secs / 0.13 secs)
+Edge 158.0.0.0 (Windows 10): Executed 11 of 117 SUCCESS (0 secs / 0.13 secs)
+Edge 158.0.0.0 (Windows 10): Executed 12 of 117 SUCCESS (0 secs / 0.13 secs)
+Edge 158.0.0.0 (Windows 10): Executed 13 of 117 SUCCESS (0 secs / 0.149 secs)
+Edge 158.0.0.0 (Windows 10): Executed 14 of 117 SUCCESS (0 secs / 0.16 secs)
+Edge 158.0.0.0 (Windows 10): Executed 15 of 117 SUCCESS (0 secs / 0.167 secs)
+Edge 158.0.0.0 (Windows 10): Executed 16 of 117 SUCCESS (0 secs / 0.168 secs)
+Edge 158.0.0.0 (Windows 10): Executed 17 of 117 SUCCESS (0 secs / 0.169 secs)
+Edge 158.0.0.0 (Windows 10): Executed 18 of 117 SUCCESS (0 secs / 0.17 secs)
+Edge 158.0.0.0 (Windows 10): Executed 19 of 117 SUCCESS (0 secs / 0.215 secs)
+Edge 158.0.0.0 (Windows 10): Executed 20 of 117 SUCCESS (0 secs / 0.221 secs)
+Edge 158.0.0.0 (Windows 10): Executed 21 of 117 SUCCESS (0 secs / 0.223 secs)
+Edge 158.0.0.0 (Windows 10): Executed 22 of 117 SUCCESS (0 secs / 0.223 secs)
+Edge 158.0.0.0 (Windows 10): Executed 23 of 117 SUCCESS (0 secs / 0.225 secs)
+Edge 158.0.0.0 (Windows 10): Executed 24 of 117 SUCCESS (0 secs / 0.226 secs)
+Edge 158.0.0.0 (Windows 10): Executed 25 of 117 SUCCESS (0 secs / 0.227 secs)
+Edge 158.0.0.0 (Windows 10): Executed 26 of 117 SUCCESS (0 secs / 0.227 secs)
+Edge 158.0.0.0 (Windows 10): Executed 27 of 117 SUCCESS (0 secs / 0.466 secs)
+Edge 158.0.0.0 (Windows 10): Executed 28 of 117 SUCCESS (0 secs / 0.467 secs)
+Edge 158.0.0.0 (Windows 10): Executed 29 of 117 SUCCESS (0 secs / 0.481 secs)
+Edge 158.0.0.0 (Windows 10): Executed 30 of 117 SUCCESS (0 secs / 0.485 secs)
+Edge 158.0.0.0 (Windows 10): Executed 31 of 117 SUCCESS (0 secs / 0.489 secs)
+Edge 158.0.0.0 (Windows 10): Executed 32 of 117 SUCCESS (0 secs / 0.506 secs)
+Edge 158.0.0.0 (Windows 10): Executed 33 of 117 SUCCESS (0 secs / 0.51 secs)
+Edge 158.0.0.0 (Windows 10): Executed 34 of 117 SUCCESS (0 secs / 0.515 secs)
+Edge 158.0.0.0 (Windows 10): Executed 35 of 117 SUCCESS (0 secs / 0.518 secs)
+Edge 158.0.0.0 (Windows 10): Executed 36 of 117 SUCCESS (0 secs / 0.52 secs)
+Edge 158.0.0.0 (Windows 10): Executed 37 of 117 SUCCESS (0 secs / 0.522 secs)
+Edge 158.0.0.0 (Windows 10): Executed 38 of 117 SUCCESS (0 secs / 0.524 secs)
+Edge 158.0.0.0 (Windows 10): Executed 39 of 117 SUCCESS (0 secs / 0.525 secs)
+Edge 158.0.0.0 (Windows 10): Executed 40 of 117 SUCCESS (0 secs / 0.526 secs)
+Edge 158.0.0.0 (Windows 10): Executed 41 of 117 SUCCESS (0 secs / 0.541 secs)
+Edge 158.0.0.0 (Windows 10): Executed 42 of 117 SUCCESS (0 secs / 0.544 secs)
+Edge 158.0.0.0 (Windows 10): Executed 43 of 117 SUCCESS (0 secs / 0.546 secs)
+Edge 158.0.0.0 (Windows 10): Executed 44 of 117 SUCCESS (0 secs / 0.548 secs)
+Edge 158.0.0.0 (Windows 10): Executed 45 of 117 SUCCESS (0 secs / 0.551 secs)
+Edge 158.0.0.0 (Windows 10): Executed 46 of 117 SUCCESS (0 secs / 0.554 secs)
+Edge 158.0.0.0 (Windows 10): Executed 47 of 117 SUCCESS (0 secs / 0.555 secs)
+Edge 158.0.0.0 (Windows 10): Executed 48 of 117 SUCCESS (0 secs / 0.556 secs)
+Edge 158.0.0.0 (Windows 10): Executed 49 of 117 SUCCESS (0 secs / 0.557 secs)
+Edge 158.0.0.0 (Windows 10): Executed 50 of 117 SUCCESS (0 secs / 0.558 secs)
+Edge 158.0.0.0 (Windows 10): Executed 51 of 117 SUCCESS (0 secs / 0.58 secs)
+Edge 158.0.0.0 (Windows 10): Executed 52 of 117 SUCCESS (0 secs / 0.594 secs)
+Edge 158.0.0.0 (Windows 10): Executed 53 of 117 SUCCESS (0 secs / 0.595 secs)
+Edge 158.0.0.0 (Windows 10): Executed 54 of 117 SUCCESS (0 secs / 0.596 secs)
+Edge 158.0.0.0 (Windows 10): Executed 55 of 117 SUCCESS (0 secs / 0.596 secs)
+Edge 158.0.0.0 (Windows 10): Executed 56 of 117 SUCCESS (0 secs / 0.597 secs)
+Edge 158.0.0.0 (Windows 10): Executed 57 of 117 SUCCESS (0 secs / 0.598 secs)
+Edge 158.0.0.0 (Windows 10): Executed 58 of 117 SUCCESS (0 secs / 0.598 secs)
+Edge 158.0.0.0 (Windows 10): Executed 59 of 117 SUCCESS (0 secs / 0.598 secs)
+Edge 158.0.0.0 (Windows 10): Executed 60 of 117 SUCCESS (0 secs / 0.599 secs)
+Edge 158.0.0.0 (Windows 10): Executed 61 of 117 SUCCESS (0 secs / 0.599 secs)
+Edge 158.0.0.0 (Windows 10): Executed 62 of 117 SUCCESS (0 secs / 0.615 secs)
+Edge 158.0.0.0 (Windows 10): Executed 63 of 117 SUCCESS (0 secs / 0.622 secs)
+Edge 158.0.0.0 (Windows 10): Executed 64 of 117 SUCCESS (0 secs / 0.628 secs)
+Edge 158.0.0.0 (Windows 10): Executed 65 of 117 SUCCESS (0 secs / 0.633 secs)
+LOG: 'authGuard | ruta evaluada:', undefined
+Edge 158.0.0.0 (Windows 10): Executed 65 of 117 SUCCESS (0 secs / 0.633 secs)
+LOG: 'authGuard | ruta evaluada:', undefined
+LOG: 'authGuard | URL destino:', '/home'
+Edge 158.0.0.0 (Windows 10): Executed 65 of 117 SUCCESS (0 secs / 0.633 secs)
+LOG: 'authGuard | URL destino:', '/home'
+Edge 158.0.0.0 (Windows 10): Executed 66 of 117 SUCCESS (0 secs / 0.637 secs)
+LOG: 'guestGuard | ruta evaluada:', undefined
+Edge 158.0.0.0 (Windows 10): Executed 66 of 117 SUCCESS (0 secs / 0.637 secs)
+LOG: 'guestGuard | ruta evaluada:', undefined
+LOG: 'guestGuard | URL destino:', '/'
+Edge 158.0.0.0 (Windows 10): Executed 66 of 117 SUCCESS (0 secs / 0.637 secs)
+LOG: 'guestGuard | URL destino:', '/'
+Edge 158.0.0.0 (Windows 10): Executed 67 of 117 SUCCESS (0 secs / 0.639 secs)
+LOG: 'authGuard | ruta evaluada:', undefined
+Edge 158.0.0.0 (Windows 10): Executed 67 of 117 SUCCESS (0 secs / 0.639 secs)
+LOG: 'authGuard | ruta evaluada:', undefined
+LOG: 'authGuard | URL destino:', '/home'
+Edge 158.0.0.0 (Windows 10): Executed 67 of 117 SUCCESS (0 secs / 0.639 secs)
+LOG: 'authGuard | URL destino:', '/home'
+Edge 158.0.0.0 (Windows 10): Executed 68 of 117 SUCCESS (0 secs / 0.64 secs)
+LOG: 'authGuard | ruta evaluada:', undefined
+Edge 158.0.0.0 (Windows 10): Executed 68 of 117 SUCCESS (0 secs / 0.64 secs)
+LOG: 'authGuard | ruta evaluada:', undefined
+LOG: 'authGuard | URL destino:', '/home'
+Edge 158.0.0.0 (Windows 10): Executed 68 of 117 SUCCESS (0 secs / 0.64 secs)
+LOG: 'authGuard | URL destino:', '/home'
+Edge 158.0.0.0 (Windows 10): Executed 69 of 117 SUCCESS (0 secs / 0.641 secs)
+Edge 158.0.0.0 (Windows 10): Executed 70 of 117 SUCCESS (0 secs / 0.642 secs)
+Edge 158.0.0.0 (Windows 10): Executed 71 of 117 SUCCESS (0 secs / 0.643 secs)
+Edge 158.0.0.0 (Windows 10): Executed 72 of 117 SUCCESS (0 secs / 0.643 secs)
+Edge 158.0.0.0 (Windows 10): Executed 73 of 117 SUCCESS (0 secs / 0.644 secs)
+Edge 158.0.0.0 (Windows 10): Executed 74 of 117 SUCCESS (0 secs / 0.644 secs)
+Edge 158.0.0.0 (Windows 10): Executed 75 of 117 SUCCESS (0 secs / 0.646 secs)
+Edge 158.0.0.0 (Windows 10): Executed 76 of 117 SUCCESS (0 secs / 0.647 secs)
+Edge 158.0.0.0 (Windows 10): Executed 77 of 117 SUCCESS (0 secs / 0.647 secs)
+Edge 158.0.0.0 (Windows 10): Executed 78 of 117 SUCCESS (0 secs / 0.648 secs)
+Edge 158.0.0.0 (Windows 10): Executed 79 of 117 SUCCESS (0 secs / 0.649 secs)
+Edge 158.0.0.0 (Windows 10): Executed 80 of 117 SUCCESS (0 secs / 0.65 secs)
+Edge 158.0.0.0 (Windows 10): Executed 81 of 117 SUCCESS (0 secs / 0.65 secs)
+Edge 158.0.0.0 (Windows 10): Executed 82 of 117 SUCCESS (0 secs / 0.65 secs)
+Edge 158.0.0.0 (Windows 10): Executed 83 of 117 SUCCESS (0 secs / 0.651 secs)
+Edge 158.0.0.0 (Windows 10): Executed 84 of 117 SUCCESS (0 secs / 0.651 secs)
+Edge 158.0.0.0 (Windows 10): Executed 85 of 117 SUCCESS (0 secs / 0.652 secs)
+Edge 158.0.0.0 (Windows 10): Executed 86 of 117 SUCCESS (0 secs / 0.652 secs)
+Edge 158.0.0.0 (Windows 10): Executed 87 of 117 SUCCESS (0 secs / 0.661 secs)
+Edge 158.0.0.0 (Windows 10): Executed 88 of 117 SUCCESS (0 secs / 0.663 secs)
+Edge 158.0.0.0 (Windows 10): Executed 89 of 117 SUCCESS (0 secs / 0.664 secs)
+Edge 158.0.0.0 (Windows 10): Executed 90 of 117 SUCCESS (0 secs / 0.665 secs)
+Edge 158.0.0.0 (Windows 10): Executed 91 of 117 SUCCESS (0 secs / 0.672 secs)
+Edge 158.0.0.0 (Windows 10): Executed 92 of 117 SUCCESS (0 secs / 0.674 secs)
+Edge 158.0.0.0 (Windows 10): Executed 93 of 117 SUCCESS (0 secs / 0.675 secs)
+Edge 158.0.0.0 (Windows 10): Executed 94 of 117 SUCCESS (0 secs / 0.676 secs)
+Edge 158.0.0.0 (Windows 10): Executed 95 of 117 SUCCESS (0 secs / 0.677 secs)
+Edge 158.0.0.0 (Windows 10): Executed 96 of 117 SUCCESS (0 secs / 0.678 secs)
+Edge 158.0.0.0 (Windows 10): Executed 97 of 117 SUCCESS (0 secs / 0.679 secs)
+Edge 158.0.0.0 (Windows 10): Executed 98 of 117 SUCCESS (0 secs / 0.68 secs)
+Edge 158.0.0.0 (Windows 10): Executed 99 of 117 SUCCESS (0 secs / 0.682 secs)
+Edge 158.0.0.0 (Windows 10): Executed 100 of 117 SUCCESS (0 secs / 0.683 secs)
+Edge 158.0.0.0 (Windows 10): Executed 101 of 117 SUCCESS (0 secs / 0.684 secs)
+Edge 158.0.0.0 (Windows 10): Executed 102 of 117 SUCCESS (0 secs / 0.685 secs)
+Edge 158.0.0.0 (Windows 10): Executed 103 of 117 SUCCESS (0 secs / 0.686 secs)
+Edge 158.0.0.0 (Windows 10): Executed 104 of 117 SUCCESS (0 secs / 0.689 secs)
+Edge 158.0.0.0 (Windows 10): Executed 105 of 117 SUCCESS (0 secs / 0.691 secs)
+Edge 158.0.0.0 (Windows 10): Executed 106 of 117 SUCCESS (0 secs / 0.692 secs)
+Edge 158.0.0.0 (Windows 10): Executed 107 of 117 SUCCESS (0 secs / 0.693 secs)
+Edge 158.0.0.0 (Windows 10): Executed 108 of 117 SUCCESS (0 secs / 0.693 secs)
+Edge 158.0.0.0 (Windows 10): Executed 109 of 117 SUCCESS (0 secs / 0.703 secs)
+Edge 158.0.0.0 (Windows 10): Executed 110 of 117 SUCCESS (0 secs / 0.707 secs)
+Edge 158.0.0.0 (Windows 10): Executed 111 of 117 SUCCESS (0 secs / 0.71 secs)
+Edge 158.0.0.0 (Windows 10): Executed 112 of 117 SUCCESS (0 secs / 0.738 secs)
+Edge 158.0.0.0 (Windows 10): Executed 113 of 117 SUCCESS (0 secs / 0.74 secs)
+Edge 158.0.0.0 (Windows 10): Executed 114 of 117 SUCCESS (0 secs / 0.742 secs)
+Edge 158.0.0.0 (Windows 10): Executed 115 of 117 SUCCESS (0 secs / 0.744 secs)
+Edge 158.0.0.0 (Windows 10): Executed 116 of 117 SUCCESS (0 secs / 0.747 secs)
+Edge 158.0.0.0 (Windows 10): Executed 117 of 117 SUCCESS (0 secs / 0.75 secs)
+Edge 158.0.0.0 (Windows 10): Executed 117 of 117 SUCCESS (0.872 secs / 0.75 secs)
+TOTAL: 117 SUCCESS
+
+=============================== Coverage summary ===============================
+Statements   : 78.76% ( 1332/1691 )
+Branches     : 67.82% ( 430/634 )
+Functions    : 74.89% ( 370/494 )
+Lines        : 82.1% ( 1133/1380 )
+================================================================================

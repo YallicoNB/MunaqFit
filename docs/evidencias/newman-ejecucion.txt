@@ -1,0 +1,5 @@
+Newman 6.2.1 - API local http://127.0.0.1:8081
+Solicitudes: 22; fallidas: 0
+Aserciones: 30; fallidas: 0
+Fallos totales: 0
+Resumen sin tokens; reporte completo conservado solo en carpeta temporal local.

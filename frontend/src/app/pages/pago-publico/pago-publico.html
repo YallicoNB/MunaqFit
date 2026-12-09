@@ -9,6 +9,7 @@
       <section aria-label="Resumen del pedido" class="resumen">
         <p class="pedido">{{ s.numeroPedido }}</p>
         <ul><li *ngFor="let item of s.items"><span>{{ item.cantidad }} × {{ item.nombre }}</span><span>S/ {{ item.subtotal | number:'1.2-2' }}</span></li></ul>
+        <p *ngIf="s.descuento">Descuento aplicado ({{ s.beneficioCodigo === 'CUMPLEANIOS' ? 'cumpleaños' : 'décima compra' }}): S/ {{ s.descuento | number:'1.2-2' }}</p>
         <div class="total"><span>Total con IGV</span><strong>S/ {{ s.total | number:'1.2-2' }}</strong></div>
       </section>
       <section *ngIf="s.estadoVenta === 'PAGADO'" class="aviso exito" role="status">

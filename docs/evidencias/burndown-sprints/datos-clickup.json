@@ -1,0 +1,38 @@
+{
+  "fechaConsulta": "2026-12-08",
+  "zonaHoraria": "America/Lima",
+  "fuente": "https://app.clickup.com/1600330000008637/v/l/6-1600330000060353-1",
+  "criterioSP": "Valores indicados por el usuario: Sprint 1=3; Sprints 2,3,4=9; Sprint 5=6 por elemento. Incluye hitos asignados a cada sprint; excluye Post-MVP.",
+  "criterioCierres": "Columna Fecha de cierre de ClickUp: los 17 elementos completados muestran Ayer (2026-12-07). Los 4 elementos abiertos del Sprint 5 no tienen fecha de cierre. Son fechas de registro en ClickUp, no prueba de la fecha de ejecución histórica.",
+  "criterioReconstruccion": "Alcance fijo retrospectivo con la asignacion y los SP actuales. Se descuentan los puntos en la fecha registrada de cierre. No se dispone de un historial completo de cambios de alcance ni estimaciones anteriores.",
+  "calendarioReferencia": [
+    {"sprint":1,"nombre":"Análisis","inicio":"2026-08-27","fin":"2026-09-02","nota":"Intervalo de las dos tareas de analisis. HITO 1 figura 2/9/26 (9 de febrero) y se trata como aparente intercambio de dia/mes para la referencia, no como cierre."},
+    {"sprint":2,"nombre":"Arquitectura y BD","inicio":"2026-09-04","fin":"2026-09-23","nota":"Inicio de referencia normalizado: Arquitectura 4/9/26 -> 4 de septiembre y Modelado BD 8/9/26 -> 8 de septiembre. En ClickUp esas fechas se interpretan como abril y agosto. No se modifico ClickUp."},
+    {"sprint":3,"nombre":"MVP Seguridad","inicio":"2026-09-28","fin":"2026-09-30","nota":"Intervalo de las tareas asignadas en ClickUp."},
+    {"sprint":4,"nombre":"Core y Despliegue","inicio":"2026-10-20","fin":"2026-11-10","nota":"Intervalo de tareas operativas. HITO 4 figura 10/11/26 (11 de octubre); para referencia se alinea al despliegue del 10 de noviembre. No se cambia su fecha real de cierre registrada."},
+    {"sprint":5,"nombre":"Cierre Final","inicio":"2026-12-03","fin":"2026-12-10","nota":"Inicio de la primera tarea: hace 5 dias al 08/12. Fin al 10/12 indicado por el usuario; los vencimientos visibles en ClickUp llegan al 07/12. El registro real se corta al 08/12 y no se fuerza a cero."}
+  ],
+  "tareas": [
+    {"id":"1dffqek20kj","sprint":1,"nombre":"Definición del problema, objetivos y alcance del MVP (Entrevista Elvis Moscoso)","inicioMostrado":"8/27/26","limiteMostrado":"8/29/26","sp":3,"estado":"completado","cierre":"2026-12-07"},
+    {"id":"1dffqek20kk","sprint":1,"nombre":"Especificación de Requerimientos (RF-01–16, RNF-01–08) y Reglas (RN-01–10)","inicioMostrado":"8/30/26","limiteMostrado":"9/2/26","sp":3,"estado":"completado","cierre":"2026-12-07"},
+    {"id":"1dffqek20kn","sprint":1,"nombre":"HITO 1: Aprobación de Línea Base de Requerimientos y Alcance","inicioMostrado":"2/9/26","limiteMostrado":"2/9/26","sp":3,"estado":"completado","cierre":"2026-12-07"},
+    {"id":"1dffqek20kx","sprint":2,"nombre":"Diseño de Arquitectura C4, Stack Tecnológico y Configuración de GitHub","inicioMostrado":"4/9/26","limiteMostrado":"9/9/26","sp":9,"estado":"completado","cierre":"2026-12-07"},
+    {"id":"1dffqek20m5","sprint":2,"nombre":"[DEV-4] Prototipado UI/UX, Sistema de Diseño y Setup Angular 20 + Bootstrap 5","inicioMostrado":"9/12/26","limiteMostrado":"9/23/26","sp":9,"estado":"completado","cierre":"2026-12-07"},
+    {"id":"1dffqek20m2","sprint":2,"nombre":"[DEV-1] Modelado Relacional (15 tablas) y Migraciones Flyway (V1–V4)","inicioMostrado":"8/9/26","limiteMostrado":"9/18/26","sp":9,"estado":"completado","cierre":"2026-12-07"},
+    {"id":"1dffqek20m6","sprint":2,"nombre":"HITO 2: Esquema de Base de Datos y Arquitectura Base Listos","inicioMostrado":"9/23/26","limiteMostrado":"9/23/26","sp":9,"estado":"completado","cierre":"2026-12-07"},
+    {"id":"1dffqek20m7","sprint":3,"nombre":"[DEV-1] Seguridad JWT (Access/Refresh), BCrypt y Bloqueo por Intentos","inicioMostrado":"9/28/26","limiteMostrado":"9/29/26","sp":9,"estado":"completado","cierre":"2026-12-07"},
+    {"id":"1dffqek20m8","sprint":3,"nombre":"Login Frontend (Guards/Interceptores) y CRUDs Base de Usuarios, Proveedores e Insumos","inicioMostrado":"9/29/26","limiteMostrado":"9/30/26","sp":9,"estado":"completado","cierre":"2026-12-07"},
+    {"id":"1dffqek20m9","sprint":3,"nombre":"HITO 3: Validación de Autenticación y Contratos API en Swagger","inicioMostrado":"9/30/26","limiteMostrado":"9/30/26","sp":9,"estado":"completado","cierre":"2026-12-07"},
+    {"id":"1dffqek20md","sprint":4,"nombre":"[DEV-3] Pantallas Operativas POS (Signals), Menú, Órdenes y Vistas Admin","inicioMostrado":"10/22/26","limiteMostrado":"11/6/26","sp":9,"estado":"completado","cierre":"2026-12-07"},
+    {"id":"1dffqek20mc","sprint":4,"nombre":"[DEV-2] Módulo de Inventario, Reabastecimiento, Kardex (CSV) y Reportes","inicioMostrado":"10/26/26","limiteMostrado":"11/4/26","sp":9,"estado":"completado","cierre":"2026-12-07"},
+    {"id":"1dffqek20ma","sprint":4,"nombre":"[DEV-2] Motor Transaccional de Ventas, Descuento por Receta, Pagos y @Version","inicioMostrado":"10/20/26","limiteMostrado":"10/30/26","sp":9,"estado":"completado","cierre":"2026-12-07"},
+    {"id":"1dffqek20me","sprint":4,"nombre":"Integración a main (06/11), Pruebas (JUnit/Karma/Postman) y CI/CD","inicioMostrado":"11/6/26","limiteMostrado":"11/8/26","sp":9,"estado":"completado","cierre":"2026-12-07"},
+    {"id":"1dffqek20mf","sprint":4,"nombre":"Despliegue en Producción (Vercel, Render Docker, TiDB Cloud) y /api/health","inicioMostrado":"11/8/26","limiteMostrado":"11/10/26","sp":9,"estado":"completado","cierre":"2026-12-07"},
+    {"id":"1dffqek20mg","sprint":4,"nombre":"HITO 4: Sistema Desplegado en Producción (Primer Avance Funcional)","inicioMostrado":"10/11/26","limiteMostrado":"10/11/26","sp":9,"estado":"completado","cierre":"2026-12-07"},
+    {"id":"1dffqek20mh","sprint":5,"nombre":"[P2] Blindaje /api/productos (ADMIN), Bean Validation y Limpieza de Logs","inicioMostrado":"hace 5 días","limiteMostrado":"hace 4 días","sp":6,"estado":"completado","cierre":"2026-12-07"},
+    {"id":"1dffqek20mk","sprint":5,"nombre":"[P3] Vistas Admin Faltantes (Proveedores/Insumos) y Unificación de Errores UI","inicioMostrado":"hace 4 días","limiteMostrado":"hace 2 días","sp":6,"estado":"en progreso","cierre":null},
+    {"id":"1dffqek20mj","sprint":5,"nombre":"[P1] Alertas de Stock en Tiempo Real (SSE) y Mercado Pago sandbox (Modo Mock)","inicioMostrado":"hace 4 días","limiteMostrado":"hace 2 días","sp":6,"estado":"en progreso","cierre":null},
+    {"id":"1dffqek20mm","sprint":5,"nombre":"[P4] Revisión de Accesibilidad (ARIA, Foco, Contraste), Responsivo Móvil y QA Final","inicioMostrado":"hace 2 días","limiteMostrado":"Ayer","sp":6,"estado":"por hacer","cierre":null},
+    {"id":"1dffqek20mn","sprint":5,"nombre":"HITO 5: Cierre del Proyecto y Entrega Final del Sistema MunaqFit","inicioMostrado":"Ayer","limiteMostrado":"Ayer","sp":6,"estado":"por hacer","cierre":null}
+  ]
+}

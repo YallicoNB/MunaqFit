@@ -73,6 +73,14 @@ public class Venta {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal total = BigDecimal.ZERO;
 
+    /** Subtotal es la base neta; subtotal + descuento reconstruye el valor original. */
+    @com.fasterxml.jackson.annotation.JsonProperty(access=com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+    @Column(nullable=false,precision=12,scale=2)
+    private BigDecimal descuento = BigDecimal.ZERO;
+    @com.fasterxml.jackson.annotation.JsonProperty(access=com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+    @Column(length=40)
+    private String beneficioCodigo;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private EstadoVenta estado = EstadoVenta.PENDIENTE;
