@@ -2,7 +2,10 @@ package com.munaqfit.backend.controller.Admin;
 
 import com.munaqfit.backend.dto.PageResponse;
 import com.munaqfit.backend.dto.VentaResumenDTO;
+import com.munaqfit.backend.exception.CustomExceptions.BadRequestException;
+import com.munaqfit.backend.exception.CustomExceptions.NotFoundException;
 import com.munaqfit.backend.model.Venta;
+import com.munaqfit.backend.repository.SesionPagoRepository;
 import com.munaqfit.backend.repository.VentaRepository;
 import com.munaqfit.backend.util.Ordenamiento;
 import io.swagger.v3.oas.annotations.Operation;
@@ -29,12 +32,12 @@ public class AdminVentaController {
     private VentaRepository ventaRepository;
 
     @Autowired
-    private com.munaqfit.backend.repository.SesionPagoRepository sesionesPago;
+    private SesionPagoRepository sesionesPago;
 
     // REQ-015: Ver todas las ventas; REQ-014: filtros fecha/empleado/estado (tarea 2.6)
     @Operation(summary = "Lista ventas paginadas filtrando por fecha, empleado y estado")
     @GetMapping
-    public ResponseEntity<PageResponse<VentaResumenDTO>> listarTodasLasVentas(
+    public ResponseEntity< PageResponse< VentaResumenDTO > > listarTodasLasVentas(
             @RequestParam(defaultValue = "0") int pagina,
             @RequestParam(defaultValue = "20") int tamano,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
@@ -50,21 +53,21 @@ public class AdminVentaController {
         LocalDateTime inicio = fecha != null ? fecha.atStartOfDay() : null;
         LocalDateTime fin = fecha != null ? fecha.plusDays(1).atStartOfDay() : null;
 
-        Page<Venta> page = ventaRepository.buscarAdmin(inicio, fin, empleadoId, estado, pageable);
+        Page< Venta > page = ventaRepository.buscarAdmin(inicio, fin, empleadoId, estado, pageable);
         return ResponseEntity.ok(PageResponse.desde(page, VentaResumenDTO::desde));
     }
 
     // Cambiar estado de una venta (PENDIENTE, PAGADO, CANCELADO)
     @Operation(summary = "Cambia el estado de una venta")
     @PutMapping("/{id}/estado")
-    public ResponseEntity<?> actualizarEstadoVenta(@PathVariable Long id,
-                                                   @RequestParam Venta.EstadoVenta nuevoEstado) {
+    public ResponseEntity< ? > actualizarEstadoVenta(@PathVariable Long id,
+                                                     @RequestParam Venta.EstadoVenta nuevoEstado) {
         if (sesionesPago.existsByVentaId(id)) {
-            throw new com.munaqfit.backend.exception.CustomExceptions.BadRequestException(
+            throw new BadRequestException(
                     "Los pedidos de Mercado Pago se actualizan mediante la verificacion de su pago.");
         }
         Venta venta = ventaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Venta no encontrada"));
+                .orElseThrow(() -> new NotFoundException("Venta no encontrada"));
 
         venta.setEstado(nuevoEstado);
         ventaRepository.save(venta);
