@@ -29,6 +29,8 @@ class PagoServiceTest {
     @Mock
     private VentaRepository ventaRepository;
     @Mock private PreparacionService preparacion;
+    @Mock private BeneficiosService beneficios;
+    @Mock private CajaTurnoService caja;
 
     private PagoService pagoService;
     private Venta venta;
@@ -36,6 +38,8 @@ class PagoServiceTest {
     @BeforeEach
     void setUp() {
         pagoService = new PagoService();
+        ReflectionTestUtils.setField(pagoService,"beneficios",beneficios);
+        ReflectionTestUtils.setField(pagoService,"caja",caja);
         ReflectionTestUtils.setField(pagoService, "pagoRepository", pagoRepository);
         ReflectionTestUtils.setField(pagoService, "ventaRepository", ventaRepository);
         ReflectionTestUtils.setField(pagoService, "preparacion", preparacion);

@@ -9,9 +9,13 @@ import java.util.List;
 public class TiendaController {
     private final TiendaService tienda;private final MercadoPagoCheckoutService checkout;
     @org.springframework.beans.factory.annotation.Autowired private CheckoutTransacciones tx;
+    @org.springframework.beans.factory.annotation.Autowired private TerminosService terminos;
     public TiendaController(TiendaService tienda,MercadoPagoCheckoutService checkout){this.tienda=tienda;this.checkout=checkout;}
     @GetMapping("/public/tienda/catalogo") public List<TiendaDTO.BebidaPublica> catalogo(){return tienda.catalogo();}
     @GetMapping("/public/tienda/configuracion") public TiendaDTO.Configuracion configuracion(){return tienda.configuracion();}
+    @GetMapping("/public/tienda/terminos") public org.springframework.http.ResponseEntity<TerminosService.Version> terminos(){
+        var v=terminos.vigente();return v==null?org.springframework.http.ResponseEntity.noContent().build():org.springframework.http.ResponseEntity.ok(v);
+    }
     @PostMapping("/public/tienda/pedidos") public CheckoutDTO.Sesion crear(@Valid @RequestBody TiendaDTO.Pedido r){return checkout.crearWeb(r,null);}
     @PostMapping("/cliente/pedidos") public CheckoutDTO.Sesion crearCliente(@Valid @RequestBody TiendaDTO.Pedido r,Authentication a){return checkout.crearWeb(r,a.getName());}
     @GetMapping("/cliente/pedidos") public List<CheckoutDTO.Sesion> pedidos(Authentication a){return tx.pedidosCliente(a.getName());}

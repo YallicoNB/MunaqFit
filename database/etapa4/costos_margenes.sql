@@ -9,20 +9,20 @@
 SELECT
     b.id AS bebida_id,
     b.nombre AS bebida_nombre,
-    b.precio AS precio_con_igv,
+    ROUND(b.precio * (1 + COALESCE((SELECT CAST(valor AS DECIMAL(5,4)) FROM parametro WHERE codigo='IGV' LIMIT 1),0.18)),2) AS precio_con_igv,
     CASE
         WHEN COUNT(r.id) = 0
           OR SUM(CASE WHEN p.id IS NULL OR p.costo_unitario IS NULL OR p.costo_unitario <= 0 THEN 1 ELSE 0 END) > 0
         THEN NULL
         ELSE ROUND(SUM(r.cantidad * p.costo_unitario), 2)
     END AS costo_estimado,
-    ROUND(b.precio / (1 + COALESCE((SELECT CAST(valor AS DECIMAL(5,4)) FROM parametro WHERE codigo = 'IGV_TASA' LIMIT 1), 0.1800)), 2) AS precio_sin_igv,
+    ROUND(b.precio, 2) AS precio_sin_igv,
     CASE
         WHEN COUNT(r.id) = 0
           OR SUM(CASE WHEN p.id IS NULL OR p.costo_unitario IS NULL OR p.costo_unitario <= 0 THEN 1 ELSE 0 END) > 0
         THEN NULL
         ELSE ROUND(
-            (b.precio / (1 + COALESCE((SELECT CAST(valor AS DECIMAL(5,4)) FROM parametro WHERE codigo = 'IGV_TASA' LIMIT 1), 0.1800)))
+            b.precio
             - SUM(r.cantidad * p.costo_unitario),
             2
         )
@@ -30,13 +30,13 @@ SELECT
     CASE
         WHEN COUNT(r.id) = 0
           OR SUM(CASE WHEN p.id IS NULL OR p.costo_unitario IS NULL OR p.costo_unitario <= 0 THEN 1 ELSE 0 END) > 0
-          OR (b.precio / (1 + COALESCE((SELECT CAST(valor AS DECIMAL(5,4)) FROM parametro WHERE codigo = 'IGV_TASA' LIMIT 1), 0.1800))) <= 0
+          OR b.precio <= 0
         THEN NULL
         ELSE ROUND(
             (
-                ((b.precio / (1 + COALESCE((SELECT CAST(valor AS DECIMAL(5,4)) FROM parametro WHERE codigo = 'IGV_TASA' LIMIT 1), 0.1800)))
+                (b.precio
                 - SUM(r.cantidad * p.costo_unitario))
-                / (b.precio / (1 + COALESCE((SELECT CAST(valor AS DECIMAL(5,4)) FROM parametro WHERE codigo = 'IGV_TASA' LIMIT 1), 0.1800)))
+                / b.precio
             ) * 100,
             2
         )

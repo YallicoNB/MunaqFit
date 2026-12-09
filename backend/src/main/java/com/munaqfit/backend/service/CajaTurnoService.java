@@ -61,8 +61,12 @@ public class CajaTurnoService {
             usuarioRepository.bloquearPorId(usuarioId);
         }
     }
+    public CajaTurno turnoParaCobro(Long usuarioId) {
+        bloquearCajaDeEmpleado(usuarioId);
+        return cajaTurnoRepository.bloquearAbiertoParaCobro(usuarioId).orElse(null);
+    }
 
-    @Transactional
+    @Transactional(isolation=org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public ResultadoApertura abrirTurno(CajaTurnoAbrirRequest request, String dniEmpleado) {
         if (request.efectivoInicial() == null || request.efectivoInicial().compareTo(BigDecimal.ZERO) < 0) {
             throw new BadRequestException("El efectivo inicial debe ser mayor o igual a 0.");
@@ -88,7 +92,7 @@ public class CajaTurnoService {
                 throw new DuplicateException("El solicitudId ya fue utilizado en otra apertura de caja.");
             }
             CajaTurnoDTO dto = existente.getEstado() == EstadoTurno.ABIERTO
-                    ? CajaTurnoDTO.desdeAbierto(existente, calcularVentasEfectivo(empleado.getId(), existente.getAbiertoEn(), ahoraLima().plusSeconds(1)))
+                    ? CajaTurnoDTO.desdeAbierto(existente, calcularVentasEfectivo(existente.getId()))
                     : CajaTurnoDTO.desdeCerrado(existente);
             return new ResultadoApertura(dto, false);
         }
@@ -123,12 +127,12 @@ public class CajaTurnoService {
         return cajaTurnoRepository
                 .findFirstByUsuarioIdAndEstadoOrderByAbiertoEnDesc(empleado.getId(), EstadoTurno.ABIERTO)
                 .map(turno -> {
-                    BigDecimal ventas = calcularVentasEfectivo(empleado.getId(), turno.getAbiertoEn(), ahoraLima().plusSeconds(1));
+                    BigDecimal ventas = calcularVentasEfectivo(turno.getId());
                     return CajaTurnoDTO.desdeAbierto(turno, ventas);
                 });
     }
 
-    @Transactional
+    @Transactional(isolation=org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public CajaTurnoDTO cerrarTurno(Long turnoId, CajaTurnoCerrarRequest request, String dniEmpleado) {
         if (request.efectivoContado() == null || request.efectivoContado().compareTo(BigDecimal.ZERO) < 0) {
             throw new BadRequestException("El efectivo contado debe ser mayor o igual a 0.");
@@ -152,6 +156,7 @@ public class CajaTurnoService {
         }
         turno = cajaTurnoRepository.findById(turnoId)
                 .orElseThrow(() -> new NotFoundException("Turno de caja no encontrado"));
+        if (entityManager != null) entityManager.refresh(turno,LockModeType.PESSIMISTIC_WRITE);
 
         String solicitudId = request.solicitudId().trim().toLowerCase();
         BigDecimal contadoNormalizado = request.efectivoContado().setScale(2, RoundingMode.HALF_UP);
@@ -186,7 +191,7 @@ public class CajaTurnoService {
             cerradoEn = turno.getAbiertoEn();
         }
 
-        BigDecimal ventasEfectivo = calcularVentasEfectivo(empleado.getId(), turno.getAbiertoEn(), cerradoEn.plusSeconds(1));
+        BigDecimal ventasEfectivo = calcularVentasEfectivo(turno.getId());
         BigDecimal efectivoEsperado = turno.getEfectivoInicial().add(ventasEfectivo).setScale(2, RoundingMode.HALF_UP);
         BigDecimal diferencia = contadoNormalizado.subtract(efectivoEsperado).setScale(2, RoundingMode.HALF_UP);
 
@@ -222,13 +227,13 @@ public class CajaTurnoService {
             if (t.getEstado() == EstadoTurno.CERRADO) {
                 return CajaTurnoDTO.desdeCerrado(t);
             }
-            BigDecimal ventas = calcularVentasEfectivo(t.getUsuario().getId(), t.getAbiertoEn(), ahora);
+            BigDecimal ventas = calcularVentasEfectivo(t.getId());
             return CajaTurnoDTO.desdeAbierto(t, ventas);
         });
     }
 
-    private BigDecimal calcularVentasEfectivo(Long usuarioId, LocalDateTime inicio, LocalDateTime fin) {
-        BigDecimal suma = cajaTurnoRepository.sumarVentasEfectivoEnIntervalo(usuarioId, inicio, fin);
+    private BigDecimal calcularVentasEfectivo(Long turnoId) {
+        BigDecimal suma = cajaTurnoRepository.sumarVentasDeTurno(turnoId);
         return (suma != null ? suma : BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
     }
 

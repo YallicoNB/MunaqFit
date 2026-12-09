@@ -77,7 +77,8 @@ public class TicketService {
                 venta.getSubtotal(),
                 venta.getIgvTasa(),
                 venta.getIgv(),
-                venta.getTotal()
+                venta.getTotal(),
+                venta.getDescuento()
         );
     }
 
@@ -194,7 +195,11 @@ public class TicketService {
                     <div class="divider"></div>
                     <table class="totales">
                         <tr>
-                            <td class="label">Subtotal:</td>
+                            <td class="label">Subtotal neto:</td>
+                            <td class="val">S/ %s</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Descuento aplicado:</td>
                             <td class="val">S/ %s</td>
                         </tr>
                         <tr>
@@ -217,6 +222,7 @@ public class TicketService {
                 filaOperacion,
                 filasHtml.toString(),
                 formatearMonto(ticket.subtotal()),
+                formatearMonto(ticket.descuento()),
                 porcentajeIgv.toPlainString(),
                 formatearMonto(ticket.igv()),
                 formatearMonto(ticket.total()),

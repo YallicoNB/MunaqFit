@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @EnabledIfEnvironmentVariable(named="MP_TEST_DATABASE_URL",matches=".*munaqfit_mp_sandbox_test.*")
 @SpringBootTest(properties={"spring.config.import=", "spring.datasource.url=${MP_TEST_DATABASE_URL}",
-        "spring.jpa.show-sql=false", "app.checkout.mantenimiento=false", "app.mercadopago.webhook-secret=", "app.mercadopago.public-key=APP_USR-test", "app.mercadopago.access-token=APP_USR-test"})
+        "spring.jpa.show-sql=false", "app.rate-limit.login.max-requests=1000", "app.checkout.mantenimiento=false", "app.mercadopago.webhook-secret=", "app.mercadopago.public-key=APP_USR-test", "app.mercadopago.access-token=APP_USR-test"})
 @AutoConfigureMockMvc @Transactional
 class BasesIntegranteUnoIntegrationTest {
     @Autowired MockMvc mvc;@Autowired ObjectMapper json;@Autowired JdbcTemplate db;@Autowired JwtTokenProvider jwt;
@@ -37,7 +37,7 @@ class BasesIntegranteUnoIntegrationTest {
     String empleado,admin;long bebida;
     @BeforeEach void preparar(){empleado="Bearer "+jwt.generateToken("87654321","EMPLEADO");admin="Bearer "+jwt.generateToken("12345678","ADMIN");
         bebida=db.queryForObject("SELECT id FROM bebida WHERE nombre='Atomic'",Long.class);}
-    ObjectNode pedido(){var p=json.createObjectNode();p.put("solicitudId",UUID.randomUUID().toString());p.put("nombre","Cliente de prueba");p.put("celular","999888777");
+    ObjectNode pedido(){var p=json.createObjectNode();p.put("solicitudId",UUID.randomUUID().toString());p.put("nombre","Cliente de prueba");p.put("celular","999888777");p.put("terminosVersion","sandbox-v1");p.put("aceptaTerminos",true);
         p.putArray("detalles").addObject().put("bebidaId",bebida).put("cantidad",1);return p;}
     JsonNode crear(ObjectNode p)throws Exception{return json.readTree(mvc.perform(post("/api/public/tienda/pedidos").contentType("application/json").content(p.toString()))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());}
@@ -65,7 +65,7 @@ class BasesIntegranteUnoIntegrationTest {
     }
     @Test void rechazaContactoInvalidoYCantidadesSinStock()throws Exception{
         var p=pedido();p.put("celular","123");mvc.perform(post("/api/public/tienda/pedidos").contentType("application/json").content(p.toString())).andExpect(status().isBadRequest());
-        p.put("celular","999888777");db.update("UPDATE producto SET stock_actual=0 WHERE nombre='Naranja'");
+        p.put("celular","999888777");p.put("terminosVersion","sandbox-v1");p.put("aceptaTerminos",true);db.update("UPDATE producto SET stock_actual=0 WHERE nombre='Naranja'");
         mvc.perform(post("/api/public/tienda/pedidos").contentType("application/json").content(p.toString())).andExpect(status().isBadRequest());
     }
     @Test void soloPagoConfirmadoHabilitaPreparacionYNoSeSaltanEtapas()throws Exception{
@@ -127,5 +127,58 @@ class BasesIntegranteUnoIntegrationTest {
         var worker=new CheckoutMantenimiento(buzon,gateway,tx,sesiones,intentos,checkout);worker.ejecutar();worker.ejecutar();
         em.flush();assertThat(db.queryForObject("SELECT COUNT(*) FROM pago WHERE venta_id=?",Integer.class,s.path("ventaId").asLong())).isEqualTo(1);
         assertThat(db.queryForObject("SELECT estado FROM venta WHERE id=?",String.class,s.path("ventaId").asLong())).isEqualTo("PAGADO");
+    }
+
+    @Test void terminosSeValidanAntesDeReservarYSeConservanEnReintento()throws Exception {
+        var p=pedido();p.put("aceptaTerminos",false);
+        long antes=db.queryForObject("SELECT COUNT(*) FROM venta",Long.class);
+        mvc.perform(post("/api/public/tienda/pedidos").contentType("application/json").content(p.toString()))
+            .andExpect(status().isBadRequest());
+        assertThat(db.queryForObject("SELECT COUNT(*) FROM venta",Long.class)).isEqualTo(antes);
+        p.put("aceptaTerminos",true);p.put("terminosVersion","inexistente");
+        mvc.perform(post("/api/public/tienda/pedidos").contentType("application/json").content(p.toString()))
+            .andExpect(status().isBadRequest());
+        p.put("terminosVersion","sandbox-v1");var creado=crear(p);
+        db.update("UPDATE terminos_version SET activo=0 WHERE version='sandbox-v1'");
+        assertThat(crear(p).path("ventaId")).isEqualTo(creado.path("ventaId"));
+        assertThat(db.queryForObject("SELECT COUNT(*) FROM aceptacion_terminos WHERE venta_id=?",Integer.class,creado.path("ventaId").asLong())).isEqualTo(1);
+    }
+    JsonNode pedidoCliente(ObjectNode p,String auth)throws Exception {
+        return json.readTree(mvc.perform(post("/api/cliente/pedidos").header("Authorization",auth).contentType("application/json").content(p.toString()))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+    }
+    @Test void cumpleaniosReservaUnaVezYCancelarLiberaConImporteInmutable()throws Exception {
+        var c=registrarCliente();long id=c.path("cliente").path("id").asLong();
+        db.update("UPDATE cliente_cuenta SET fecha_nacimiento=? WHERE id=?",java.time.LocalDate.now(java.time.ZoneId.of("America/Lima")).minusYears(25),id);
+        String auth="Bearer "+c.path("token").asText();var p=pedido();var uno=pedidoCliente(p,auth);
+        assertThat(uno.path("descuento").decimalValue()).isEqualByComparingTo("4.80");
+        assertThat(uno.path("total").decimalValue()).isEqualByComparingTo("13.22");
+        assertThat(pedidoCliente(p,auth).path("ventaId")).isEqualTo(uno.path("ventaId"));
+        assertThat(pedidoCliente(pedido(),auth).path("descuento").decimalValue()).isEqualByComparingTo("0");
+        tx.cancelar(uno.path("sesionId").asLong(),"87654321");em.flush();
+        var nuevo=pedidoCliente(pedido(),auth);assertThat(nuevo.path("descuento").decimalValue()).isEqualByComparingTo("4.80");
+        assertThat(db.queryForObject("SELECT COUNT(*) FROM beneficio_canje WHERE cliente_cuenta_id=? AND estado='RESERVADO'",Integer.class,id)).isEqualTo(1);
+    }
+    @Test void decimaCompraSoloCuentaPagadasYAplicaUnaVezAlConfirmar()throws Exception {
+        var c=registrarCliente();long id=c.path("cliente").path("id").asLong();
+        var cuenta=em.find(ClienteCuenta.class,id);
+        for(int n=0;n<9;n++) {var v=new Venta();v.setClienteCuenta(cuenta);v.setOrigen(Venta.Origen.WEB);v.setNumeroPedido("QA-DECIMO-"+UUID.randomUUID().toString().substring(0,12));v.setEstado(Venta.EstadoVenta.PAGADO);em.persist(v);}
+        em.flush();String auth="Bearer "+c.path("token").asText();
+        mvc.perform(get("/api/cliente/beneficios").header("Authorization",auth)).andExpect(status().isOk()).andExpect(jsonPath("$.porcentaje").value(25));
+        var s=pedidoCliente(pedido(),auth);assertThat(s.path("total").decimalValue()).isEqualByComparingTo("14.16");
+        assertThat(s.path("beneficioCodigo").asText()).isEqualTo("DECIMO_PEDIDO");
+        aprobar();String pago="{\"intentoId\":\""+UUID.randomUUID()+"\",\"metodo\":\"YAPE\",\"token\":\"ficticio\",\"email\":\"test_payer@example.com\",\"celular\":\"111111111\"}";
+        for(int n=0;n<2;n++)mvc.perform(post("/api/public/pagos/"+token(s)+"/pagar").contentType("application/json").content(pago)).andExpect(status().isOk());
+        assertThat(db.queryForObject("SELECT estado FROM beneficio_canje WHERE venta_id=?",String.class,s.path("ventaId").asLong())).isEqualTo("APLICADO");
+        assertThat(pedidoCliente(pedido(),auth).path("descuento").decimalValue()).isEqualByComparingTo("0");
+    }
+    @Test void desdeDiecinueveBebidasExigeCoordinacionSinCrearVenta()throws Exception {
+        var p=pedido();((ObjectNode)p.path("detalles").get(0)).put("cantidad",19);
+        long antes=db.queryForObject("SELECT COUNT(*) FROM venta",Long.class);
+        mvc.perform(post("/api/public/tienda/pedidos").contentType("application/json").content(p.toString())).andExpect(status().isConflict());
+        assertThat(db.queryForObject("SELECT COUNT(*) FROM venta",Long.class)).isEqualTo(antes);
+        var eval=json.createObjectNode();eval.set("detalles",p.path("detalles"));
+        mvc.perform(post("/api/public/tienda/evaluacion").contentType("application/json").content(eval.toString()))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.contactoUrl").value("https://www.instagram.com/munaq.fit/"));
     }
 }

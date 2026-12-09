@@ -13,6 +13,15 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 public interface CajaTurnoRepository extends JpaRepository< CajaTurno, Long > {
+    @Query("SELECT COALESCE(SUM(p.venta.total),0) FROM Pago p WHERE p.cajaTurno.id=:turnoId " +
+           "AND p.tipoPago=com.munaqfit.backend.model.Pago$TipoPago.EFECTIVO " +
+           "AND p.estado=com.munaqfit.backend.model.Pago$EstadoPago.COMPLETADO " +
+           "AND p.venta.estado=com.munaqfit.backend.model.Venta$EstadoVenta.PAGADO")
+    BigDecimal sumarVentasDeTurno(@Param("turnoId") Long turnoId);
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT t FROM CajaTurno t WHERE t.usuario.id=:usuarioId AND t.estado=com.munaqfit.backend.model.CajaTurno$EstadoTurno.ABIERTO")
+    Optional<CajaTurno> bloquearAbiertoParaCobro(@Param("usuarioId") Long usuarioId);
 
     Optional< CajaTurno > findBySolicitudAperturaId(String solicitudAperturaId);
 

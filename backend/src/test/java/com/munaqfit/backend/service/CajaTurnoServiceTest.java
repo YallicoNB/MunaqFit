@@ -88,7 +88,7 @@ class CajaTurnoServiceTest {
             when(cajaTurnoRepository.findBySolicitudAperturaId(solId)).thenReturn(Optional.of(t));
             return true;
         }));
-        when(cajaTurnoRepository.sumarVentasEfectivoEnIntervalo(eq(2L), any(), any())).thenReturn(BigDecimal.ZERO);
+        when(cajaTurnoRepository.sumarVentasDeTurno(any())).thenReturn(BigDecimal.ZERO);
 
         CajaTurnoService.ResultadoApertura repetida = service.abrirTurno(req, "87654321");
         assertThat(repetida.creado()).isFalse();
@@ -129,7 +129,7 @@ class CajaTurnoServiceTest {
         // 200 cierre exitoso: inicial 100.00 + ventasEfectivo 37.76 = esperado 137.76; contado 135.00 -> diferencia -2.76
         when(usuarioRepository.bloquearPorId(2L)).thenReturn(Optional.of(empleado));
         when(cajaTurnoRepository.findBySolicitudCierreId(solCierre)).thenReturn(Optional.empty());
-        when(cajaTurnoRepository.sumarVentasEfectivoEnIntervalo(eq(2L), any(), any())).thenReturn(new BigDecimal("37.76"));
+        when(cajaTurnoRepository.sumarVentasDeTurno(any())).thenReturn(new BigDecimal("37.76"));
         when(cajaTurnoRepository.saveAndFlush(any(CajaTurno.class))).thenAnswer(inv -> inv.getArgument(0));
 
         CajaTurnoDTO cerrado = service.cerrarTurno(10L, new CajaTurnoCerrarRequest(solCierre, new BigDecimal("135.00"), "Faltante menor"), "87654321");

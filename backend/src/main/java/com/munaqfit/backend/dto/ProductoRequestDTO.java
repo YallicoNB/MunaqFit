@@ -2,6 +2,8 @@ package com.munaqfit.backend.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
@@ -18,15 +20,16 @@ public class ProductoRequestDTO {
     @NotNull(message = "La categoría es obligatoria")
     private Long categoriaId;
 
-    private BigDecimal stockActual;
-    private BigDecimal stockMinimo;
-    private BigDecimal stockCritico;
-    private BigDecimal costoUnitario;
+    @PositiveOrZero private BigDecimal stockActual;
+    @NotNull @PositiveOrZero private BigDecimal stockMinimo;
+    @NotNull @PositiveOrZero private BigDecimal stockCritico;
+    @NotNull @PositiveOrZero private BigDecimal costoUnitario;
     private LocalDate fechaCaducidad;
     private LocalDateTime ultimaReposicion;
     private String unidadMedida; 
 
-    @NotNull(message = "Debe tener al menos un proveedor")
+    @NotEmpty(message = "Debe tener al menos un proveedor")
+    @Valid
     private List<ProveedorAsignadoDTO> proveedores; 
 
     // --- GETTERS Y SETTERS ---
@@ -65,10 +68,10 @@ public class ProductoRequestDTO {
 
     public static class ProveedorAsignadoDTO {
         @NotNull(message = "El ID del proveedor es obligatorio")
-        private Long proveedorId;
+        @Positive private Long proveedorId;
         
         @NotNull(message = "El precio unitario del proveedor es obligatorio")
-        private BigDecimal precioUnitario;
+        @PositiveOrZero private BigDecimal precioUnitario;
         
         private Boolean esPrincipal;
 

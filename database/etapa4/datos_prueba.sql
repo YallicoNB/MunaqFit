@@ -38,18 +38,18 @@ INSERT IGNORE INTO venta (
     estado, notas, numero_pedido, version, origen, cliente_cuenta_id,
     contacto_nombre, contacto_celular, contacto_email, estado_preparacion, preparacion_minutos, listo_estimado_en
 ) VALUES
-    (9101, NULL, '2026-12-01 10:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PAGADO', 'Fixture 1/9', 'I4-PED-9101', 1, 'TIENDA', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'ENTREGADO', 8, '2026-12-01 10:08:00'),
-    (9102, NULL, '2026-12-01 12:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PAGADO', 'Fixture 2/9', 'I4-PED-9102', 1, 'TIENDA', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'ENTREGADO', 8, '2026-12-01 12:08:00'),
-    (9103, NULL, '2026-12-02 10:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PAGADO', 'Fixture 3/9', 'I4-PED-9103', 1, 'TIENDA', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'ENTREGADO', 8, '2026-12-02 10:08:00'),
-    (9104, NULL, '2026-12-02 15:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PAGADO', 'Fixture 4/9', 'I4-PED-9104', 1, 'TIENDA', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'ENTREGADO', 8, '2026-12-02 15:08:00'),
-    (9105, NULL, '2026-12-03 10:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PAGADO', 'Fixture 5/9', 'I4-PED-9105', 1, 'TIENDA', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'ENTREGADO', 8, '2026-12-03 10:08:00'),
-    (9106, NULL, '2026-12-04 10:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PAGADO', 'Fixture 6/9', 'I4-PED-9106', 1, 'TIENDA', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'ENTREGADO', 8, '2026-12-04 10:08:00'),
-    (9107, NULL, '2026-12-05 10:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PAGADO', 'Fixture 7/9', 'I4-PED-9107', 1, 'TIENDA', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'ENTREGADO', 8, '2026-12-05 10:08:00'),
-    (9108, NULL, '2026-12-06 10:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PAGADO', 'Fixture 8/9', 'I4-PED-9108', 1, 'TIENDA', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'ENTREGADO', 8, '2026-12-06 10:08:00'),
-    (9109, NULL, '2026-12-07 10:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PAGADO', 'Fixture 9/9', 'I4-PED-9109', 1, 'TIENDA', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'ENTREGADO', 8, '2026-12-07 10:08:00'),
-    (9110, NULL, '2026-12-08 09:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PENDIENTE', 'Fixture no pagado', 'I4-PED-9110', 1, 'TIENDA', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'PENDIENTE', 8, NULL),
-    (9111, NULL, '2026-12-08 09:30:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'CANCELADO', 'Fixture cancelado', 'I4-PED-9111', 1, 'TIENDA', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'CANCELADO', 8, NULL),
-    (9112, NULL, '2026-12-08 10:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PAGADO', 'Fixture invitado', 'I4-PED-9112', 1, 'TIENDA', NULL, 'Invitado Demo', '999000999', 'invitado@munaqfit.test', 'ENTREGADO', 8, '2026-12-08 10:08:00');
+    (9101, NULL, '2026-12-01 10:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PAGADO', 'Fixture 1/9', 'I4-PED-9101', 1, 'WEB', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'ENTREGADO', 8, '2026-12-01 10:08:00'),
+    (9102, NULL, '2026-12-01 12:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PAGADO', 'Fixture 2/9', 'I4-PED-9102', 1, 'WEB', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'ENTREGADO', 8, '2026-12-01 12:08:00'),
+    (9103, NULL, '2026-12-02 10:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PAGADO', 'Fixture 3/9', 'I4-PED-9103', 1, 'WEB', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'ENTREGADO', 8, '2026-12-02 10:08:00'),
+    (9104, NULL, '2026-12-02 15:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PAGADO', 'Fixture 4/9', 'I4-PED-9104', 1, 'WEB', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'ENTREGADO', 8, '2026-12-02 15:08:00'),
+    (9105, NULL, '2026-12-03 10:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PAGADO', 'Fixture 5/9', 'I4-PED-9105', 1, 'WEB', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'ENTREGADO', 8, '2026-12-03 10:08:00'),
+    (9106, NULL, '2026-12-04 10:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PAGADO', 'Fixture 6/9', 'I4-PED-9106', 1, 'WEB', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'ENTREGADO', 8, '2026-12-04 10:08:00'),
+    (9107, NULL, '2026-12-05 10:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PAGADO', 'Fixture 7/9', 'I4-PED-9107', 1, 'WEB', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'ENTREGADO', 8, '2026-12-05 10:08:00'),
+    (9108, NULL, '2026-12-06 10:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PAGADO', 'Fixture 8/9', 'I4-PED-9108', 1, 'WEB', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'ENTREGADO', 8, '2026-12-06 10:08:00'),
+    (9109, NULL, '2026-12-07 10:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PAGADO', 'Fixture 9/9', 'I4-PED-9109', 1, 'WEB', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'ENTREGADO', 8, '2026-12-07 10:08:00'),
+    (9110, NULL, '2026-12-08 09:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PENDIENTE', 'Fixture no pagado', 'I4-PED-9110', 1, 'WEB', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'NO_INICIADO', 8, NULL),
+    (9111, NULL, '2026-12-08 09:30:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'CANCELADO', 'Fixture cancelado', 'I4-PED-9111', 1, 'WEB', 9001, 'Cliente 9', '999000901', 'i4_cliente9@munaqfit.test', 'NO_INICIADO', 8, NULL),
+    (9112, NULL, '2026-12-08 10:00:00', NULL, 'RECOJO', 13.56, 0.1800, 2.44, 16.00, 'PAGADO', 'Fixture invitado', 'I4-PED-9112', 1, 'WEB', NULL, 'Invitado Demo', '999000999', 'invitado@munaqfit.test', 'ENTREGADO', 8, '2026-12-08 10:08:00');
 
 INSERT IGNORE INTO detalle_venta (id, venta_id, bebida_id, cantidad, precio_unitario, subtotal) VALUES
     (9101, 9101, 1, 1, 16.00, 16.00),
@@ -81,5 +81,5 @@ INSERT IGNORE INTO terminos_version (id, version, titulo, contenido, vigente_des
     (9002, 'demo-v2', 'Términos y Condiciones v2 (Vigente)',   'Texto de demostracion v2', '2026-12-05 08:00:00', 1, '2026-12-05 08:00:00');
 
 INSERT IGNORE INTO aceptacion_terminos (id, venta_id, terminos_version_id, version_aceptada, cliente_cuenta_id, fecha_aceptacion, origen) VALUES
-    (9001, 9101, 9001, 'demo-v1', 9001, '2026-12-01 09:59:50', 'TIENDA'),
-    (9002, 9108, 9002, 'demo-v2', 9001, '2026-12-06 09:59:55', 'TIENDA');
+    (9001, 9101, 9001, 'demo-v1', 9001, '2026-12-01 09:59:50', 'WEB'),
+    (9002, 9108, 9002, 'demo-v2', 9001, '2026-12-06 09:59:55', 'WEB');

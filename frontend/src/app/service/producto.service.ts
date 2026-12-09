@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, switchMap } from 'rxjs';
+import { Observable } from 'rxjs';
 import { API_URL } from '../core/api';
 import { Producto, ProductoRequest, Receta } from '../models/producto';
 
@@ -27,10 +27,7 @@ export class ProductoService {
   actualizarDatos(
     id: number, datos: Omit<ProductoRequest, 'stockActual' | 'ultimaReposicion' | 'fechaCaducidad' | 'unidadMedida'>,
   ): Observable<Producto> {
-    // El PUT actual reemplaza estos campos. Leerlos al guardar, nunca desde el formulario.
-    return this.obtener(id).pipe(switchMap(({ stockActual, ultimaReposicion, fechaCaducidad, unidadMedida }) =>
-      this.http.put<Producto>(`${this.apiUrl}/${id}`, { ...datos, stockActual, ultimaReposicion, fechaCaducidad, unidadMedida }),
-    ));
+    return this.http.put<Producto>(`${this.apiUrl}/${id}`, datos);
   }
 
   eliminar(id: number): Observable<void> {

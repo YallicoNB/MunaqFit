@@ -9,6 +9,7 @@ import java.util.*;
 
 @Service
 public class TiendaService {
+    @org.springframework.beans.factory.annotation.Autowired private IgvService igvService;
     private final BebidaRepository bebidas;private final RecetaRepository recetas;private final ParametroRepository parametros;
     public TiendaService(BebidaRepository bebidas,RecetaRepository recetas,ParametroRepository parametros){this.bebidas=bebidas;this.recetas=recetas;this.parametros=parametros;}
     @Transactional(readOnly=true) public List<TiendaDTO.BebidaPublica> catalogo(){
@@ -26,7 +27,7 @@ public class TiendaService {
     }
     @Transactional(readOnly=true) public TiendaDTO.Configuracion configuracion(){
         int minutos=parametros.findByCodigo("PREPARACION_MINUTOS").map(p->Integer.parseInt(p.getValor())).orElse(10);
-        BigDecimal igv=parametros.findByCodigo("IGV").map(p->new BigDecimal(p.getValor())).orElse(new BigDecimal("0.18"));
+        BigDecimal igv=igvService.obtenerTasaIgv();
         return new TiendaDTO.Configuracion(minutos,igv,"America/Lima",true);
     }
     @Transactional public TiendaDTO.Configuracion tiempo(int minutos){

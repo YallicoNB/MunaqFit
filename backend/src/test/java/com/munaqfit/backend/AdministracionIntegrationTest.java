@@ -56,7 +56,7 @@ class AdministracionIntegrationTest {
             .contentType("application/json").content(cuerpo)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("id").asLong();
     }
     @Test void permisosAdministrativosDenieganEmpleadoYAnonimo()throws Exception{
-        for(String ruta:new String[]{"/api/admin/usuarios","/api/admin/proveedores","/api/productos","/api/admin/inventario","/api/admin/reportes/kardex","/api/admin/dashboard/metricas"}){
+        for(String ruta:new String[]{"/api/admin/auditoria","/api/admin/usuarios","/api/admin/proveedores","/api/productos","/api/admin/inventario","/api/admin/reportes/kardex","/api/admin/dashboard/metricas"}){
             mvc.perform(get(ruta)).andExpect(status().isUnauthorized());
             mvc.perform(get(ruta).header("Authorization",empleado)).andExpect(status().isForbidden());
         }
@@ -119,7 +119,7 @@ class AdministracionIntegrationTest {
         em.flush();assertThat(db.queryForObject("SELECT estado FROM usuario WHERE id=?",String.class,id)).isEqualTo("INACTIVO");
     }
     @Test void duplicadosYAutoproteccionNoCambianAdministrador()throws Exception{
-        crearUsuario();mvc.perform(post("/api/admin/usuarios").header("Authorization",admin).contentType("application/json").content(usuario())).andExpect(status().isBadRequest());
+        crearUsuario();mvc.perform(post("/api/admin/usuarios").header("Authorization",admin).contentType("application/json").content(usuario())).andExpect(status().isConflict());
         long id=db.queryForObject("SELECT id FROM usuario WHERE dni='12345678'",Long.class);
         mvc.perform(delete("/api/admin/usuarios/"+id).header("Authorization",admin)).andExpect(status().isBadRequest());
         mvc.perform(put("/api/admin/usuarios/"+id+"/rol").header("Authorization",admin).contentType("application/json").content("{\"rol\":\"EMPLEADO\"}"))
@@ -183,5 +183,17 @@ class AdministracionIntegrationTest {
         em.flush();assertThat(db.queryForObject("SELECT visitas FROM cliente_fidelidad WHERE id=?",Integer.class,id)).isZero();
         assertThat(db.queryForObject("SELECT COUNT(*) FROM visita_cliente WHERE cliente_fidelidad_id=?",Integer.class,id)).isEqualTo(2);
         mvc.perform(post("/api/empleado/fidelidad/99999999/visita").header("Authorization",empleado)).andExpect(status().isBadRequest());
+    }
+
+    @Test void editarInsumoNoSobrescribeStockNiUnidadYRegistraAuditoria()throws Exception {
+        long id=json.readTree(mvc.perform(post("/api/productos").header("Authorization",admin).contentType("application/json").content(insumo("Prueba stock")))
+            .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).path("id").asLong();
+        // Simula la confirmacion de la solicitud HTTP de alta antes del PUT siguiente.
+        em.flush();em.clear();
+        String modificado=insumo("Editado").replace("\"stockActual\":4","\"stockActual\":999").replace("\"KG\"","\"L\"");
+        mvc.perform(put("/api/productos/"+id).header("Authorization",admin).contentType("application/json").content(modificado))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.stockActual").value(4)).andExpect(jsonPath("$.unidadMedida").value("KG"));
+        assertThat(db.queryForObject("SELECT COUNT(*) FROM auditoria_evento WHERE entidad='PRODUCTO' AND entidad_id=?",Integer.class,String.valueOf(id))).isEqualTo(2);
+        mvc.perform(get("/api/admin/auditoria").header("Authorization",admin)).andExpect(status().isOk()).andExpect(jsonPath("$.contenido").isArray());
     }
 }

@@ -30,6 +30,7 @@ public class AdminUsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuditoriaService auditoria;
 
     @Transactional(readOnly = true)
     public PageResponse< UsuarioDTO > listarUsuarios(int pagina, int tamano, String busqueda, String estado, String orden) {
@@ -81,6 +82,7 @@ public class AdminUsuarioService {
         nuevoUsuario.setFechaCreacion(LocalDateTime.now());
 
         Usuario guardado = usuarioRepository.save(nuevoUsuario);
+        auditoria.registrar("CREAR","USUARIO",guardado.getId());
         return UsuarioDTO.fromEntity(guardado);
     }
 
@@ -98,6 +100,7 @@ public class AdminUsuarioService {
 
         usuarioAEliminar.setEstado(Usuario.EstadoUsuario.INACTIVO);
         usuarioRepository.save(usuarioAEliminar);
+        auditoria.registrar("INACTIVAR","USUARIO",id);
     }
 
     @Transactional
@@ -138,6 +141,7 @@ public class AdminUsuarioService {
         }
 
         Usuario guardado = usuarioRepository.save(usuario);
+        auditoria.registrar("ACTUALIZAR","USUARIO",guardado.getId());
         return UsuarioDTO.fromEntity(guardado);
     }
 
@@ -175,6 +179,7 @@ public class AdminUsuarioService {
 
         usuario.setRol(nuevoRol);
         Usuario guardado = usuarioRepository.save(usuario);
+        auditoria.registrar("ACTUALIZAR","USUARIO",guardado.getId());
         return UsuarioDTO.fromEntity(guardado);
     }
 }

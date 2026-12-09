@@ -8,7 +8,7 @@ describe('Recuperación de pedidos web', () => {
   let service: jasmine.SpyObj<TiendaService>;
   beforeEach(() => {
     sessionStorage.clear();
-    service = jasmine.createSpyObj('TiendaService', ['crear', 'catalogo', 'configuracion', 'terminos', 'evaluar']);
+    service = jasmine.createSpyObj('TiendaService', ['crear', 'catalogo', 'configuracion', 'terminos', 'evaluar', 'beneficios']);
     service.catalogo.and.returnValue(of([]));
     service.terminos.and.returnValue(of(null));
     service.evaluar.and.returnValue(of(null));
@@ -60,5 +60,13 @@ describe('Recuperación de pedidos web', () => {
     expect(service.crear).not.toHaveBeenCalled();
     expect(c.pendiente).toBeNull();
     expect(c.coordinacion?.mensaje).toBe('Coordina el pedido');
+  });
+  it('consulta el beneficio de la cuenta y muestra subtotal neto e IGV sobre el descuento', () => {
+    Object.defineProperty(service, 'sesion', {value: {cliente: {nombre:'Cuenta QA',celular:'999888777',email:'qa@example.com'}}});
+    const bebidas=[...c.bebidas];service.catalogo.and.returnValue(of(bebidas));
+    service.beneficios.and.returnValue(of({pedidosPagados:9,restantesParaDecimo:1,cumpleaniosElegible:true,descuentoDecimoElegible:true,promocionesActivas:true,porcentaje:30,beneficio:'CUMPLEANIOS'}));
+    c.ngOnInit();expect(service.beneficios).toHaveBeenCalledTimes(1);expect(c.nombre).toBe('Cuenta QA');
+    c.cantidades={1:1};expect(c.descuento).toBe(3);expect(c.igv).toBe(1.26);expect(c.total).toBe(8.26);
+    c.beneficios=null;expect(c.descuento).toBe(0);expect(c.total).toBe(11.8);
   });
 });

@@ -37,7 +37,7 @@ class AdminUsuarioServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new AdminUsuarioService(usuarioRepository, passwordEncoder);
+        service = new AdminUsuarioService(usuarioRepository, passwordEncoder, org.mockito.Mockito.mock(AuditoriaService.class));
 
         empleado = new Usuario();
         empleado.setId(2L);

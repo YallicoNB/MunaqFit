@@ -22,6 +22,10 @@ public class Pago {
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "venta_id", nullable = false)
     private Venta venta;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "caja_turno_id")
+    private CajaTurno cajaTurno;
 
     /**
      * No existe monto_total: se deriva de venta.total. Guardarlo aqui

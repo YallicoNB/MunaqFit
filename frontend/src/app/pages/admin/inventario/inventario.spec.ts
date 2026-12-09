@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder } from '@angular/forms';
 import { of, Subject, throwError } from 'rxjs';
 import { Inventario } from './inventario';
@@ -59,10 +60,10 @@ describe('Inventario: reposicion y consulta', () => {
   });
   it('conserva el formulario ante un error y muestra su causa', () => {
     pantalla.abrirFormulario(producto); pantalla.formReabastecer.setValue({ cantidad: 1, motivo: 'Compra QA' });
-    for (const [error, mensaje] of [[{ error: { message: 'Conflicto de stock' } }, 'Conflicto de stock'],
-      [{ error: 'Solicitud rechazada' }, 'Solicitud rechazada'], [{}, 'No se pudo reabastecer']] as const) {
+    for (const [error, mensaje] of [[new HttpErrorResponse({status:409,error:{message:'Conflicto de stock'}}), 'Conflicto de stock'],
+      [new HttpErrorResponse({status:400,error:'Solicitud rechazada'}), 'Solicitud rechazada'], [{}, 'No se pudo reabastecer el insumo.']] as const) {
       api.reabastecer.and.returnValue(throwError(() => error)); pantalla.reabastecer();
-      expect(pantalla.error).toBe(mensaje); expect(pantalla.guardando).toBeFalse();
+      expect(pantalla.errorReposicion).toBe(mensaje); expect(pantalla.guardando).toBeFalse();
       expect(pantalla.mostrarFormulario).toBeTrue();
     }
   });

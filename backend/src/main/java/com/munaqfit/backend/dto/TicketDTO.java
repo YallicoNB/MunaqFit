@@ -39,7 +39,8 @@ public record TicketDTO(
         BigDecimal igv,
 
         @Schema(description = "Total final pagado", example = "37.76")
-        BigDecimal total
+        BigDecimal total,
+        BigDecimal descuento
 ) {
     @Schema(description = "Linea de detalle del ticket con precios historicos congelados.")
     public record ItemTicketDTO(

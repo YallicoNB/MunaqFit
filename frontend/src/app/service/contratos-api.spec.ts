@@ -23,8 +23,9 @@ describe('Contratos HTTP de operacion y administracion', () => {
     const req=http.expectOne(`${API_URL}${ruta}`);
     expect(req.request.method).toBe(metodo);
     if(cuerpo!==undefined)expect(req.request.body).toEqual(cuerpo);
-    req.flush({resultado:'confirmado'});
-    expect(recibido).toEqual({resultado:'confirmado'});
+    const respuesta = req.request.responseType === 'text' ? 'confirmado' : {resultado:'confirmado'};
+    req.flush(respuesta);
+    expect(recibido).toEqual(respuesta);
   }
   it('envia filtros de inventario sin perder paginacion ni categoria',()=>{
     TestBed.inject(AdminService).inventario(2,10,'Limón & menta',4,true).subscribe();

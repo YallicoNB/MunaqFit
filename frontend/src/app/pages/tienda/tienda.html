@@ -32,6 +32,8 @@
         <label for="celular-recojo">Celular de contacto</label><input id="celular-recojo" name="celular" [(ngModel)]="celular" required pattern="9[0-9]{8}" maxlength="9" inputmode="tel" autocomplete="tel-national" />
         <label for="email-recojo">Correo (opcional)</label><input id="email-recojo" name="email" [(ngModel)]="email" type="email" email maxlength="100" autocomplete="email" />
         <label for="notas-recojo">Notas (opcional)</label><textarea id="notas-recojo" name="notas" [(ngModel)]="notas" maxlength="255"></textarea>
+        <p *ngIf="beneficios">Compras pagadas: {{ beneficios.pedidosPagados }}. Faltan {{ beneficios.restantesParaDecimo }} para completar el siguiente ciclo de diez.</p>
+        <p *ngIf="descuento">Beneficio {{ beneficios?.beneficio === 'CUMPLEANIOS' ? 'por cumpleaños' : 'por décima compra' }}: −S/ {{ descuento | number:'1.2-2' }}. Se confirma al crear el pedido.</p>
         <p>Subtotal: S/ {{ subtotal | number:'1.2-2' }}</p><p>IGV: S/ {{ igv | number:'1.2-2' }}</p><p><strong>Total: S/ {{ total | number:'1.2-2' }}</strong></p>
         <section *ngIf="terminos as vigentes" class="terminos" aria-label="Términos del pedido">
           <details>

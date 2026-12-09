@@ -5,7 +5,7 @@ import { API_URL } from '../core/api';
 import { ProductoService } from './producto.service';
 
 describe('Actualización de insumos', () => {
-  it('conserva el stock, caducidad y reposición recién leídos al enviar el PUT existente', () => {
+  it('edita datos sin enviar stock ni unidad ni reposición', () => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
     const productos = TestBed.inject(ProductoService);
     const http = TestBed.inject(HttpTestingController);
@@ -17,9 +17,10 @@ describe('Actualización de insumos', () => {
     const datosStock = {
       stockActual: 9.25, unidadMedida: 'L', ultimaReposicion: '2026-12-03T09:00:00', fechaCaducidad: '2026-12-15',
     };
-    http.expectOne({ method: 'GET', url }).flush(datosStock);
+
     const actualizar = http.expectOne({ method: 'PUT', url });
-    expect(actualizar.request.body).toEqual(jasmine.objectContaining(datosStock));
+    expect(actualizar.request.body.stockActual).toBeUndefined();
+    expect(actualizar.request.body.unidadMedida).toBeUndefined();
     expect(actualizar.request.body.proveedores[0].proveedorId).toBe(1);
     actualizar.flush({ id: 42, ...datosStock });
     http.verify();

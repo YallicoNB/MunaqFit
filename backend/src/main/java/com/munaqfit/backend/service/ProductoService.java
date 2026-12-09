@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProductoService {
 
     private final ProductoRepository productoRepository;
+    private final AuditoriaService auditoria;
     private final CategoriaRepository categoriaRepository;
     private final ProveedorRepository proveedorRepository;
     private final ProductoProveedorRepository productoProveedorRepository;
@@ -27,7 +28,8 @@ public class ProductoService {
     public ProductoService(ProductoRepository productoRepository, 
                            CategoriaRepository categoriaRepository,
                            ProveedorRepository proveedorRepository,
-                           ProductoProveedorRepository productoProveedorRepository) {
+                           ProductoProveedorRepository productoProveedorRepository, AuditoriaService auditoria) {
+        this.auditoria=auditoria;
         this.productoRepository = productoRepository;
         this.categoriaRepository = categoriaRepository;
         this.proveedorRepository = proveedorRepository;
@@ -36,10 +38,11 @@ public class ProductoService {
 
     @Transactional
     public Producto crearProducto(ProductoRequestDTO request) {
+        validar(request);
         Producto producto = new Producto();
         
         producto.setNombre(Sanitizacion.texto(request.getNombre()));
-        producto.setStockActual(request.getStockActual());
+        producto.setStockActual(request.getStockActual()==null?java.math.BigDecimal.ZERO:request.getStockActual());
         producto.setStockMinimo(request.getStockMinimo());
         producto.setStockCritico(request.getStockCritico());
         producto.setCostoUnitario(request.getCostoUnitario());
@@ -63,7 +66,7 @@ public class ProductoService {
         if (request.getProveedores() != null) {
             for (ProductoRequestDTO.ProveedorAsignadoDTO provReq : request.getProveedores()) {
                 Proveedor proveedor = proveedorRepository.findById(provReq.getProveedorId())
-                    .orElseThrow(() -> new RuntimeException("Proveedor no encontrado: " + provReq.getProveedorId()));
+                    .orElseThrow(() -> new com.munaqfit.backend.exception.CustomExceptions.NotFoundException("Proveedor no encontrado: " + provReq.getProveedorId()));
                 
                 ProductoProveedor relacion = new ProductoProveedor();
                 relacion.setProducto(productoGuardado);
@@ -71,32 +74,30 @@ public class ProductoService {
                 relacion.setPrecioUnitario(provReq.getPrecioUnitario());
                 relacion.setEsPrincipal(provReq.getEsPrincipal() != null ? provReq.getEsPrincipal() : false);
                 
-                productoProveedorRepository.save(relacion);
+                productoGuardado.getProductoProveedores().add(productoProveedorRepository.save(relacion));
             }
         }
 
         log.info("Producto creado: id={} nombre={}", productoGuardado.getId(), productoGuardado.getNombre());
+        auditoria.registrar("CREAR","PRODUCTO",productoGuardado.getId());
         return productoGuardado;
     }
 
     @Transactional
     public Producto actualizarProducto(Long id, ProductoRequestDTO request) {
+        validar(request);
         Producto producto = productoRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+            .orElseThrow(() -> new com.munaqfit.backend.exception.CustomExceptions.NotFoundException("Producto no encontrado"));
             
         producto.setNombre(Sanitizacion.texto(request.getNombre()));
-        producto.setStockActual(request.getStockActual());
+        // El stock cambia mediante movimientos de inventario.
         producto.setStockMinimo(request.getStockMinimo());
         producto.setStockCritico(request.getStockCritico());
         producto.setCostoUnitario(request.getCostoUnitario());
-        producto.setFechaCaducidad(request.getFechaCaducidad());
-        producto.setUltimaReposicion(request.getUltimaReposicion());
+
+
 
         // Conversión limpia del Enum leyendo directamente desde la clase Producto
-        if (request.getUnidadMedida() != null && !request.getUnidadMedida().isEmpty()) {
-            producto.setUnidadMedida(Producto.UnidadMedida.valueOf(request.getUnidadMedida().toUpperCase()));
-        }
-
         if (request.getCategoriaId() != null) {
             Categoria categoria = categoriaRepository.findById(request.getCategoriaId())
                 .orElseThrow(() -> new RuntimeException("Categoría no encontrada"));
@@ -115,7 +116,7 @@ public class ProductoService {
         if (request.getProveedores() != null) {
             for (ProductoRequestDTO.ProveedorAsignadoDTO provReq : request.getProveedores()) {
                 Proveedor proveedor = proveedorRepository.findById(provReq.getProveedorId())
-                    .orElseThrow(() -> new RuntimeException("Proveedor no encontrado: " + provReq.getProveedorId()));
+                    .orElseThrow(() -> new com.munaqfit.backend.exception.CustomExceptions.NotFoundException("Proveedor no encontrado: " + provReq.getProveedorId()));
                 
                 ProductoProveedor relacion = new ProductoProveedor();
                 relacion.setProducto(productoActualizado);
@@ -128,16 +129,24 @@ public class ProductoService {
         }
 
         log.info("Producto actualizado: id={} nombre={}", productoActualizado.getId(), productoActualizado.getNombre());
+        auditoria.registrar("ACTUALIZAR","PRODUCTO",id);
         return productoActualizado;
     }
 
     @Transactional
     public void eliminarProducto(Long id) {
         Producto producto = productoRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+            .orElseThrow(() -> new com.munaqfit.backend.exception.CustomExceptions.NotFoundException("Producto no encontrado"));
             
         productoProveedorRepository.deleteAll(producto.getProductoProveedores());
         productoRepository.deleteById(id);
+        auditoria.registrar("ELIMINAR","PRODUCTO",id);
         log.info("Producto eliminado: id={}", id);
+    }
+    private void validar(ProductoRequestDTO r) {
+        if(r.getStockCritico()!=null && r.getStockMinimo()!=null && r.getStockCritico().compareTo(r.getStockMinimo())>0)
+            throw new IllegalArgumentException("El stock critico no puede superar el minimo.");
+        if(r.getProveedores()!=null && r.getProveedores().stream().map(ProductoRequestDTO.ProveedorAsignadoDTO::getProveedorId).distinct().count()!=r.getProveedores().size())
+            throw new IllegalArgumentException("No se permite repetir un proveedor.");
     }
 }

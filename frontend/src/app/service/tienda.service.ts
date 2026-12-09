@@ -35,6 +35,7 @@ export function enlaceContacto(url: string | null): string | null {
     return null;
   }
 }
+export interface BeneficiosCliente { pedidosPagados: number; restantesParaDecimo: number; cumpleaniosElegible: boolean; descuentoDecimoElegible: boolean; promocionesActivas: boolean; porcentaje: number; beneficio: string | null; }
 export interface PerfilCliente { id: number; nombre: string; celular: string; email: string; fechaNacimiento: string | null; }
 export interface SesionCliente { token: string; refreshToken: string; rol: 'CLIENTE'; cliente: PerfilCliente; }
 
@@ -61,6 +62,7 @@ export class TiendaService {
     return this.sesion ? this.privado<SesionSandbox>('POST', '/cliente/pedidos', pedido)
       : this.http.post<SesionSandbox>(`${API_URL}/public/tienda/pedidos`, pedido);
   }
+  beneficios(): Observable<BeneficiosCliente> { return this.privado<BeneficiosCliente>('GET', '/cliente/beneficios'); }
   pedidos(): Observable<SesionSandbox[]> { return this.privado<SesionSandbox[]>('GET', '/cliente/pedidos'); }
   entrar(email: string, password: string): Observable<SesionCliente> {
     return this.http.post<SesionCliente>(`${API_URL}/auth/cliente/login`, { email, password }).pipe(tap(s => this.guardar(s)));

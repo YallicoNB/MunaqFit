@@ -15,6 +15,7 @@ public class EfectivoTransacciones {
     private final VentaService ventas;private final PagoService pagos;private final PagoRepository registros;
     private final ObjectMapper json;private final TiendaService tienda;
     @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager entities;
+    @org.springframework.beans.factory.annotation.Autowired private CajaTurnoService caja;
     public EfectivoTransacciones(SolicitudCajaRepository solicitudes,UsuarioRepository usuarios,VentaService ventas,
             PagoService pagos,PagoRepository registros,ObjectMapper json,TiendaService tienda){this.solicitudes=solicitudes;this.usuarios=usuarios;
         this.ventas=ventas;this.pagos=pagos;this.registros=registros;this.json=json;this.tienda=tienda;}
@@ -30,6 +31,7 @@ public class EfectivoTransacciones {
             return respuesta(existente.getVenta());
         }
         var u=usuarios.findByDni(dni).orElseThrow(()->new UnauthorizedException("Sesion no valida"));
+        caja.bloquearCajaDeEmpleado(u.getId());
         var v=new Venta();v.setUsuario(u);v.setOrigen(Venta.Origen.CAJA);v.setTipoVenta(Venta.TipoVenta.valueOf(r.pedido().tipoVenta()));
         v.setMesa(r.pedido().mesa());v.setNotas(r.pedido().notas());v.setPreparacionMinutos(tienda.configuracion().preparacionMinutos());
         List<DetalleVenta> detalles=r.pedido().detalles().stream().map(l->{var d=new DetalleVenta();var b=new Bebida();b.setId(l.bebidaId());d.setBebida(b);d.setCantidad(l.cantidad());return d;}).toList();

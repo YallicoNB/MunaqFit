@@ -6,7 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, forkJoin, of } from 'rxjs';
 import { mensajeApi } from '../../core/error-api';
 import {
-  BebidaPublica, ConfiguracionTienda, DetallePedidoWeb, enlaceContacto,
+  BeneficiosCliente, BebidaPublica, ConfiguracionTienda, DetallePedidoWeb, enlaceContacto,
   EvaluacionPedido, PedidoWeb, TerminosTienda, TiendaService,
 } from '../../service/tienda.service';
 import { FechaLimaPipe } from '../../shared/fecha-lima.pipe';
@@ -30,6 +30,7 @@ export class Tienda implements OnInit {
   error = '';
   pendiente: PedidoWeb | null = null;
   revisionPermitida = false;
+  beneficios: BeneficiosCliente | null = null;
   terminos: TerminosTienda | null = null;
   aceptaTerminos = false;
   errorTerminos = '';
@@ -49,6 +50,7 @@ export class Tienda implements OnInit {
     } catch {
       sessionStorage.removeItem(this.clave);
     }
+    if (perfil) this.tienda.beneficios().subscribe({ next: b => this.beneficios = b, error: () => this.beneficios = null });
     this.cargar();
   }
 
@@ -96,12 +98,14 @@ export class Tienda implements OnInit {
     return this.bebidas.reduce((suma, bebida) => suma + bebida.precio * this.cantidad(bebida), 0);
   }
 
+  get descuento(): number { return Math.round(this.subtotal * (this.beneficios?.porcentaje ?? 0)) / 100; }
+
   get igv(): number {
-    return Math.round(this.subtotal * (this.config?.igvTasa ?? 0) * 100) / 100;
+    return Math.round((this.subtotal - this.descuento) * (this.config?.igvTasa ?? 0) * 100) / 100;
   }
 
   get total(): number {
-    return this.subtotal + this.igv;
+    return this.subtotal - this.descuento + this.igv;
   }
 
   get contactoCoordinacion(): string | null {
@@ -172,6 +176,7 @@ export class Tienda implements OnInit {
     sessionStorage.removeItem(this.clave);
     this.pendiente = null;
     this.revisionPermitida = false;
+
     this.cargar();
   }
 }
