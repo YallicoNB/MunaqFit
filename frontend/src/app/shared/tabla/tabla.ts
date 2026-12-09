@@ -39,6 +39,7 @@ export class Tabla {
   @Input() clickeable = false;
   @Input() mostrarAcciones = false;
   @Input() textoAccion = 'Acción';
+  @Input() tonoFila: ((fila: any) => 'normal' | 'advertencia' | 'peligro') | null = null;
 
   @Output() filaClick = new EventEmitter<any>();
   @Output() accion = new EventEmitter<any>();

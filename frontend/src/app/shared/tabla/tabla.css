@@ -35,6 +35,13 @@
   background-color: #fdf8ff;
 }
 
+.mq-tabla tbody tr.mq-tabla__fila--advertencia > td { background: #fff0f0; color: #8c2835; }
+.mq-tabla tbody tr.mq-tabla__fila--peligro > td { background: #ffdce1; color: #822536; }
+.mq-tabla tbody tr.mq-tabla__fila--advertencia:hover > td,
+.mq-tabla tbody tr.mq-tabla__fila--peligro:hover > td { background: #ffccd3; }
+.mq-tabla__fila--advertencia > td:first-child { box-shadow: inset 4px 0 #df7582; }
+.mq-tabla__fila--peligro > td:first-child { box-shadow: inset 4px 0 #c43c55; }
+
 .mq-tabla__fila--click {
   cursor: pointer;
 }

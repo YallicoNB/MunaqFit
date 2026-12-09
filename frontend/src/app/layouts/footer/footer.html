@@ -1,1 +1,41 @@
-<p>footer works!</p>
+<footer class="pie-pagina" aria-label="Pie de página de MunaqFit">
+  <div class="pie-contenido">
+    <div class="pie-marca">
+      <a class="marca" routerLink="/tienda">MunaqFit<span aria-hidden="true">.</span></a>
+      <p>Tu pausa favorita, llena de sabor.</p>
+      <p>Bebidas para refrescarte y compartir. Elige tus sabores y recoge tu pedido en tienda.</p>
+    </div>
+
+    <nav aria-label="Enlaces del pie de página">
+      <h2>Explora</h2>
+      <a routerLink="/tienda">Nuestra carta</a>
+      <a routerLink="/tienda/cuenta">Mi cuenta de cliente</a>
+      <a routerLink="/tienda">Pedidos para recojo</a>
+    </nav>
+
+    <div>
+      <h2>Visítanos</h2>
+      <address>Av. Independencia 198<br />Ate, Lima, Perú</address>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=Av.+Independencia+198%2C+Ate%2C+Lima"
+        target="_blank" rel="noopener noreferrer">Cómo llegar <span aria-hidden="true">↗</span></a>
+    </div>
+
+    <div>
+      <h2>Conversemos</h2>
+      <p>Consulta por nuestros sabores o coordina un pedido de más de 18 bebidas.</p>
+      <a class="instagram" href="https://www.instagram.com/munaq.fit/" target="_blank" rel="noopener noreferrer"
+        aria-label="Instagram de MunaqFit: @munaq.fit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="5" />
+          <circle cx="12" cy="12" r="4" />
+          <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
+        </svg>
+        @munaq.fit
+      </a>
+    </div>
+  </div>
+  <div class="pie-inferior">
+    <span>© {{ anio }} MunaqFit. Todos los derechos reservados.</span>
+    <span>Demostración académica · Pagos exclusivamente de prueba</span>
+  </div>
+</footer>

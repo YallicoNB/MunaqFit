@@ -32,6 +32,8 @@
         <tr
           *ngFor="let fila of filas; trackBy: trackFila"
           [class.mq-tabla__fila--click]="clickeable"
+          [class.mq-tabla__fila--advertencia]="tonoFila?.(fila) === 'advertencia'"
+          [class.mq-tabla__fila--peligro]="tonoFila?.(fila) === 'peligro'"
           (click)="alClick(fila)"
         >
           <td

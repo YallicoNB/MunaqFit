@@ -84,7 +84,12 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
+
+.insumo-alerta { border: 0; border-radius: 4px; padding: 6px; background: transparent; color: #87420b; font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.insumo-alerta:hover { background: #fde9b5; }
+.insumo-alerta:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 .alerta.critica {
   background-color: #fff0f4;
