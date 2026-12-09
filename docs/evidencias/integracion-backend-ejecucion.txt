@@ -1,36 +1,36 @@
 [INFO] Scanning for projects...
-[INFO] 
+[INFO]
 [INFO] ------------------------< com.munaqfit:backend >------------------------
 [INFO] Building backend 0.0.1-SNAPSHOT
 [INFO]   from pom.xml
 [INFO] --------------------------------[ jar ]---------------------------------
-[INFO] 
+[INFO]
 [INFO] --- clean:3.4.1:clean (default-clean) @ backend ---
 [INFO] Deleting C:\Users\USER\Desktop\octavo ciclo proyectos\MunaqFit\backend\target
-[INFO] 
+[INFO]
 [INFO] --- jacoco:0.8.14:prepare-agent (default) @ backend ---
 [INFO] argLine set to "-javaagent:C:\\Users\\USER\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.14\\org.jacoco.agent-0.8.14-runtime.jar=destfile=C:\\Users\\USER\\Desktop\\octavo ciclo proyectos\\MunaqFit\\backend\\target\\jacoco.exec"
-[INFO] 
+[INFO]
 [INFO] --- resources:3.3.1:resources (default-resources) @ backend ---
 [INFO] Copying 4 resources from src\main\resources to target\classes
 [INFO] Copying 18 resources from src\main\resources to target\classes
-[INFO] 
+[INFO]
 [INFO] --- compiler:3.14.0:compile (default-compile) @ backend ---
 [INFO] Recompiling the module because of changed source code.
 [INFO] Compiling 147 source files with javac [debug parameters release 17] to target\classes
 [INFO] /C:/Users/USER/Desktop/octavo ciclo proyectos/MunaqFit/backend/src/main/java/com/munaqfit/backend/config/SecurityConfig.java: C:\Users\USER\Desktop\octavo ciclo proyectos\MunaqFit\backend\src\main\java\com\munaqfit\backend\config\SecurityConfig.java uses or overrides a deprecated API.
 [INFO] /C:/Users/USER/Desktop/octavo ciclo proyectos/MunaqFit/backend/src/main/java/com/munaqfit/backend/config/SecurityConfig.java: Recompile with -Xlint:deprecation for details.
-[INFO] 
+[INFO]
 [INFO] --- resources:3.3.1:testResources (default-testResources) @ backend ---
 [INFO] skip non existing resourceDirectory C:\Users\USER\Desktop\octavo ciclo proyectos\MunaqFit\backend\src\test\resources
-[INFO] 
+[INFO]
 [INFO] --- compiler:3.14.0:testCompile (default-testCompile) @ backend ---
 [INFO] Recompiling the module because of changed dependency.
 [INFO] Compiling 24 source files with javac [debug parameters release 17] to target\test-classes
-[INFO] 
+[INFO]
 [INFO] --- surefire:3.5.3:test (default-test) @ backend ---
 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
-[INFO] 
+[INFO]
 [INFO] -------------------------------------------------------
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
@@ -465,7 +465,7 @@ OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader clas
 2026-12-08T22:03:17.168-05:00  INFO 7932 --- [backend] [           main] c.m.backend.service.InventarioService    : Reabastecimiento: producto=Avena cantidad=5.000 nuevoStock=15.000 admin=12345678
 [INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.362 s -- in com.munaqfit.backend.service.InventarioServiceTest
 [INFO] Running com.munaqfit.backend.service.MercadoPagoGatewayTest
-2026-12-08T22:03:17.304-05:00  WARN 7932 --- [backend] [           main] c.m.backend.service.MercadoPagoGateway   : Mercado Pago sandbox: HTTP 500, codigo , detalle 
+2026-12-08T22:03:17.304-05:00  WARN 7932 --- [backend] [           main] c.m.backend.service.MercadoPagoGateway   : Mercado Pago sandbox: HTTP 500, codigo , detalle
 [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.151 s -- in com.munaqfit.backend.service.MercadoPagoGatewayTest
 [INFO] Running com.munaqfit.backend.service.PagoServiceTest
 2026-12-08T22:03:17.834-05:00  INFO 7932 --- [backend] [           main] c.munaqfit.backend.service.PagoService   : Pago registrado: venta=PED-20261106-0001 tipo=EFECTIVO monto=20.00 vuelto=1.12
@@ -496,23 +496,23 @@ OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader clas
 [INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.munaqfit.backend.util.OrdenamientoTest
 [INFO] Running com.munaqfit.backend.util.SanitizacionTest
 [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.munaqfit.backend.util.SanitizacionTest
-[INFO] 
+[INFO]
 [INFO] Results:
-[INFO] 
+[INFO]
 [INFO] Tests run: 125, Failures: 0, Errors: 0, Skipped: 0
-[INFO] 
-[INFO] 
+[INFO]
+[INFO]
 [INFO] --- jar:3.4.2:jar (default-jar) @ backend ---
 [INFO] Building jar: C:\Users\USER\Desktop\octavo ciclo proyectos\MunaqFit\backend\target\backend-0.0.1-SNAPSHOT.jar
-[INFO] 
+[INFO]
 [INFO] --- spring-boot:3.5.3:repackage (repackage) @ backend ---
 [INFO] Replacing main artifact C:\Users\USER\Desktop\octavo ciclo proyectos\MunaqFit\backend\target\backend-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
 [INFO] The original artifact has been renamed to C:\Users\USER\Desktop\octavo ciclo proyectos\MunaqFit\backend\target\backend-0.0.1-SNAPSHOT.jar.original
-[INFO] 
+[INFO]
 [INFO] --- jacoco:0.8.14:report (report) @ backend ---
 [INFO] Loading execution data file C:\Users\USER\Desktop\octavo ciclo proyectos\MunaqFit\backend\target\jacoco.exec
 [INFO] Analyzed bundle 'backend' with 146 classes
-[INFO] 
+[INFO]
 [INFO] --- jacoco:0.8.14:check (minimo-cobertura-lineas) @ backend ---
 [INFO] Loading execution data file C:\Users\USER\Desktop\octavo ciclo proyectos\MunaqFit\backend\target\jacoco.exec
 [INFO] Analyzed bundle 'backend' with 146 classes
